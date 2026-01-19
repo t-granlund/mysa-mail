@@ -22,34 +22,39 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
     line-height: 1.5;
     min-height: 100vh;
-    background-color: #f9f7f2; /* cream-100 - warm, inviting */
-    color: #2b3833; /* sage-900 - soft dark */
+    background-color: #F7F5EF; /* Paper Cream - official brand bg */
+    color: #1A3A32; /* Spruce Deep - official brand text */
   }
 
   .dark body {
-    background-color: #151d19; /* sage-950 - deep calm */
-    color: #f9f7f2; /* cream-100 */
+    background-color: #141f1b; /* Spruce Deep 950 - dark mode bg */
+    color: #F7F5EF; /* Paper Cream - light text on dark */
   }
 
-  /* Focus styles - refined ring */
+  /* Display/Wordmark typography */
+  .font-display {
+    font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+  }
+
+  /* Focus styles - refined ring using Nordic Sage */
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px theme('colors.surface.DEFAULT'), 0 0 0 4px theme('colors.accent.DEFAULT');
+    box-shadow: 0 0 0 2px theme('colors.surface.DEFAULT'), 0 0 0 4px theme('colors.nordic-sage.DEFAULT');
   }
 
   .dark :focus-visible {
-    box-shadow: 0 0 0 2px theme('colors.dark.surface.DEFAULT'), 0 0 0 4px theme('colors.accent.DEFAULT');
+    box-shadow: 0 0 0 2px theme('colors.dark.surface.DEFAULT'), 0 0 0 4px theme('colors.nordic-sage.DEFAULT');
   }
 
-  /* Selection */
+  /* Selection - Nordic Sage accent */
   ::selection {
-    background: theme('colors.accent.subtle');
-    color: theme('colors.accent.DEFAULT');
+    background: theme('colors.nordic-sage.100');
+    color: theme('colors.spruce-deep.DEFAULT');
   }
 
   .dark ::selection {
-    background: rgba(37, 99, 235, 0.3);
-    color: theme('colors.ink.inverse');
+    background: rgba(143, 168, 155, 0.3); /* nordic-sage with opacity */
+    color: theme('colors.paper-cream.DEFAULT');
   }
 
   /* Scrollbar - minimal */
@@ -63,20 +68,20 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: theme('colors.surface.border');
+    background: theme('colors.paper-cream.400');
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.ink.muted');
+    background: theme('colors.spruce-deep.400');
   }
 
   .dark ::-webkit-scrollbar-thumb {
-    background: theme('colors.dark.surface.border');
+    background: theme('colors.spruce-deep.600');
   }
 
   .dark ::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.ink.secondary');
+    background: theme('colors.spruce-deep.500');
   }
 }
 
@@ -91,40 +96,40 @@
   }
 
   .btn-primary {
-    @apply btn bg-accent text-white;
-    @apply hover:bg-accent-hover active:scale-[0.99];
+    @apply btn bg-nordic-sage text-white;
+    @apply hover:bg-nordic-sage-500 active:scale-[0.99];
     @apply shadow-elevation-1;
   }
 
   .btn-secondary {
-    @apply btn bg-surface-secondary text-ink border border-surface-border;
-    @apply hover:bg-surface-hover active:scale-[0.99];
+    @apply btn bg-paper-cream-100 text-spruce-deep border border-paper-cream-400;
+    @apply hover:bg-paper-cream-200 active:scale-[0.99];
   }
 
   .dark .btn-secondary {
-    @apply bg-dark-surface-secondary text-ink-inverse border-dark-surface-border;
-    @apply hover:bg-dark-surface-hover;
+    @apply bg-spruce-deep-900 text-paper-cream border-spruce-deep-600;
+    @apply hover:bg-spruce-deep-700;
   }
 
   .btn-ghost {
-    @apply btn bg-transparent text-ink-secondary;
-    @apply hover:bg-surface-secondary hover:text-ink;
+    @apply btn bg-transparent text-spruce-deep-700;
+    @apply hover:bg-paper-cream-100 hover:text-spruce-deep;
   }
 
   .dark .btn-ghost {
-    @apply text-ink-muted;
-    @apply hover:bg-dark-surface-secondary hover:text-ink-inverse;
+    @apply text-spruce-deep-300;
+    @apply hover:bg-spruce-deep-800 hover:text-paper-cream;
   }
 
   .btn-danger {
-    @apply btn bg-semantic-danger text-white;
-    @apply hover:opacity-90 active:scale-[0.99];
+    @apply btn bg-ember-coral-600 text-white;
+    @apply hover:bg-ember-coral-700 active:scale-[0.99];
   }
 
-  /* Card - minimal, content-focused */
+  /* Card - minimal, content-focused (16px radius per brand guide) */
   .card {
-    @apply bg-surface rounded-md;
-    @apply border border-surface-border;
+    @apply bg-surface rounded-lg;
+    @apply border border-paper-cream-400;
     @apply transition-shadow duration-200;
   }
 
@@ -133,68 +138,68 @@
   }
 
   .dark .card {
-    @apply bg-dark-surface-secondary border-dark-surface-border;
+    @apply bg-spruce-deep-900 border-spruce-deep-600;
   }
 
   .dark .card:hover {
     @apply shadow-dark-elevation-1;
   }
 
-  /* Input - clean, minimal */
+  /* Input - clean, minimal (12px radius per brand guide) */
   .input {
     @apply w-full px-3 py-2 rounded;
-    @apply bg-surface border border-surface-border;
-    @apply text-ink placeholder:text-ink-muted;
+    @apply bg-surface border border-paper-cream-400;
+    @apply text-spruce-deep placeholder:text-spruce-deep-400;
     @apply transition-all duration-150;
   }
 
   .input:focus {
-    @apply outline-none border-accent;
-    @apply ring-2 ring-accent/20;
+    @apply outline-none border-nordic-sage;
+    @apply ring-2 ring-nordic-sage/20;
   }
 
   .dark .input {
-    @apply bg-dark-surface-secondary border-dark-surface-border;
-    @apply text-ink-inverse placeholder:text-ink-muted;
+    @apply bg-spruce-deep-900 border-spruce-deep-600;
+    @apply text-paper-cream placeholder:text-spruce-deep-400;
   }
 
-  /* Badge - refined */
+  /* Badge - refined (10px radius per brand guide) */
   .badge {
-    @apply inline-flex items-center px-2 py-0.5 rounded-subtle;
+    @apply inline-flex items-center px-2 py-0.5 rounded-sm;
     @apply text-caption font-medium;
   }
 
   .badge-primary {
-    @apply bg-accent-subtle text-accent;
+    @apply bg-nordic-sage-100 text-nordic-sage-700;
   }
 
   .badge-success {
-    @apply bg-semantic-success-subtle text-semantic-success;
+    @apply bg-nordic-sage-100 text-nordic-sage-600;
   }
 
   .badge-warning {
-    @apply bg-semantic-warning-subtle text-semantic-warning;
+    @apply bg-ember-coral-100 text-ember-coral-700;
   }
 
   .badge-danger {
-    @apply bg-semantic-danger-subtle text-semantic-danger;
+    @apply bg-ember-coral-200 text-ember-coral-700;
   }
 
   .badge-neutral {
-    @apply bg-surface-tertiary text-ink-secondary;
+    @apply bg-paper-cream-200 text-spruce-deep-700;
   }
 
   .dark .badge-neutral {
-    @apply bg-dark-surface-tertiary text-ink-muted;
+    @apply bg-spruce-deep-800 text-spruce-deep-300;
   }
 
   /* Divider */
   .divider {
-    @apply border-t border-surface-border;
+    @apply border-t border-paper-cream-400;
   }
 
   .dark .divider {
-    @apply border-dark-surface-border;
+    @apply border-spruce-deep-600;
   }
 }
 

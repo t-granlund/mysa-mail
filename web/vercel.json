@@ -11,12 +11,7 @@
       "dev": true
     }
   },
-  "env": {
-    "PUBLIC_API_URL": "@public_api_url",
-    "PUBLIC_AZURE_CLIENT_ID": "@public_azure_client_id",
-    "PUBLIC_AZURE_TENANT_ID": "@public_azure_tenant_id",
-    "PUBLIC_REDIRECT_URI": "@public_redirect_uri"
-  },
+
   "headers": [
     {
       "source": "/(.*)",

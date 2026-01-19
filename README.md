@@ -354,12 +354,28 @@ mysa-mail/
 
 See [web/README.md](./web/README.md) for full shortcut reference.
 
+## Brand Identity
+
+Mysa Mail has a peaceful, Nordic-inspired visual identity:
+
+| Color | Hex | Usage |
+|-------|-----|-------|
+| 🌿 **Nordic Sage** | `#8FA89B` | Primary brand color, buttons, links |
+| 🌲 **Spruce Deep** | `#1A3A32` | Text, dark mode backgrounds |
+| 📜 **Paper Cream** | `#F7F5EF` | Light backgrounds, cards |
+| 🔥 **Ember Coral** | `#E68A73` | Accents, warnings (used sparingly) |
+
+**Typography:** DM Serif Display for wordmark/display, Inter for body text.
+
+See the full [Brand Guide](./web/docs/BRAND_GUIDE.md) for detailed specifications.
+
 ## Documentation
 
 | Document | Description |
 |----------|-------------|
 | [CHANGELOG.md](./CHANGELOG.md) | Release notes and version history |
 | [QUICKSTART.md](./QUICKSTART.md) | Getting started guide |
+| [Brand Guide](./web/docs/BRAND_GUIDE.md) | Official brand colors and typography |
 | [web/README.md](./web/README.md) | Frontend documentation |
 | [web/DESIGN_SYSTEM.md](./web/src/DESIGN_SYSTEM.md) | Visual design system |
 | [web/QA_CHECKLIST.md](./web/QA_CHECKLIST.md) | Manual QA procedures |

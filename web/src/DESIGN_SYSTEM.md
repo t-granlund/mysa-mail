@@ -75,54 +75,64 @@ Question the existence of every element. If it doesn't serve a clear purpose, re
 
 ## 2. Color Palette
 
-Our palette is refined, restrained, and purposeful. Colors communicate meaning—they're never decorative.
+Our palette is calm, spa-like, and purposeful. Colors communicate meaning—they're never decorative.
+Based on the **Official Mysa Mail Brand Guide**.
 
-### 2.1 Background Colors
+### 2.1 Brand Colors (Official)
+
+| Color Name | Hex | Usage |
+|------------|-----|-------|
+| **Nordic Sage** | `#8FA89B` | Primary brand color, buttons, active states |
+| **Spruce Deep** | `#1A3A32` | Wordmark, headings, primary text |
+| **Paper Cream** | `#F7F5EF` | Background, canvas, page base |
+| **Ember Coral** | `#E68A73` | Accent, high-priority (USE SPARINGLY) |
+
+### 2.2 Background Colors
 
 | Token | Light Mode | Dark Mode | Usage |
 |-------|------------|-----------|-------|
-| `bg-primary` | `#FFFFFF` | `#09090B` | Main content background |
-| `bg-secondary` | `#FAFBFC` | `#18181B` | Subtle contrast areas, sidebars |
-| `bg-tertiary` | `#F4F5F7` | `#27272A` | Input backgrounds, hover states |
-| `bg-elevated` | `#FFFFFF` | `#1F1F23` | Cards, modals, elevated surfaces |
+| `bg-primary` | `#FFFFFF` | `#141f1b` (Spruce Deep 950) | Main content background |
+| `bg-secondary` | `#F7F5EF` (Paper Cream) | `#1A3A32` (Spruce Deep 900) | Subtle contrast areas, sidebars |
+| `bg-tertiary` | `#ede9dd` (Paper Cream 200) | `#2d443d` (Spruce Deep 800) | Input backgrounds, hover states |
+| `bg-elevated` | `#FFFFFF` | `#1A3A32` (Spruce Deep 900) | Cards, modals, elevated surfaces |
 
 #### Dark Mode Philosophy
-Our dark mode uses true blacks with subtle warmth (zinc tones) rather than pure gray. This creates a premium, OLED-friendly experience while reducing harsh contrast.
+Our dark mode uses deep Spruce Deep tones—calming forest greens rather than harsh blacks. This creates a spa-like, nature-inspired experience that's easy on the eyes.
 
-### 2.2 Text Colors
+### 2.3 Text Colors
 
 | Token | Light Mode | Dark Mode | Usage |
 |-------|------------|-----------|-------|
-| `text-primary` | `#111827` | `#F9FAFB` | Headlines, important content |
-| `text-secondary` | `#6B7280` | `#9CA3AF` | Body text, descriptions |
-| `text-tertiary` | `#9CA3AF` | `#6B7280` | Muted text, timestamps, metadata |
-| `text-disabled` | `#D1D5DB` | `#4B5563` | Disabled states |
+| `text-primary` | `#1A3A32` (Spruce Deep) | `#F7F5EF` (Paper Cream) | Headlines, important content |
+| `text-secondary` | `#35534a` (Spruce Deep 700) | `#9bbcb0` (Spruce Deep 300) | Body text, descriptions |
+| `text-tertiary` | `#6f9b8c` (Spruce Deep 400) | `#507f70` (Spruce Deep 500) | Muted text, timestamps, metadata |
+| `text-disabled` | `#cfc4ab` (Paper Cream 400) | `#3f655a` (Spruce Deep 600) | Disabled states |
 
-### 2.3 Accent Color
+### 2.4 Accent Color (Nordic Sage)
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `accent-primary` | `#2563EB` | Primary CTAs, active states, links |
-| `accent-hover` | `#1D4ED8` | Hover state for primary accent |
-| `accent-subtle` | `#2563EB/10%` | Selected backgrounds, highlights |
+| `accent-primary` | `#8FA89B` (Nordic Sage) | Primary CTAs, active states, links |
+| `accent-hover` | `#6a8a79` (Nordic Sage 500) | Hover state for primary accent |
+| `accent-subtle` | `#e6ebe8` (Nordic Sage 100) | Selected backgrounds, highlights |
 
 **Usage Rules:**
-- Use sparingly—only for primary calls-to-action
-- Never more than 2-3 accent-colored elements visible at once
-- Accent draws the eye; use it to guide attention intentionally
+- Nordic Sage is calming—use it confidently for primary actions
+- Maintain the spa-like aesthetic with muted tones
+- Accent guides attention without demanding it
 
-### 2.4 Semantic Colors
+### 2.5 Semantic Colors
 
 | Token | Light Mode | Dark Mode | Usage |
 |-------|------------|-----------|-------|
-| `success` | `#059669` | `#10B981` | Success states, confirmations |
-| `success-subtle` | `#059669/10%` | `#10B981/15%` | Success backgrounds |
-| `warning` | `#D97706` | `#F59E0B` | Warnings, pending states |
-| `warning-subtle` | `#D97706/10%` | `#F59E0B/15%` | Warning backgrounds |
-| `danger` | `#DC2626` | `#EF4444` | Errors, destructive actions |
-| `danger-subtle` | `#DC2626/10%` | `#EF4444/15%` | Error backgrounds |
+| `success` | `#6a8a79` (Nordic Sage 500) | `#8FA89B` (Nordic Sage) | Success states, confirmations |
+| `success-subtle` | `#e6ebe8` (Nordic Sage 100) | `#323f39` (Nordic Sage 900) | Success backgrounds |
+| `warning` | `#E68A73` (Ember Coral) | `#f6b5a6` (Ember Coral 300) | Warnings, pending states ⚠️ USE SPARINGLY |
+| `warning-subtle` | `#fce8e3` (Ember Coral 100) | `#703226` (Ember Coral 900) | Warning backgrounds |
+| `danger` | `#c14d35` (Ember Coral 600) | `#E68A73` (Ember Coral) | Errors, destructive actions |
+| `danger-subtle` | `#fbd4cb` (Ember Coral 200) | `#863627` (Ember Coral 800) | Error backgrounds |
 
-### 2.5 Bucket Colors (Muted, Professional)
+### 2.6 Bucket Colors (Muted, Professional)
 
 These colors identify email buckets/categories. They're deliberately muted to avoid visual noise.
 
@@ -146,13 +156,13 @@ These colors identify email buckets/categories. They're deliberately muted to av
 - Full color only for small indicators (dots, thin borders)
 - Never use full saturation bucket colors for large areas
 
-### 2.6 Border Colors
+### 2.7 Border Colors
 
 | Token | Light Mode | Dark Mode | Usage |
 |-------|------------|-----------|-------|
-| `border-primary` | `#E5E7EB` | `#27272A` | Primary borders |
-| `border-secondary` | `#F3F4F6` | `#1F1F23` | Subtle dividers |
-| `border-focus` | `#2563EB` | `#2563EB` | Focus rings |
+| `border-primary` | `#cfc4ab` (Paper Cream 400) | `#3f655a` (Spruce Deep 600) | Primary borders |
+| `border-secondary` | `#e0d9c8` (Paper Cream 300) | `#35534a` (Spruce Deep 700) | Subtle dividers |
+| `border-focus` | `#8FA89B` (Nordic Sage) | `#8FA89B` (Nordic Sage) | Focus rings |
 
 ---
 
@@ -161,7 +171,10 @@ These colors identify email buckets/categories. They're deliberately muted to av
 ### Font Stack
 
 ```css
-/* Primary */
+/* Display / Wordmark (serif) */
+font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+
+/* Primary UI (sans-serif) */
 font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
 /* Fallback (for Apple devices) */
@@ -170,6 +183,10 @@ font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont,
 /* Monospace (code) */
 font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 ```
+
+**Typography Usage:**
+- **DM Serif Display**: Use for the Mysa Mail wordmark/logo and large display headings
+- **Inter**: Use for all UI text, body copy, buttons, labels, etc.
 
 ### Type Scale
 

@@ -6,105 +6,142 @@ export default {
     extend: {
       colors: {
         // ============================================
-        // MYSA MAIL BRAND PALETTE - Spa-like calm
+        // OFFICIAL MYSA MAIL BRAND COLORS
+        // From: mysa_mail_brand_guide.md
         // ============================================
         
-        // Primary - Sage Green (calming, nature-inspired)
-        'sage': {
-          50: '#f6f7f6',
-          100: '#e3e7e4',
-          200: '#c7d0c9',
-          300: '#a3b1a7',
-          400: '#7c9a8e', // PRIMARY
-          500: '#5d7d6f',
-          600: '#496459',
-          700: '#3b5148',
-          800: '#32433c',
-          900: '#2b3833',
-          950: '#151d19',
+        // Nordic Sage - Primary brand color, buttons, active states
+        'nordic-sage': {
+          DEFAULT: '#8FA89B',
+          50: '#f4f6f5',
+          100: '#e6ebe8',
+          200: '#cdd8d1',
+          300: '#adbeb3',
+          400: '#8FA89B', // PRIMARY
+          500: '#6a8a79',
+          600: '#546e61',
+          700: '#455a50',
+          800: '#3a4a43',
+          900: '#323f39',
+          950: '#1a211e',
         },
         
-        // Secondary - Warm Cream (cozy backgrounds)
-        'cream': {
+        // Spruce Deep - Wordmark, headings, primary text
+        'spruce-deep': {
+          DEFAULT: '#1A3A32',
+          50: '#f2f7f5',
+          100: '#e0ebe6',
+          200: '#c3d7cf',
+          300: '#9bbcb0',
+          400: '#6f9b8c',
+          500: '#507f70',
+          600: '#3f655a',
+          700: '#35534a',
+          800: '#2d443d',
+          900: '#1A3A32', // PRIMARY
+          950: '#141f1b',
+        },
+        
+        // Paper Cream - Background, canvas, page base
+        'paper-cream': {
+          DEFAULT: '#F7F5EF',
           50: '#fdfcfa',
-          100: '#f9f7f2', // PRIMARY (light mode bg)
-          200: '#f5f2eb',
-          300: '#ebe5d8',
-          400: '#ddd3bf',
-          500: '#c9baa0',
-          600: '#b49f82',
-          700: '#9a8268',
-          800: '#7f6b57',
-          900: '#695949',
+          100: '#F7F5EF', // PRIMARY
+          200: '#ede9dd',
+          300: '#e0d9c8',
+          400: '#cfc4ab',
+          500: '#bfaf91',
+          600: '#ab977a',
+          700: '#937f66',
+          800: '#796956',
+          900: '#645748',
         },
         
-        // Accent - Soft Coral (warmth without aggression)
-        'coral': {
+        // Ember Coral - Accent, high-priority (USE SPARINGLY)
+        'ember-coral': {
+          DEFAULT: '#E68A73',
           50: '#fdf5f3',
-          100: '#fce8e4',
-          200: '#fbd5cd',
-          300: '#f6b8ab',
-          400: '#e8a598', // PRIMARY
-          500: '#d67d6c',
-          600: '#c15f4e', // Error
-          700: '#a14c3d',
-          800: '#864236',
-          900: '#713c33',
+          100: '#fce8e3',
+          200: '#fbd4cb',
+          300: '#f6b5a6',
+          400: '#E68A73', // PRIMARY
+          500: '#d4664d',
+          600: '#c14d35',
+          700: '#a13e2b',
+          800: '#863627',
+          900: '#703226',
         },
         
-        // Light mode backgrounds (cream-based)
+        // ============================================
+        // SEMANTIC COLOR MAPPINGS
+        // ============================================
+        
+        // Light mode surface colors (Paper Cream based)
         surface: {
           DEFAULT: '#FFFFFF',
-          secondary: '#f9f7f2', // cream-100
-          tertiary: '#f5f2eb',  // cream-200
-          hover: '#ebe5d8',     // cream-300
-          border: '#ddd3bf',    // cream-400
+          secondary: '#F7F5EF', // paper-cream-100
+          tertiary: '#ede9dd',  // paper-cream-200
+          hover: '#e0d9c8',     // paper-cream-300
+          border: '#cfc4ab',    // paper-cream-400
         },
-        // Dark mode backgrounds (sage-based)
+        
+        // Dark mode surface colors (Spruce Deep based)
         dark: {
           surface: {
-            DEFAULT: '#151d19', // sage-950
-            secondary: '#1c2621',
-            tertiary: '#2b3833', // sage-900
-            hover: '#32433c',    // sage-800
-            border: '#3b5148',   // sage-700
+            DEFAULT: '#141f1b', // spruce-deep-950
+            secondary: '#1A3A32', // spruce-deep-900
+            tertiary: '#2d443d',  // spruce-deep-800
+            hover: '#35534a',     // spruce-deep-700
+            border: '#3f655a',    // spruce-deep-600
           },
         },
+        
         // Text colors
         ink: {
-          DEFAULT: '#2b3833',   // sage-900 (warm dark)
-          secondary: '#496459', // sage-600
-          muted: '#7c9a8e',     // sage-400
-          inverse: '#f9f7f2',   // cream-100
+          DEFAULT: '#1A3A32',   // spruce-deep (primary text)
+          secondary: '#35534a', // spruce-deep-700
+          muted: '#6f9b8c',     // spruce-deep-400
+          inverse: '#F7F5EF',   // paper-cream (light text on dark)
         },
-        // Primary accent (sage-based)
+        
+        // Primary accent (Nordic Sage based)
         accent: {
-          DEFAULT: '#7c9a8e',   // sage-400 (primary action)
-          hover: '#5d7d6f',     // sage-500
-          subtle: '#e3e7e4',    // sage-100
+          DEFAULT: '#8FA89B',   // nordic-sage (primary action)
+          hover: '#6a8a79',     // nordic-sage-500
+          subtle: '#e6ebe8',    // nordic-sage-100
         },
-        // Semantic colors (using sage/coral)
+        
+        // Semantic colors
         semantic: {
-          success: '#5d7d6f',         // sage-500
-          'success-subtle': '#e3e7e4', // sage-100
-          warning: '#e8a598',         // coral-400
-          'warning-subtle': '#fce8e4', // coral-100
-          danger: '#c15f4e',          // coral-600
-          'danger-subtle': '#fbd5cd', // coral-200
-          info: '#7c9a8e',            // sage-400
-          'info-subtle': '#e3e7e4',   // sage-100
+          success: '#6a8a79',         // nordic-sage-500
+          'success-subtle': '#e6ebe8', // nordic-sage-100
+          warning: '#E68A73',         // ember-coral (use sparingly!)
+          'warning-subtle': '#fce8e3', // ember-coral-100
+          danger: '#c14d35',          // ember-coral-600
+          'danger-subtle': '#fbd4cb', // ember-coral-200
+          info: '#8FA89B',            // nordic-sage
+          'info-subtle': '#e6ebe8',   // nordic-sage-100
         },
-        // Bucket colors (muted, calming)
+        
+        // Bucket colors (kept for categorization)
         bucket: {
           primary: '#6366F1',    // HTT Brands - Indigo
           secondary: '#8B5CF6',  // Frenchies - Violet
           tertiary: '#A855F7',   // Lash Lounge - Purple
           quaternary: '#14B8A6', // Bishops - Teal
-          automation: '#7c9a8e', // Automations - Sage
-          receipts: '#5d7d6f',   // Receipts - Sage-500
+          automation: '#8FA89B', // Automations - Nordic Sage
+          receipts: '#6a8a79',   // Receipts - Nordic Sage-500
         },
       },
       fontFamily: {
+        // Display font for wordmark/headings
+        display: [
+          'DM Serif Display',
+          'Georgia',
+          'Times New Roman',
+          'serif',
+        ],
+        // UI font
         sans: [
           'Inter',
           '-apple-system',
@@ -117,7 +154,7 @@ export default {
       },
       fontSize: {
         // Custom type scale matching design system
-        'display': ['2.25rem', { lineHeight: '2.75rem', letterSpacing: '-0.025em', fontWeight: '600' }],
+        'display': ['2.25rem', { lineHeight: '2.75rem', letterSpacing: '-0.025em', fontWeight: '400' }],
         'title': ['1.5rem', { lineHeight: '2rem', letterSpacing: '-0.02em', fontWeight: '600' }],
         'headline': ['1.125rem', { lineHeight: '1.75rem', letterSpacing: '-0.015em', fontWeight: '500' }],
         'body': ['0.9375rem', { lineHeight: '1.5rem', letterSpacing: '0', fontWeight: '400' }],
@@ -125,6 +162,18 @@ export default {
         'overline': ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.05em', fontWeight: '500' }],
       },
       spacing: {
+        // 8pt spacing system
+        '0.5': '0.125rem',  // 2px
+        '1': '0.25rem',     // 4px
+        '1.5': '0.375rem',  // 6px
+        '2': '0.5rem',      // 8px
+        '3': '0.75rem',     // 12px
+        '4': '1rem',        // 16px
+        '6': '1.5rem',      // 24px
+        '8': '2rem',        // 32px
+        '12': '3rem',       // 48px
+        '16': '4rem',       // 64px
+        // Additional useful spacing
         '4.5': '1.125rem',  // 18px
         '13': '3.25rem',    // 52px
         '15': '3.75rem',    // 60px
@@ -132,19 +181,20 @@ export default {
         '22': '5.5rem',     // 88px
       },
       borderRadius: {
-        'subtle': '4px',
-        'DEFAULT': '6px',
-        'md': '8px',
-        // Keep some larger ones for specific use cases
-        'lg': '12px',
-        'xl': '16px',
+        // Brand guide: 10-12 for small UI, 16-20 for cards
+        'sm': '10px',       // small UI elements
+        'DEFAULT': '12px',  // standard UI
+        'md': '12px',
+        'lg': '16px',       // cards
+        'xl': '20px',       // large cards/modals
+        '2xl': '24px',
       },
       boxShadow: {
-        // Barely perceptible shadows
-        'elevation-1': '0 1px 2px rgba(0, 0, 0, 0.03)',
-        'elevation-2': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
-        'elevation-3': '0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.03)',
-        // Dark mode - even subtler, rely on borders
+        // Barely perceptible shadows - calming aesthetic
+        'elevation-1': '0 1px 2px rgba(26, 58, 50, 0.03)',
+        'elevation-2': '0 4px 6px -1px rgba(26, 58, 50, 0.05), 0 2px 4px -1px rgba(26, 58, 50, 0.03)',
+        'elevation-3': '0 10px 15px -3px rgba(26, 58, 50, 0.05), 0 4px 6px -2px rgba(26, 58, 50, 0.03)',
+        // Dark mode - subtle, rely on borders
         'dark-elevation-1': '0 1px 2px rgba(0, 0, 0, 0.2)',
         'dark-elevation-2': '0 4px 6px -1px rgba(0, 0, 0, 0.3)',
         'dark-elevation-3': '0 10px 15px -3px rgba(0, 0, 0, 0.4)',
