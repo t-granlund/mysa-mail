@@ -69,6 +69,7 @@ class GraphClient:
     Attributes:
         auth: Authentication service for obtaining tokens.
         _client: Underlying httpx async client.
+        _direct_token: Pre-obtained access token (from frontend).
     """
 
     def __init__(self, auth_service: AuthService | None = None) -> None:
@@ -79,6 +80,28 @@ class GraphClient:
         """
         self.auth = auth_service or get_auth_service()
         self._client: httpx.AsyncClient | None = None
+        self._direct_token: str | None = None
+
+    @classmethod
+    def from_access_token(cls, token: str) -> "GraphClient":
+        """Create client with a pre-obtained access token (from frontend).
+
+        This factory method creates a GraphClient that uses the provided
+        access token directly, bypassing the local AuthService token cache.
+        This is useful when the frontend has already authenticated and
+        sends the token in the Authorization header.
+
+        Args:
+            token: Pre-obtained Microsoft Graph access token.
+
+        Returns:
+            GraphClient configured to use the provided token.
+        """
+        instance = cls.__new__(cls)
+        instance.auth = None
+        instance._direct_token = token
+        instance._client = None
+        return instance
 
     async def _get_client(self) -> httpx.AsyncClient:
         """Get or create the HTTP client.
@@ -96,10 +119,17 @@ class GraphClient:
     async def _get_headers(self) -> dict[str, str]:
         """Get request headers with auth token.
 
+        Uses the direct token if available (frontend flow), otherwise
+        falls back to the AuthService token cache (CLI flow).
+
         Returns:
             Headers dictionary with Authorization.
         """
-        token = await self.auth.get_access_token()
+        if self._direct_token:
+            token = self._direct_token
+        else:
+            token = await self.auth.get_access_token()
+
         return {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
