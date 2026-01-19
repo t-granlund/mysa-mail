@@ -308,11 +308,13 @@ cd web && npm run dev
 | **Changelog** | [`CHANGELOG.md`](./CHANGELOG.md) | Version history & release notes |
 | **Quick Start** | [`QUICKSTART.md`](./QUICKSTART.md) | Getting started guide |
 | **Requirements** | [`requirements.md`](./requirements.md) | System requirements spec |
+| **Brand Guide** | [`web/docs/BRAND_GUIDE.md`](./web/docs/BRAND_GUIDE.md) | Official colors, typography & visual identity |
 | **Frontend README** | [`web/README.md`](./web/README.md) | SvelteKit frontend docs |
 | **Design System** | [`web/src/DESIGN_SYSTEM.md`](./web/src/DESIGN_SYSTEM.md) | Visual design system |
 | **QA Checklist** | [`web/QA_CHECKLIST.md`](./web/QA_CHECKLIST.md) | Manual testing procedures |
 | **Accessibility** | [`web/docs/ACCESSIBILITY.md`](./web/docs/ACCESSIBILITY.md) | WCAG compliance guide |
-| **Deployment** | [`web/DEPLOYMENT.md`](./web/DEPLOYMENT.md) | Deployment instructions |
+| **Deployment Guide** | [`DEPLOYMENT_GUIDE.md`](./DEPLOYMENT_GUIDE.md) | Full deployment instructions |
+| **Frontend Deployment** | [`web/DEPLOYMENT.md`](./web/DEPLOYMENT.md) | Vercel-specific deployment |
 
 ---
 
@@ -329,7 +331,7 @@ cd web && npm run dev
 | **Signal Detectors** | 5 |
 | **Svelte Stores** | 15 |
 | **Test Files** | 6 |
-| **Documentation Files** | 10 |
+| **Documentation Files** | 13 |
 
 ---
 
