@@ -1,0 +1,258 @@
+/* Tailwind CSS Directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base Layer - Global Styles */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'liga' 1, 'kern' 1, 'cv01' 1, 'cv02' 1;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+    background-color: #f9f7f2; /* cream-100 - warm, inviting */
+    color: #2b3833; /* sage-900 - soft dark */
+  }
+
+  .dark body {
+    background-color: #151d19; /* sage-950 - deep calm */
+    color: #f9f7f2; /* cream-100 */
+  }
+
+  /* Focus styles - refined ring */
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px theme('colors.surface.DEFAULT'), 0 0 0 4px theme('colors.accent.DEFAULT');
+  }
+
+  .dark :focus-visible {
+    box-shadow: 0 0 0 2px theme('colors.dark.surface.DEFAULT'), 0 0 0 4px theme('colors.accent.DEFAULT');
+  }
+
+  /* Selection */
+  ::selection {
+    background: theme('colors.accent.subtle');
+    color: theme('colors.accent.DEFAULT');
+  }
+
+  .dark ::selection {
+    background: rgba(37, 99, 235, 0.3);
+    color: theme('colors.ink.inverse');
+  }
+
+  /* Scrollbar - minimal */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: theme('colors.surface.border');
+    border-radius: 3px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.ink.muted');
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: theme('colors.dark.surface.border');
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.ink.secondary');
+  }
+}
+
+/* Component Layer - Refined Components */
+@layer components {
+  /* Button base */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2;
+    @apply px-4 py-2 rounded font-medium text-body;
+    @apply transition-all duration-150 ease-smooth;
+    @apply disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-white;
+    @apply hover:bg-accent-hover active:scale-[0.99];
+    @apply shadow-elevation-1;
+  }
+
+  .btn-secondary {
+    @apply btn bg-surface-secondary text-ink border border-surface-border;
+    @apply hover:bg-surface-hover active:scale-[0.99];
+  }
+
+  .dark .btn-secondary {
+    @apply bg-dark-surface-secondary text-ink-inverse border-dark-surface-border;
+    @apply hover:bg-dark-surface-hover;
+  }
+
+  .btn-ghost {
+    @apply btn bg-transparent text-ink-secondary;
+    @apply hover:bg-surface-secondary hover:text-ink;
+  }
+
+  .dark .btn-ghost {
+    @apply text-ink-muted;
+    @apply hover:bg-dark-surface-secondary hover:text-ink-inverse;
+  }
+
+  .btn-danger {
+    @apply btn bg-semantic-danger text-white;
+    @apply hover:opacity-90 active:scale-[0.99];
+  }
+
+  /* Card - minimal, content-focused */
+  .card {
+    @apply bg-surface rounded-md;
+    @apply border border-surface-border;
+    @apply transition-shadow duration-200;
+  }
+
+  .card:hover {
+    @apply shadow-elevation-1;
+  }
+
+  .dark .card {
+    @apply bg-dark-surface-secondary border-dark-surface-border;
+  }
+
+  .dark .card:hover {
+    @apply shadow-dark-elevation-1;
+  }
+
+  /* Input - clean, minimal */
+  .input {
+    @apply w-full px-3 py-2 rounded;
+    @apply bg-surface border border-surface-border;
+    @apply text-ink placeholder:text-ink-muted;
+    @apply transition-all duration-150;
+  }
+
+  .input:focus {
+    @apply outline-none border-accent;
+    @apply ring-2 ring-accent/20;
+  }
+
+  .dark .input {
+    @apply bg-dark-surface-secondary border-dark-surface-border;
+    @apply text-ink-inverse placeholder:text-ink-muted;
+  }
+
+  /* Badge - refined */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-subtle;
+    @apply text-caption font-medium;
+  }
+
+  .badge-primary {
+    @apply bg-accent-subtle text-accent;
+  }
+
+  .badge-success {
+    @apply bg-semantic-success-subtle text-semantic-success;
+  }
+
+  .badge-warning {
+    @apply bg-semantic-warning-subtle text-semantic-warning;
+  }
+
+  .badge-danger {
+    @apply bg-semantic-danger-subtle text-semantic-danger;
+  }
+
+  .badge-neutral {
+    @apply bg-surface-tertiary text-ink-secondary;
+  }
+
+  .dark .badge-neutral {
+    @apply bg-dark-surface-tertiary text-ink-muted;
+  }
+
+  /* Divider */
+  .divider {
+    @apply border-t border-surface-border;
+  }
+
+  .dark .divider {
+    @apply border-dark-surface-border;
+  }
+}
+
+/* Utility Layer */
+@layer utilities {
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Touch targets */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Hide scrollbar */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Truncation */
+  .truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Safe area padding */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* Text balance for headings */
+  .text-balance {
+    text-wrap: balance;
+  }
+}

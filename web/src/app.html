@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Mysa Mail - Find your calm in the chaos. Intelligent email management workspace." />
+		<meta name="theme-color" content="#7c9a8e" /> <!-- sage-400 - calming primary -->
+		
+		<!-- Prevent flash of wrong theme -->
+		<script>
+			(function() {
+				try {
+					const stored = localStorage.getItem('mysa-mail-theme');
+					const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+					
+					let isDark = false;
+					if (stored === 'dark') {
+						isDark = true;
+					} else if (stored === 'light') {
+						isDark = false;
+					} else {
+						// System or default
+						isDark = systemDark;
+					}
+					
+					if (isDark) {
+						document.documentElement.classList.add('dark');
+						document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#151d19'); // sage-950
+					}
+				} catch (e) {}
+			})();
+		</script>
+		
+		<!-- Inter Font -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		
+		<link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover" class="bg-bg-primary text-text-primary dark:bg-dark-surface dark:text-dark-text-primary antialiased">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
