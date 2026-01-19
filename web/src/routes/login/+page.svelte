@@ -79,7 +79,7 @@
 	<title>Sign In | Mysa Mail</title>
 </svelte:head>
 
-<main class="min-h-screen flex items-center justify-center bg-bg-primary dark:bg-dark-surface p-4 relative">
+<main class="min-h-screen flex items-center justify-center bg-paper-cream dark:bg-dark-surface p-4 relative">
 	<!-- Theme Toggle -->
 	<div class="absolute top-4 right-4">
 		<ThemeToggle size="md" />
@@ -88,22 +88,22 @@
 	<div class="w-full max-w-md animate-fade-in">
 		<!-- Logo -->
 		<div class="text-center mb-8">
-			<h1 class="text-4xl font-bold text-text-primary dark:text-dark-text-primary mb-2">Mysa Mail</h1>
-			<p class="text-text-secondary dark:text-dark-text-secondary">Find your calm in the chaos</p>
+			<h1 class="text-4xl font-bold text-spruce-deep dark:text-paper-cream mb-2">Mysa Mail</h1>
+			<p class="text-spruce-deep-700 dark:text-spruce-deep-300">Find your calm in the chaos</p>
 		</div>
 
 		<!-- Login Card -->
 		<Card padding="lg">
 			<div class="text-center">
-				<h2 class="text-xl font-semibold text-text-primary dark:text-dark-text-primary mb-2">Welcome</h2>
-				<p class="text-text-secondary dark:text-dark-text-secondary mb-6">
+				<h2 class="text-xl font-semibold text-spruce-deep dark:text-paper-cream mb-2">Welcome</h2>
+				<p class="text-spruce-deep-700 dark:text-spruce-deep-300 mb-6">
 					Sign in with your Microsoft account to access your emails
 				</p>
 
 				<!-- Error Message -->
 				{#if errorMessage}
 					<div
-						class="mb-4 p-3 bg-accent-red/10 border border-accent-red/20 rounded-lg text-accent-red text-sm"
+						class="mb-4 p-3 bg-ember-coral/10 border border-ember-coral/20 rounded-lg text-ember-coral-600 text-sm"
 						role="alert"
 					>
 						{errorMessage}
@@ -115,10 +115,10 @@
 					on:click={handleLogin}
 					disabled={isLoggingIn}
 					class="w-full flex items-center justify-center gap-3 px-4 py-3
-						   bg-[#2f2f2f] hover:bg-[#3c3c3c] dark:bg-[#404040] dark:hover:bg-[#505050] text-white rounded-lg
+						   bg-nordic-sage hover:bg-nordic-sage-500 dark:bg-nordic-sage dark:hover:bg-nordic-sage-500 text-white rounded-lg
 						   font-medium transition-colors
 						   disabled:opacity-50 disabled:cursor-not-allowed
-						   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-surface-secondary"
+						   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nordic-sage focus-visible:ring-offset-2 dark:focus-visible:ring-offset-dark-surface-secondary"
 				>
 					{#if isLoggingIn}
 						<!-- Loading Spinner -->
@@ -150,15 +150,15 @@
 					{/if}
 				</button>
 
-				<p class="mt-6 text-xs text-text-muted dark:text-dark-text-muted">
+				<p class="mt-6 text-xs text-ink-muted dark:text-spruce-deep-400">
 					By signing in, you agree to grant Mysa Mail read access to your emails.
 				</p>
 			</div>
 		</Card>
 
 		<!-- Footer -->
-		<p class="text-center text-sm text-text-muted dark:text-dark-text-muted mt-6">
-			<a href="/" class="hover:text-accent-blue transition-colors">← Back to home</a>
+		<p class="text-center text-sm text-ink-muted dark:text-spruce-deep-400 mt-6">
+			<a href="/" class="hover:text-nordic-sage transition-colors">← Back to home</a>
 		</p>
 	</div>
 </main>
