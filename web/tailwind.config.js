@@ -2,6 +2,28 @@
 export default {
   content: ['./src/**/*.{html,js,svelte,ts}'],
   darkMode: 'class',
+  // Safelist ensures these custom brand color classes are always generated
+  safelist: [
+    // Nordic Sage - primary brand color
+    'bg-nordic-sage',
+    'bg-nordic-sage-100',
+    'bg-nordic-sage-400',
+    'bg-nordic-sage-500',
+    'bg-nordic-sage-600',
+    'bg-nordic-sage-700',
+    'hover:bg-nordic-sage',
+    'hover:bg-nordic-sage-500',
+    'text-nordic-sage',
+    'text-nordic-sage-400',
+    'text-nordic-sage-500',
+    'text-nordic-sage-600',
+    'text-nordic-sage-700',
+    'border-nordic-sage',
+    'ring-nordic-sage',
+    'focus-visible:ring-nordic-sage',
+    'dark:bg-nordic-sage',
+    'dark:hover:bg-nordic-sage-500',
+  ],
   theme: {
     extend: {
       colors: {
