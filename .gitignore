@@ -50,11 +50,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-
-# Allow web/src/lib for Svelte components
-!web/src/lib/
-
-# Python venv lib directories
+# Note: lib/ is excluded below but web/src/lib/ is explicitly included later
 lib/
 lib64/
 parts/
@@ -67,6 +63,9 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+
+# Keep web/src/lib for SvelteKit (exclude from the lib/ pattern above)
+!/web/src/lib/
 
 # PyInstaller
 *.manifest
@@ -213,10 +212,7 @@ dist/
 downloads/
 eggs/
 .eggs/
-
-# Python venv lib directories (but not web/src/lib)
 lib/
-!web/src/lib/
 lib64/
 parts/
 sdist/

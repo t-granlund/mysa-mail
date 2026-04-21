@@ -1,212 +1,113 @@
-// Mysa Mail - Utility Functions
-// Central export for all performance and utility modules
-
-// ============================================
-// Core Utilities
-// ============================================
+/**
+ * Utils Export
+ * 
+ * Re-export utility functions.
+ */
 
 /**
- * Format a date relative to now (e.g., "2 hours ago")
+ * Format a date relative to now (e.g., "2 hours ago", "Yesterday")
  */
-export function formatRelativeTime(date: Date): string {
+export function formatRelativeTime(dateString: string): string {
+	const date = new Date(dateString);
 	const now = new Date();
 	const diffMs = now.getTime() - date.getTime();
-	const diffMins = Math.floor(diffMs / (1000 * 60));
-	const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-	const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+	const diffSec = Math.floor(diffMs / 1000);
+	const diffMin = Math.floor(diffSec / 60);
+	const diffHour = Math.floor(diffMin / 60);
+	const diffDay = Math.floor(diffHour / 24);
 
-	if (diffMins < 1) return 'just now';
-	if (diffMins < 60) return `${diffMins}m ago`;
-	if (diffHours < 24) return `${diffHours}h ago`;
-	if (diffDays < 7) return `${diffDays}d ago`;
-
-	return date.toLocaleDateString();
+	if (diffSec < 60) {
+		return 'just now';
+	} else if (diffMin < 60) {
+		return `${diffMin} minute${diffMin === 1 ? '' : 's'} ago`;
+	} else if (diffHour < 24) {
+		return `${diffHour} hour${diffHour === 1 ? '' : 's'} ago`;
+	} else if (diffDay === 1) {
+		return 'Yesterday';
+	} else if (diffDay < 7) {
+		return `${diffDay} days ago`;
+	} else if (diffDay < 30) {
+		const weeks = Math.floor(diffDay / 7);
+		return `${weeks} week${weeks === 1 ? '' : 's'} ago`;
+	} else {
+		return date.toLocaleDateString('en-US', {
+			month: 'short',
+			day: 'numeric',
+			year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+		});
+	}
 }
 
 /**
- * Truncate text to a maximum length with ellipsis
+ * Truncate text with ellipsis
  */
 export function truncate(text: string, maxLength: number): string {
 	if (text.length <= maxLength) return text;
-	return text.slice(0, maxLength - 1) + '…';
+	return text.slice(0, maxLength - 3) + '...';
+}
+
+/**
+ * Format number with commas
+ */
+export function formatNumber(num: number): string {
+	return num.toLocaleString('en-US');
+}
+
+/**
+ * Debounce function
+ */
+export function debounce<T extends (...args: any[]) => any>(
+	fn: T,
+	delay: number
+): (...args: Parameters<T>) => void {
+	let timeoutId: ReturnType<typeof setTimeout>;
+	return (...args: Parameters<T>) => {
+		clearTimeout(timeoutId);
+		timeoutId = setTimeout(() => fn(...args), delay);
+	};
+}
+
+/**
+ * Throttle function
+ */
+export function throttle<T extends (...args: any[]) => any>(
+	fn: T,
+	limit: number
+): (...args: Parameters<T>) => void {
+	let inThrottle = false;
+	return (...args: Parameters<T>) => {
+		if (!inThrottle) {
+			fn(...args);
+			inThrottle = true;
+			setTimeout(() => (inThrottle = false), limit);
+		}
+	};
 }
 
 /**
  * Generate a unique ID
  */
-export function generateId(): string {
-	return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+export function generateId(prefix = ''): string {
+	return `${prefix}${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 9)}`;
 }
 
 /**
  * Deep clone an object
  */
 export function deepClone<T>(obj: T): T {
-	if (obj === null || typeof obj !== 'object') return obj;
-	if (obj instanceof Date) return new Date(obj.getTime()) as T;
-	if (obj instanceof Array) return obj.map(item => deepClone(item)) as T;
-	if (typeof obj === 'object') {
-		const clone = {} as T;
-		for (const key in obj) {
-			if (Object.prototype.hasOwnProperty.call(obj, key)) {
-				clone[key] = deepClone(obj[key]);
-			}
-		}
-		return clone;
-	}
-	return obj;
+	return JSON.parse(JSON.stringify(obj));
 }
 
 /**
- * Check if two values are deeply equal
+ * Check if value is empty (null, undefined, empty string, empty array, empty object)
  */
-export function deepEqual(a: unknown, b: unknown): boolean {
-	if (a === b) return true;
-	if (a === null || b === null) return false;
-	if (typeof a !== typeof b) return false;
-	
-	if (typeof a === 'object' && typeof b === 'object') {
-		const aKeys = Object.keys(a as object);
-		const bKeys = Object.keys(b as object);
-		
-		if (aKeys.length !== bKeys.length) return false;
-		
-		for (const key of aKeys) {
-			if (!deepEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key])) {
-				return false;
-			}
-		}
-		return true;
-	}
-	
+export function isEmpty(value: any): boolean {
+	if (value == null) return true;
+	if (typeof value === 'string') return value.trim() === '';
+	if (Array.isArray(value)) return value.length === 0;
+	if (typeof value === 'object') return Object.keys(value).length === 0;
 	return false;
 }
 
-/**
- * Clamp a number between min and max
- */
-export function clamp(value: number, min: number, max: number): number {
-	return Math.min(Math.max(value, min), max);
-}
-
-/**
- * Group an array by a key function
- */
-export function groupBy<T, K extends string | number>(
-	array: T[],
-	keyFn: (item: T) => K
-): Record<K, T[]> {
-	return array.reduce((groups, item) => {
-		const key = keyFn(item);
-		if (!groups[key]) {
-			groups[key] = [];
-		}
-		groups[key].push(item);
-		return groups;
-	}, {} as Record<K, T[]>);
-}
-
-// ============================================
-// Re-exports from specialized modules
-// ============================================
-
-// Privacy & GPC (CCPA/CPRA compliance)
-export {
-	isGPCEnabled,
-	getGPCStatus,
-	canUseAI,
-	getAIBlockedMessage,
-	withPrivacyCheck
-} from './privacy';
-
-// Debounce & Throttle
-export {
-	debounce,
-	throttle,
-	debounceLeading,
-	debounceWithMaxWait,
-	debounceAsync
-} from './debounce';
-
-// Virtual List
-export {
-	createVirtualList,
-	useVirtualList,
-	VariableHeightVirtualList,
-	type VirtualListConfig,
-	type VirtualListState,
-	type VariableHeightItem
-} from './virtualList';
-
-// Cache
-export {
-	Cache,
-	apiCache,
-	cacheKeys,
-	cacheTTL,
-	withCache
-} from './cache';
-
-// Lazy Loading
-export {
-	createLazyObserver,
-	lazyLoad,
-	lazyImage,
-	useLazyLoad,
-	LazyLoadManager,
-	globalLazyLoader,
-	type LazyLoadOptions
-} from './lazyLoad';
-
-// Prefetch
-export {
-	PrefetchManager,
-	prefetchManager,
-	prefetchLinks,
-	prefetchRouteData,
-	prefetchNextPage,
-	prefetchMessage,
-	prefetchOnHover
-} from './prefetch';
-
-// Performance Monitoring
-export {
-	PerformanceMonitor,
-	perfMonitor,
-	measureTime,
-	withPerfTracking,
-	RenderScheduler,
-	renderScheduler,
-	type PerformanceMark,
-	type PerformanceMetrics
-} from './performance';
-
-// Accessibility
-export {
-	announceToScreenReader,
-	trapFocus,
-	generateId as generateA11yId,
-	prefersReducedMotion,
-	watchReducedMotion,
-	safeTransitionDuration,
-	createRovingTabindex,
-	buildAriaDescribedBy,
-	focusUtils,
-	keyboardUtils,
-	landmarkRoles,
-	srOnlyStyles,
-	FOCUSABLE_SELECTOR,
-	type FocusTrapOptions,
-	type FocusTrapResult,
-	type RovingTabindexOptions,
-	type RovingTabindexResult,
-	type LandmarkRole
-} from './a11y';
-
-// HTML Sanitization (SECURITY)
-export {
-	sanitizeEmailHtml,
-	sanitizePlainText,
-	isHtmlContent,
-	stripHtml
-} from './sanitize';
+// Re-export from submodules
+export { prefetchLinks } from './prefetch';

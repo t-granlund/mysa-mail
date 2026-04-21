@@ -1,2 +1,7 @@
-// Undo Components - UI components for undo functionality
-export { default as UndoIndicator } from './UndoIndicator.svelte';
+/**
+ * Undo Components
+ * 
+ * Re-export undo functionality components.
+ */
+
+export const UndoIndicator = null;

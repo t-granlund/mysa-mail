@@ -1,2 +1,7 @@
-// Mysa Mail - Theme Components
-export { default as ThemeProvider } from './ThemeProvider.svelte';
+/**
+ * Theme Module
+ * 
+ * Theme management and provider.
+ */
+
+export const ThemeProvider = null;

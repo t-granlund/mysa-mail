@@ -1,374 +1,256 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { calendarStore, todaysEvents, selectedDate, type CalendarEvent } from '$lib/stores/calendar';
-	import { getEvents, getCalendars } from '$lib/api/endpoints/calendar';
 	import MiniCalendar from './MiniCalendar.svelte';
+	import { 
+		todaysEvents, 
+		upcomingEvents,
+		calendarLoading,
+		calendarError,
+		loadCalendarEvents,
+		selectedCalendarDate
+	} from '$lib/stores/calendar';
+	import { formatEventTime } from '$lib/types/calendar';
+	import { isDemoMode } from '$lib/api/client';
+	
+	// Props
+	export let compact = false;
+	export let showMiniCalendar = true;
+	export let showTodaysEvents = true;
+	export let showUpcomingEvents = true;
+	export let maxUpcomingEvents = 5;
 
-	export let collapsed = false;
+	import type { CalendarEvent } from '$lib/types/calendar';
 
-	let loading = false;
+	// Demo events for when in demo mode
+	const demoEvents: CalendarEvent[] = [
+		{
+			id: 'demo-1',
+			title: 'Team Standup',
+			start_time: new Date(new Date().setHours(9, 0, 0, 0)).toISOString(),
+			end_time: new Date(new Date().setHours(9, 30, 0, 0)).toISOString(),
+			is_all_day: false,
+			location: 'Zoom'
+		},
+		{
+			id: 'demo-2',
+			title: 'Lunch with Sarah',
+			start_time: new Date(new Date().setHours(12, 0, 0, 0)).toISOString(),
+			end_time: new Date(new Date().setHours(13, 0, 0, 0)).toISOString(),
+			is_all_day: false,
+			location: 'Blue Bottle Coffee'
+		},
+		{
+			id: 'demo-3',
+			title: 'Project Review',
+			start_time: new Date(new Date().setHours(14, 30, 0, 0)).toISOString(),
+			end_time: new Date(new Date().setHours(15, 30, 0, 0)).toISOString(),
+			is_all_day: false,
+			location: 'Conference Room A'
+		}
+	];
 
-	// Format time for display
-	function formatTime(date: Date): string {
-		return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+	const demoUpcoming: CalendarEvent[] = [
+		{
+			id: 'demo-up-1',
+			title: 'Design Sync',
+			start_time: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+			end_time: new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString(),
+			is_all_day: false
+		},
+		{
+			id: 'demo-up-2',
+			title: 'Client Call',
+			start_time: new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString(),
+			end_time: new Date(Date.now() + 49 * 60 * 60 * 1000).toISOString(),
+			is_all_day: false
+		}
+	];
+
+	onMount(() => {
+		// Load calendar events on mount
+		if (!$isDemoMode) {
+			loadCalendarEvents();
+		}
+	});
+
+	function handleDateSelect(date: Date) {
+		selectedCalendarDate.set(date);
 	}
 
-	// Format date for display
-	function formatDate(date: Date): string {
+	function formatRelativeDate(dateString: string): string {
+		const date = new Date(dateString);
 		const today = new Date();
 		const tomorrow = new Date(today);
 		tomorrow.setDate(tomorrow.getDate() + 1);
 
-		if (isSameDay(date, today)) return 'Today';
-		if (isSameDay(date, tomorrow)) return 'Tomorrow';
-
-		return date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-	}
-
-	function isSameDay(d1: Date, d2: Date): boolean {
-		return (
-			d1.getFullYear() === d2.getFullYear() &&
-			d1.getMonth() === d2.getMonth() &&
-			d1.getDate() === d2.getDate()
-		);
-	}
-
-	// Get time until event
-	function getTimeUntil(event: CalendarEvent): string {
-		const now = new Date();
-		const start = new Date(event.start);
-		const diffMs = start.getTime() - now.getTime();
-
-		if (diffMs < 0) return 'Now';
-
-		const diffMins = Math.floor(diffMs / 60000);
-		if (diffMins < 60) return `in ${diffMins}m`;
-
-		const diffHours = Math.floor(diffMins / 60);
-		if (diffHours < 24) return `in ${diffHours}h`;
-
-		return formatDate(start);
-	}
-
-	// Load calendar data
-	async function loadCalendarData() {
-		loading = true;
-		try {
-			// Get calendars
-			const calendars = await getCalendars();
-			calendarStore.setCalendars(calendars);
-
-			// Get events for this week
-			const now = new Date();
-			const startDate = new Date(now);
-			startDate.setHours(0, 0, 0, 0);
-			const endDate = new Date(now);
-			endDate.setDate(endDate.getDate() + 7);
-			endDate.setHours(23, 59, 59, 999);
-
-			const events = await getEvents({ startDate, endDate });
-			calendarStore.setEvents(events);
-		} catch (e) {
-			console.error('Failed to load calendar data:', e);
-		} finally {
-			loading = false;
+		if (date.toDateString() === today.toDateString()) {
+			return 'Today';
+		} else if (date.toDateString() === tomorrow.toDateString()) {
+			return 'Tomorrow';
+		} else {
+			return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 		}
 	}
 
-	onMount(() => {
-		loadCalendarData();
-	});
-
-	$: upcomingEvents = $todaysEvents
-		.filter((e) => new Date(e.start) >= new Date())
-		.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
-		.slice(0, 5);
+	// Use demo data if in demo mode
+	$: displayTodaysEvents = $isDemoMode ? demoEvents : $todaysEvents;
+	$: displayUpcomingEvents = $isDemoMode ? demoUpcoming : $upcomingEvents.slice(0, maxUpcomingEvents);
 </script>
 
-<aside class="calendar-sidebar" class:collapsed>
-	{#if !collapsed}
-		<!-- Mini Calendar -->
-		<section class="sidebar-section">
-			<MiniCalendar />
-		</section>
+<div class="calendar-sidebar bg-surface-elevated rounded-xl border border-border overflow-hidden" class:compact>
+	{#if showMiniCalendar}
+		<div class="p-4 border-b border-border">
+			<MiniCalendar {compact} onDateSelect={handleDateSelect} />
+		</div>
+	{/if}
+
+	<div class="p-4 space-y-4">
+		<!-- Today's Events -->
+		{#if showTodaysEvents}
+			<div class="events-section">
+				<div class="flex items-center justify-between mb-3">
+					<h3 class="text-sm font-semibold text-text-primary flex items-center gap-2">
+						<svg class="w-4 h-4 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+						</svg>
+						Today's Events
+					</h3>
+					{#if displayTodaysEvents.length > 0}
+						<span class="text-xs font-medium text-text-tertiary bg-surface rounded-full px-2 py-0.5">
+							{displayTodaysEvents.length}
+						</span>
+					{/if}
+				</div>
+
+				{#if $calendarLoading && !$isDemoMode}
+					<div class="space-y-2">
+						<div class="animate-pulse flex gap-3">
+							<div class="w-1 h-10 bg-surface rounded-full"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-3 bg-surface rounded w-3/4"></div>
+								<div class="h-2 bg-surface rounded w-1/2"></div>
+							</div>
+						</div>
+						<div class="animate-pulse flex gap-3">
+							<div class="w-1 h-10 bg-surface rounded-full"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-3 bg-surface rounded w-3/4"></div>
+								<div class="h-2 bg-surface rounded w-1/2"></div>
+							</div>
+						</div>
+					</div>
+				{:else if displayTodaysEvents.length > 0}
+					<div class="space-y-2">
+						{#each displayTodaysEvents as event}
+							<div class="event-item group flex gap-3 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer">
+								<div class="w-1 h-full min-h-[40px] bg-accent-blue rounded-full flex-shrink-0"></div>
+								<div class="flex-1 min-w-0">
+									<p class="text-sm font-medium text-text-primary truncate group-hover:text-accent-blue transition-colors">
+										{event.title}
+									</p>
+									<p class="text-xs text-text-tertiary flex items-center gap-1 mt-0.5">
+										<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+										</svg>
+										{formatEventTime(event)}
+									</p>
+									{#if event.location}
+										<p class="text-xs text-text-tertiary flex items-center gap-1 mt-0.5">
+											<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+											</svg>
+											<span class="truncate">{event.location}</span>
+										</p>
+									{/if}
+								</div>
+							</div>
+						{/each}
+					</div>
+				{:else}
+					<div class="text-center py-4 text-text-tertiary">
+						<svg class="w-8 h-8 mx-auto mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+						</svg>
+						<p class="text-sm">No events today</p>
+					</div>
+				{/if}
+
+				{#if $calendarError && !$isDemoMode}
+					<div class="mt-2 text-xs text-accent-red bg-accent-red/10 rounded-lg px-3 py-2">
+						{$calendarError}
+					</div>
+				{/if}
+			</div>
+		{/if}
 
 		<!-- Upcoming Events -->
-		<section class="sidebar-section">
-			<h3 class="section-title">
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-				</svg>
-				{formatDate($selectedDate)}
-			</h3>
+		{#if showUpcomingEvents}
+			<div class="events-section">
+				<div class="flex items-center justify-between mb-3">
+					<h3 class="text-sm font-semibold text-text-primary flex items-center gap-2">
+						<svg class="w-4 h-4 text-accent-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+						</svg>
+						Upcoming
+					</h3>
+				</div>
 
-			{#if loading}
-				<div class="loading">
-					<div class="spinner"></div>
-					<span>Loading events...</span>
-				</div>
-			{:else if upcomingEvents.length === 0}
-				<div class="empty-state">
-					<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-					</svg>
-					<p>No events today</p>
-				</div>
-			{:else}
-				<ul class="event-list">
-					{#each upcomingEvents as event (event.id)}
-						<li class="event-item">
-							<div
-								class="event-color"
-								style="background-color: {event.color || '#6a8a79'}"
-							></div>
-							<div class="event-content">
-								<span class="event-title">{event.title}</span>
-								<span class="event-time">
-									{#if event.allDay}
-										All day
-									{:else}
-										{formatTime(new Date(event.start))} - {formatTime(new Date(event.end))}
-									{/if}
-								</span>
-								{#if event.location}
-									<span class="event-location">
-										<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-										</svg>
-										{event.location}
+				{#if displayUpcomingEvents.length > 0}
+					<div class="space-y-2">
+						{#each displayUpcomingEvents as event}
+							<div class="event-item group flex gap-3 p-2 rounded-lg hover:bg-surface transition-colors cursor-pointer">
+								<div class="flex-shrink-0 w-12 text-center">
+									<span class="block text-xs font-medium text-text-tertiary">
+										{formatRelativeDate(event.start_time)}
 									</span>
-								{/if}
+								</div>
+								<div class="flex-1 min-w-0 border-l-2 border-surface-hover pl-3 group-hover:border-accent-green transition-colors">
+									<p class="text-sm font-medium text-text-primary truncate group-hover:text-accent-green transition-colors">
+										{event.title}
+									</p>
+									<p class="text-xs text-text-tertiary mt-0.5">
+										{formatEventTime(event)}
+									</p>
+								</div>
 							</div>
-							<span class="event-badge">{getTimeUntil(event)}</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-	{:else}
-		<!-- Collapsed view -->
-		<button class="collapsed-calendar" on:click={() => (collapsed = false)}>
-			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+						{/each}
+					</div>
+				{:else}
+					<p class="text-sm text-text-tertiary text-center py-2">No upcoming events</p>
+				{/if}
+			</div>
+		{/if}
+	</div>
+
+	<!-- Quick Actions -->
+	<div class="p-4 border-t border-border bg-surface/50">
+		<button class="w-full flex items-center justify-center gap-2 p-2 text-sm font-medium text-accent-blue hover:bg-accent-blue/10 rounded-lg transition-colors">
+			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
 			</svg>
-			{#if upcomingEvents.length > 0}
-				<span class="event-count">{upcomingEvents.length}</span>
-			{/if}
+			Add Event
 		</button>
-	{/if}
-</aside>
+	</div>
+</div>
 
 <style>
 	.calendar-sidebar {
 		width: 280px;
-		background: #f9fafb;
-		border-left: 1px solid #e5e7eb;
-		overflow-y: auto;
-		transition: width 0.2s ease;
 	}
-
-	.calendar-sidebar.collapsed {
-		width: 48px;
+	
+	.calendar-sidebar.compact {
+		width: 240px;
 	}
-
-	.sidebar-section {
-		padding: 1rem;
-		border-bottom: 1px solid #e5e7eb;
-	}
-
-	.section-title {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		color: #374151;
-		margin-bottom: 0.75rem;
-	}
-
-	.loading {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		padding: 1.5rem;
-		color: #6b7280;
-		font-size: 0.875rem;
-	}
-
-	.spinner {
-		width: 16px;
-		height: 16px;
-		border: 2px solid #e5e7eb;
-		border-top-color: #6a8a79;
-		border-radius: 50%;
-		animation: spin 0.8s linear infinite;
-	}
-
-	@keyframes spin {
-		to {
-			transform: rotate(360deg);
+	
+	@media (max-width: 1024px) {
+		.calendar-sidebar,
+		.calendar-sidebar.compact {
+			width: 100%;
 		}
 	}
-
-	.empty-state {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.5rem;
-		padding: 1.5rem;
-		color: #9ca3af;
-		text-align: center;
-	}
-
-	.empty-state p {
-		font-size: 0.875rem;
-	}
-
-	.event-list {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
+	
 	.event-item {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
-		padding: 0.5rem;
-		background: white;
-		border-radius: 0.5rem;
-		border: 1px solid #e5e7eb;
-		transition: border-color 0.15s;
-	}
-
-	.event-item:hover {
-		border-color: #d1d5db;
-	}
-
-	.event-color {
-		width: 4px;
-		height: 100%;
-		min-height: 40px;
-		border-radius: 2px;
-		flex-shrink: 0;
-	}
-
-	.event-content {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.event-title {
-		font-size: 0.8125rem;
-		font-weight: 500;
-		color: #1f2937;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.event-time {
-		font-size: 0.75rem;
-		color: #6b7280;
-	}
-
-	.event-location {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		font-size: 0.75rem;
-		color: #9ca3af;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.event-badge {
-		flex-shrink: 0;
-		font-size: 0.6875rem;
-		font-weight: 500;
-		color: #6b7280;
-		background: #f3f4f6;
-		padding: 0.125rem 0.375rem;
-		border-radius: 9999px;
-	}
-
-	.collapsed-calendar {
-		width: 100%;
-		height: 48px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.25rem;
-		background: transparent;
-		border: none;
-		color: #6b7280;
-		cursor: pointer;
-		transition: color 0.15s;
-	}
-
-	.collapsed-calendar:hover {
-		color: #1f2937;
-	}
-
-	.event-count {
-		font-size: 0.6875rem;
-		font-weight: 600;
-		color: white;
-		background: #6a8a79;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-	}
-
-	/* Dark mode */
-	:global(.dark) .calendar-sidebar {
-		background: #111827;
-		border-color: #374151;
-	}
-
-	:global(.dark) .sidebar-section {
-		border-color: #374151;
-	}
-
-	:global(.dark) .section-title {
-		color: #e5e7eb;
-	}
-
-	:global(.dark) .event-item {
-		background: #1f2937;
-		border-color: #374151;
-	}
-
-	:global(.dark) .event-item:hover {
-		border-color: #4b5563;
-	}
-
-	:global(.dark) .event-title {
-		color: #f3f4f6;
-	}
-
-	:global(.dark) .event-badge {
-		background: #374151;
-		color: #9ca3af;
-	}
-
-	:global(.dark) .collapsed-calendar {
-		color: #9ca3af;
-	}
-
-	:global(.dark) .collapsed-calendar:hover {
-		color: #f3f4f6;
+		min-height: 44px; /* Touch-friendly minimum height */
 	}
 </style>
