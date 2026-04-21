@@ -41,6 +41,16 @@ ICLOUD_CALDAV_URL = "https://caldav.icloud.com"
 
 
 @dataclass
+class CalDAVAttendee:
+    """A CalDAV event attendee."""
+    
+    email: str
+    name: str | None = None
+    role: str = "REQ-PARTICIPANT"
+    status: str = "NEEDS-ACTION"
+
+
+@dataclass
 class CalDAVCalendar:
     """A CalDAV calendar."""
     
