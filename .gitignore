@@ -50,6 +50,11 @@ dist/
 downloads/
 eggs/
 .eggs/
+
+# Allow web/src/lib for Svelte components
+!web/src/lib/
+
+# Python venv lib directories
 lib/
 lib64/
 parts/
@@ -208,7 +213,10 @@ dist/
 downloads/
 eggs/
 .eggs/
+
+# Python venv lib directories (but not web/src/lib)
 lib/
+!web/src/lib/
 lib64/
 parts/
 sdist/

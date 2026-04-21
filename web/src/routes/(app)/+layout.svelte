@@ -11,6 +11,7 @@
 	import { A11yProvider } from '$lib/components/shared';
 	import { navigationStore } from '$lib/stores/navigation';
 	import { briefStore, keyboardStore, composeStore } from '$lib/stores';
+	import { loadAccounts } from '$lib/stores/accounts';
 	import { KeyboardProvider } from '$lib/keyboard';
 	import { setupGlobalUndoShortcut } from '$lib/undo';
 	import { destroyApiCache } from '$lib/utils/cache';
@@ -111,6 +112,9 @@
 	onMount(() => {
 		// Load initial data
 		briefStore.load();
+
+		// Load accounts for account switcher
+		loadAccounts();
 
 		// Set up global undo keyboard shortcut (Ctrl+Z / ⌘Z)
 		cleanupUndoShortcut = setupGlobalUndoShortcut();
