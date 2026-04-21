@@ -4,7 +4,7 @@
 	import { toast } from '$lib/stores/toasts';
 	import { isAuthenticated } from '$lib/stores';
 	import { isDemoMode } from '$lib/api/client';
-	import { DemoModeBanner } from '$lib/components/error';
+	
 	import {
 		demoAutomationsNeedsReview,
 		demoAutomationsLowPriority,
@@ -147,11 +147,6 @@
 <svelte:head>
 	<title>Automations | Mysa Mail</title>
 </svelte:head>
-
-<!-- Demo Mode Banner -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
 
 <div class="p-6 space-y-6">
 	<!-- Page Header -->

@@ -27,8 +27,9 @@
 		SearchStats
 	} from '$lib/components/search';
 	import type { StorageBucket, OverlayTag } from '$lib/types/api';
+	import type { PageData } from './$types';
 
-	export let data;
+	export let data: PageData;
 
 	let inputValue = '';
 	let showSuggestions = false;
@@ -333,11 +334,13 @@
 
 <!-- Mobile Filter Bottom Sheet -->
 {#if $isMobile && showMobileFilters}
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
 	<div 
 		class="fixed inset-0 z-50 bg-black/50"
+		role="button"
+		tabindex="0"
 		on:click={closeMobileFilters}
-		on:keydown
+		on:keydown={(e) => e.key === 'Enter' && closeMobileFilters()}
+		aria-label="Close filters"
 	>
 		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div 

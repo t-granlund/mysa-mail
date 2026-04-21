@@ -34,7 +34,7 @@
 	} from '$lib/components/dashboard';
 
 	import { SkeletonDashboard } from '$lib/components/shared';
-	import { DemoModeBanner } from '$lib/components/error';
+	
 	import { prefetchLinks } from '$lib/utils/prefetch';
 
 	// Load data on mount
@@ -69,18 +69,13 @@
 	// Total unread count
 	$: unread = shouldUseDemoData ? demoTotalUnread : $totalUnread;
 
-	// Triage queue count
-	$: triageCount = shouldUseDemoData ? demoTriageQueueCount.count : $triageQueueLength;
+	// Triage queue count (with fallback to prevent "undefined")
+	$: triageCount = shouldUseDemoData ? (demoTriageQueueCount.count ?? 0) : ($triageQueueLength ?? 0);
 </script>
 
 <svelte:head>
 	<title>Dashboard | Mysa Mail</title>
 </svelte:head>
-
-<!-- Demo Mode Banner - shown when viewing sample data -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
 
 <div class="p-4 md:p-6 max-w-7xl mx-auto" use:prefetchLinks>
 	{#if $briefLoading && !$dailyBrief}

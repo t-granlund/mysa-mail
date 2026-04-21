@@ -18,7 +18,7 @@ Example:
 """
 
 from collections.abc import AsyncGenerator
-from typing import Annotated, Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated, Any
 
 from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -79,7 +79,7 @@ async def get_auth_service_dep() -> "AuthService":
         HTTPException: If not authenticated.
     """
     from mysa_mail.services.auth import get_auth_service
-    
+
     auth = get_auth_service()
     if not auth.is_authenticated():
         raise HTTPException(
@@ -97,7 +97,7 @@ async def get_auth_service_optional() -> "AuthService | None":
         AuthService if authenticated, None otherwise.
     """
     from mysa_mail.services.auth import get_auth_service
-    
+
     auth = get_auth_service()
     if auth.is_authenticated():
         return auth
@@ -121,7 +121,7 @@ async def get_graph_client_dep(
         Configured GraphClient.
     """
     from mysa_mail.services.graph_client import GraphClient
-    
+
     client = GraphClient(auth)
     try:
         yield client

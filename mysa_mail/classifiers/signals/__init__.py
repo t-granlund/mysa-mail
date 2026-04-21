@@ -7,15 +7,15 @@ Each signal module exports a Signal-compatible class that can be
 used by the orchestrator.
 """
 
+from typing import Protocol, runtime_checkable
+
 from mysa_mail.classifiers.signals.actionability import ActionabilitySignal
 from mysa_mail.classifiers.signals.automation import AutomationSignal
 from mysa_mail.classifiers.signals.domain import DomainSignal
 from mysa_mail.classifiers.signals.receipt import ReceiptSignal
 from mysa_mail.classifiers.signals.subscription import SubscriptionSignal
-
-from typing import Protocol, runtime_checkable
-from mysa_mail.models.email import EmailMessage
 from mysa_mail.models.classification import SignalMatch
+from mysa_mail.models.email import EmailMessage
 
 
 @runtime_checkable

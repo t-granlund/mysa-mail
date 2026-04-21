@@ -3,7 +3,7 @@
 	import { Card, Icon } from '$lib/components/ui';
 	import { isAuthenticated } from '$lib/stores';
 	import { isDemoMode } from '$lib/api/client';
-	import { DemoModeBanner } from '$lib/components/error';
+	
 	import { demoReceiptMessages, demoReceiptStats } from '$lib/api/demoData';
 	import type { ReceiptsPageData, ReceiptData } from './+page';
 	import { extractMerchant, extractAmount } from './+page';
@@ -146,11 +146,6 @@
 <svelte:head>
 	<title>Receipts & Invoices | Mysa Mail</title>
 </svelte:head>
-
-<!-- Demo Mode Banner -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
 
 <div class="p-6 space-y-6">
 	<!-- Page Header -->

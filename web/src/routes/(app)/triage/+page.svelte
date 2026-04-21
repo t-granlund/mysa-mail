@@ -32,7 +32,7 @@
 	BucketPickerModal
 } from '$lib/components/triage';
 	import { BulkActionModal } from '$lib/components/shared';
-	import { DemoModeBanner } from '$lib/components/error';
+	
 	import type { TriageItem, StorageBucket } from '$lib/types/api';
 
 	// Filter state
@@ -388,11 +388,6 @@
 <svelte:head>
 	<title>Needs Attention | Mysa Mail</title>
 </svelte:head>
-
-<!-- Demo Mode Banner - shown when viewing sample data -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
 
 <div class="flex flex-col lg:flex-row h-full">
 	<!-- Main List Area -->

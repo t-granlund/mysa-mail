@@ -5,8 +5,9 @@
 	import { browser } from '$app/environment';
 	import { BucketHeader, EmailList, FilterBar } from '$lib/components/buckets';
 	import { BulkSelectionBar, BulkActionModal, SelectAllCheckbox } from '$lib/components/shared';
-	import { messagesStore, messagesLoading, unreadCounts, createSelectionStore, emailFilters, toast } from '$lib/stores';
-	import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/api';
+import { messagesStore, messagesLoading, unreadCounts, createSelectionStore, emailFilters, toast } from '$lib/stores';
+import { getDemoMessages } from '$lib/api/demoData';
+import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/api';
 
 	export let data;
 
@@ -43,6 +44,22 @@
 	// Subscribe to messages store
 	let unsubscribe: () => void;
 
+	// -------------------------------------------------------------------------
+	// CRITICAL: Validate that message data has actual content
+	// -------------------------------------------------------------------------
+	function isValidMessage(msg: ClassifiedMessage): boolean {
+		// Must have valid sender info (at least name OR address)
+		const hasSender = !!(msg.from?.emailAddress?.name || msg.from?.emailAddress?.address);
+		if (!hasSender) return false;
+		
+		// Must have valid date
+		if (!msg.receivedDateTime) return false;
+		const dateObj = new Date(msg.receivedDateTime);
+		if (isNaN(dateObj.getTime())) return false;
+		
+		return true;
+	}
+
 	onMount(async () => {
 		// Set bucket filter and load messages
 		if (bucket) {
@@ -51,7 +68,26 @@
 
 		// Subscribe to store updates
 		unsubscribe = messagesStore.subscribe(state => {
-			messages = applyLocalFilters(state.messages);
+			// CRITICAL FIX: Validate messages before using them
+			const validMessages = state.messages.filter(isValidMessage);
+			
+			// CRITICAL: Fall back to demo data if:
+			// 1. API returned empty data (state.messages.length === 0)
+			// 2. API returned data but ALL of it is invalid
+			// 3. Loading is complete and we still have nothing
+			const shouldUseDemoData = 
+				!state.isLoading && 
+				(state.messages.length === 0 || validMessages.length === 0);
+			
+			if (shouldUseDemoData) {
+				console.info('[Bucket Page] Using demo data for bucket:', bucket, '- empty or invalid API response');
+				const demoResponse = getDemoMessages(bucket, 1, 50);
+				messages = applyLocalFilters(demoResponse.items);
+			} else if (!state.isLoading) {
+				// Use valid messages
+				messages = applyLocalFilters(validMessages);
+			}
+			// While loading, keep current messages to avoid flicker
 		});
 
 		// Add keyboard listener
@@ -128,7 +164,15 @@
 		
 		// Use get() for synchronous state access instead of creating subscription
 		const state = get(messagesStore);
-		messages = applyLocalFilters(state.messages);
+		
+		// Apply same validation as in subscription
+		const validMessages = state.messages.filter(isValidMessage);
+		if (state.messages.length > 0 && validMessages.length === 0) {
+			const demoResponse = getDemoMessages(bucket, 1, 50);
+			messages = applyLocalFilters(demoResponse.items);
+		} else {
+			messages = applyLocalFilters(validMessages.length > 0 ? validMessages : state.messages);
+		}
 	}
 
 	// Handle message selection

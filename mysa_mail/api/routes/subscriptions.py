@@ -8,12 +8,11 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from mysa_mail.api.deps import ApprovalWorkflowDep, SubscriptionManagerDep
 from mysa_mail.models.subscription import (
     SubscriptionCard,
-    SubscriptionFrequency,
     SubscriptionStatus,
     SubscriptionSummary,
 )
@@ -171,9 +170,10 @@ async def keep_subscription(
         logger.info("Subscription kept", subscription_id=subscription_id)
         return SubscriptionResponse.from_card(card)
     except ValueError as e:
+        logger.warning("Keep subscription failed", subscription_id=subscription_id, error=str(e))
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            detail="Subscription not found or action failed",
         ) from e
 
 
@@ -257,9 +257,10 @@ async def block_subscription(
         logger.info("Subscription blocked", subscription_id=subscription_id)
         return SubscriptionResponse.from_card(card)
     except ValueError as e:
+        logger.warning("Block subscription failed", subscription_id=subscription_id, error=str(e))
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(e),
+            detail="Subscription not found or action failed",
         ) from e
 
 

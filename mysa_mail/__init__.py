@@ -7,10 +7,10 @@ and approval workflows.
 Example:
     >>> from mysa_mail.services import GraphClient, get_auth_service
     >>> from mysa_mail.classifiers import ClassificationOrchestrator
-    >>> 
+    >>>
     >>> auth = get_auth_service()
     >>> orchestrator = ClassificationOrchestrator()
-    >>> 
+    >>>
     >>> async with GraphClient(auth) as graph:
     ...     messages = await graph.get_unread_messages(limit=10)
     ...     for msg in messages:
@@ -29,11 +29,11 @@ __author__ = "Mysa Mail Team"
 __email__ = "support@mysamail.dev"
 
 # Core exports
-from mysa_mail.config import Settings, get_settings
 from mysa_mail.classifiers.orchestrator import ClassificationOrchestrator
+from mysa_mail.config import Settings, get_settings
 from mysa_mail.models.bucket import ActionBucket, StorageBucket
-from mysa_mail.models.email import EmailMessage
 from mysa_mail.models.classification import ClassificationResult
+from mysa_mail.models.email import EmailMessage
 
 __all__ = [
     # Metadata

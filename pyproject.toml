@@ -37,6 +37,8 @@ rich = "^13.9.0"
 python-dotenv = "^1.0.1"
 structlog = "^24.4.0"
 aiofiles = "^24.1.0"
+slowapi = "^0.1.9"  # Rate limiting middleware
+email-validator = "^2.1.0"  # For Pydantic EmailStr
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.3.0"
@@ -136,3 +138,8 @@ exclude_lines = [
 ]
 fail_under = 80
 show_missing = true
+
+[dependency-groups]
+dev = [
+    "pytest-asyncio>=0.24.0",
+]

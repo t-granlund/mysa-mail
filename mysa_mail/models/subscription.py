@@ -69,7 +69,7 @@ class SubscriptionFrequency(StrEnum):
 
 class SuggestedAction(StrEnum):
     """Suggested action for a subscription.
-    
+
     Attributes:
         KEEP: Keep receiving, valuable subscription.
         UNSUBSCRIBE: Low engagement, recommend unsubscribe.
@@ -77,13 +77,13 @@ class SuggestedAction(StrEnum):
         ROUTE: Route to specific folder.
         REVIEW: Needs manual review.
     """
-    
+
     KEEP = auto()
     UNSUBSCRIBE = auto()
     DIGEST = auto()
     ROUTE = auto()
     REVIEW = auto()
-    
+
     @property
     def display_name(self) -> str:
         """Get human-readable display name."""
@@ -95,7 +95,7 @@ class SuggestedAction(StrEnum):
             SuggestedAction.REVIEW: "Needs Review",
         }
         return names.get(self, self.name.title())
-    
+
     @property
     def emoji(self) -> str:
         """Get emoji representation."""
@@ -206,7 +206,7 @@ class SubscriptionCard(BaseModel):
         default=SubscriptionFrequency.UNKNOWN,
         description="Email frequency",
     )
-    
+
     # Suggested Action
     suggested_action: SuggestedAction = Field(
         default=SuggestedAction.REVIEW,
@@ -228,7 +228,7 @@ class SubscriptionCard(BaseModel):
         ge=0.0,
         le=100.0,
     )
-    
+
     # Volume Metrics (for frequency analysis)
     messages_30d: int = Field(default=0, description="Messages in last 30 days", ge=0)
     messages_90d: int = Field(default=0, description="Messages in last 90 days", ge=0)
@@ -272,13 +272,13 @@ class SubscriptionCard(BaseModel):
         default=None,
         description="Raw List-Unsubscribe header value",
     )
-    
+
     # Legacy field for backwards compatibility
     unsubscribe_link: str | None = Field(
         default=None,
         description="Detected unsubscribe URL (deprecated, use unsubscribe_url)",
     )
-    
+
     # Risk Assessment
     is_business_critical: bool = Field(
         default=False,
@@ -346,10 +346,7 @@ class SubscriptionCard(BaseModel):
         Returns:
             True if pending review or has high unread count.
         """
-        return (
-            self.status == SubscriptionStatus.PENDING_REVIEW
-            or self.unread_count >= 10
-        )
+        return self.status == SubscriptionStatus.PENDING_REVIEW or self.unread_count >= 10
 
     @property
     def effective_display_name(self) -> str:
@@ -436,13 +433,9 @@ class SubscriptionSummary(BaseModel):
 
         return cls(
             total_subscriptions=len(cards),
-            pending_review=sum(
-                1 for c in cards if c.status == SubscriptionStatus.PENDING_REVIEW
-            ),
+            pending_review=sum(1 for c in cards if c.status == SubscriptionStatus.PENDING_REVIEW),
             kept=sum(1 for c in cards if c.status == SubscriptionStatus.KEPT),
-            unsubscribed=sum(
-                1 for c in cards if c.status == SubscriptionStatus.UNSUBSCRIBED
-            ),
+            unsubscribed=sum(1 for c in cards if c.status == SubscriptionStatus.UNSUBSCRIBED),
             total_messages=sum(c.message_count for c in cards),
             total_unread=sum(c.unread_count for c in cards),
             low_engagement=sum(1 for c in cards if c.engagement_score < 20),

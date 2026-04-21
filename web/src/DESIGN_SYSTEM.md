@@ -308,36 +308,44 @@ Icon-to-text gap:       space-2 (8px)
 
 ## 5. Border Radius
 
-Our approach to roundness is restrained and intentional. We avoid the "bubble" aesthetic.
+Our approach to roundness follows the **Official Mysa Mail Brand Guide**: softer, spa-like corners that feel warm and inviting.
 
-### Radius Scale
+### Radius Scale (Per Brand Guide)
 
 | Token | Value | Usage |
 |-------|-------|-------|
 | `radius-none` | 0px | Sharp edges where intentional |
-| `radius-sm` | 4px | Small elements, tags, pills |
-| `radius-md` | 6px | Cards, containers, inputs |
-| `radius-lg` | 8px | Buttons, badges, larger interactive elements |
-| `radius-full` | 9999px | Avatars, circular buttons, pills (use sparingly) |
+| `radius-sm` | 10px | Small UI elements: badges, tags, tooltips |
+| `radius-DEFAULT` | 12px | Standard UI: inputs, buttons, dropdowns |
+| `radius-lg` | 16px | Cards, containers |
+| `radius-xl` | 20px | Large cards, modals |
+| `radius-2xl` | 24px | Hero sections (rare) |
+| `radius-full` | 9999px | Avatars, circular buttons |
 
 ### Radius Rules
 
-1. **Default to 6px** — our standard radius for most components
-2. **No rounded-xl or rounded-2xl** — these feel too playful for our aesthetic
-3. **Use 0px (sharp corners) intentionally** — for tables, certain cards, full-bleed elements
+1. **Default to 12px** — our standard radius for most components
+2. **10-12px for small UI** — inputs, buttons, badges per brand guide
+3. **16-20px for cards** — softer, warmer containers per brand guide
 4. **Full radius only for circles** — avatars, round icon buttons
 
 ### Component Radius Reference
 
 ```
-Cards:                  radius-md (6px)
-Buttons:                radius-lg (8px)
-Inputs:                 radius-md (6px)
-Badges/Tags:            radius-lg (8px)
-Avatars:                radius-full
-Modals:                 radius-md (6px) to radius-lg (8px)
-Dropdowns:              radius-md (6px)
-Tooltips:               radius-sm (4px)
+Small UI (10-12px):
+  Badges/Tags:            radius-sm (10px)
+  Inputs:                 radius-DEFAULT (12px)
+  Buttons:                radius-DEFAULT (12px)
+  Dropdowns:              radius-DEFAULT (12px)
+  Tooltips:               radius-sm (10px)
+
+Cards (16-20px):
+  Cards:                  radius-lg (16px)
+  Modals:                 radius-xl (20px)
+  Large containers:       radius-lg (16px) to radius-xl (20px)
+
+Circular:
+  Avatars:                radius-full
 ```
 
 ---
@@ -965,10 +973,12 @@ export default {
       },
       borderRadius: {
         none: '0px',
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '6px',
-        lg: '8px',
+        sm: '10px',       // Small UI elements (brand guide: 10-12px)
+        DEFAULT: '12px',  // Standard UI
+        md: '12px',
+        lg: '16px',       // Cards (brand guide: 16-20px)
+        xl: '20px',       // Large cards, modals
+        '2xl': '24px',
         full: '9999px',
       },
       boxShadow: {
@@ -1056,12 +1066,12 @@ export default {
 │                            Caption: 13/20 0.01em 400       │
 │                            Overline: 11/16 0.05em 500 UC   │
 │                                                             │
-│  SPACING                    RADIUS                          │
-│  ───────                    ──────                          │
-│  4, 8, 12, 16, 24,         None: 0px                       │
-│  32, 48, 64, 96            Small: 4px                      │
-│  Base unit: 4px            Medium: 6px (default)           │
-│                            Large: 8px                       │
+│  SPACING                    RADIUS (Brand Guide)            │
+│  ───────                    ──────────────────              │
+│  4, 8, 12, 16, 24,         Small UI: 10-12px               │
+│  32, 48, 64, 96            Cards: 16-20px                  │
+│  Base unit: 4px            sm: 10px, DEFAULT: 12px         │
+│                            lg: 16px, xl: 20px              │
 │                            Full: 9999px                     │
 │                                                             │
 │  ANIMATIONS                 ICONS                           │

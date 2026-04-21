@@ -1,7 +1,7 @@
 # 📊 Mysa Mail - Project Status Dashboard
 
-> **Last Updated:** 2025-01-XX  
-> **Current Version:** v1.1.0 (UI Modernization)  
+> **Last Updated:** 2025-01-17  
+> **Current Version:** v1.2.0 (Multi-Provider & AI)  
 > **Status:** ✅ Production Ready
 
 ---
@@ -16,6 +16,9 @@
 - **Daily Briefs** - AI-powered email summaries
 - **Rule Engine** - Custom routing with change sets and approval workflows
 - **Modern Web UI** - SvelteKit frontend with demo mode, dark mode, and accessibility
+- **🆕 Multi-Provider Support** - Microsoft 365, Google Gmail, Apple iCloud
+- **🆕 AI-Powered Replies** - Smart reply suggestions with Claude integration
+- **🆕 Calendar Integration** - Microsoft Graph & Apple CalDAV
 
 ---
 
@@ -25,11 +28,14 @@
 
 ```
 mysa_mail/
-├── api/routes/        # FastAPI endpoints (7 route files)
+├── api/routes/        # FastAPI endpoints (11 route files)
+├── ai/                # 🆕 AI reply service, summarization
 ├── classifiers/       # Orchestrator + 5 signal detectors
 ├── models/            # Pydantic models (6 model files)
+├── providers/         # 🆕 Multi-provider abstraction (MS, Google, Apple)
 ├── rules/             # Rules engine + change sets
-├── services/          # Graph client, auth, email, brief
+├── security/          # 🆕 Headers, sanitization, audit, rate limits
+├── services/          # Graph client, auth, email, brief, calendar, CalDAV
 ├── storage/           # SQLite database + inbox index
 ├── workflows/         # Approval, automation, subscription
 ├── cli/               # Typer CLI commands
@@ -77,6 +83,8 @@ web/src/
 | `/api/v1/subscriptions` | ✅ Complete | Subscription management |
 | `/api/v1/groups` | ✅ Complete | Microsoft 365 Groups |
 | `/api/v1/search` | ✅ Complete | Full-text search |
+| `/api/v1/ai` | ✅ Complete | Smart replies, summarization, action items |
+| `/api/v1/accounts` | ✅ Complete | Multi-account management |
 
 ### Frontend Pages (16 Total)
 
@@ -117,6 +125,10 @@ web/src/
 | Undo System | ✅ Complete | Multi-action, toast notifications |
 | Accessibility | ✅ Complete | WCAG 2.1 AA, 44px targets |
 | Mobile Support | ✅ Complete | 320px-1024px+ responsive |
+| Multi-Provider | ✅ Complete | Microsoft, Google, Apple support |
+| AI Replies | ✅ Complete | Claude-powered suggestions |
+| Calendar Integration | ✅ Complete | MS Graph + CalDAV |
+| Security Headers | ✅ Complete | CSP, HSTS, audit logging |
 
 ---
 
@@ -278,19 +290,21 @@ cd web && npm run dev
 
 ## 8. 🗺️ Next Steps / Roadmap
 
-### Near Term (v1.2.0)
+### Near Term (v1.2.1)
 - [ ] PWA support with offline caching
 - [ ] WebSocket real-time updates
 - [ ] Batch email operations API
-- [ ] Email composition/draft mode
-- [ ] Calendar integration
+- [x] ~~Calendar integration~~ ✅ Done
+- [x] ~~AI-powered reply suggestions~~ ✅ Done
+- [x] ~~Multi-account support~~ ✅ Done
+- [ ] Frontend account switcher UI
+- [ ] Frontend AI reply components
 
 ### Medium Term (v1.3.0)
-- [ ] AI-powered reply suggestions
 - [ ] Custom bucket creation
-- [ ] Multi-account support
 - [ ] Advanced analytics dashboard
 - [ ] Export/import rules
+- [ ] CardDAV contacts integration
 
 ### Long Term
 - [ ] Mobile native app (React Native)
@@ -322,13 +336,14 @@ cd web && npm run dev
 
 | Metric | Count |
 |--------|-------|
-| **Total Files** | 338 |
-| **Python Files** | ~60 |
+| **Total Files** | 350+ |
+| **Python Files** | ~75 |
 | **Svelte Components** | 150+ |
 | **TypeScript Files** | ~50 |
 | **Frontend Pages** | 16 |
-| **API Endpoints** | 8 routes |
+| **API Endpoints** | 11 routes (81 total endpoints) |
 | **Signal Detectors** | 5 |
+| **Email Providers** | 3 (Microsoft, Google, Apple) |
 | **Svelte Stores** | 15 |
 | **Test Files** | 6 |
 | **Documentation Files** | 13 |

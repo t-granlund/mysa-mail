@@ -23,6 +23,53 @@ export default {
     'focus-visible:ring-nordic-sage',
     'dark:bg-nordic-sage',
     'dark:hover:bg-nordic-sage-500',
+    // Accent Blue (primary buttons) - CRITICAL FOR VISIBILITY
+    'bg-accent-blue',
+    'bg-accent-blue/90',
+    'bg-accent-blue/80',
+    'bg-accent-blue/10',
+    'text-accent-blue',
+    'hover:bg-accent-blue',
+    'hover:bg-accent-blue/90',
+    'border-accent-blue',
+    'ring-accent-blue',
+    'focus-visible:ring-accent-blue',
+    // Accent Red (danger buttons) - CRITICAL FOR VISIBILITY
+    'bg-accent-red',
+    'bg-accent-red/90',
+    'bg-accent-red/80',
+    'bg-accent-red/10',
+    'bg-accent-red/20',
+    'text-accent-red',
+    'hover:bg-accent-red',
+    'hover:bg-accent-red/90',
+    'border-accent-red',
+    // Accent Yellow (warnings)
+    'bg-accent-yellow',
+    'bg-accent-yellow/10',
+    'bg-accent-yellow/30',
+    'text-accent-yellow',
+    'border-accent-yellow',
+    'border-accent-yellow/30',
+    // Text semantic colors
+    'text-text-primary',
+    'text-text-secondary', 
+    'text-text-muted',
+    'dark:text-dark-text-primary',
+    'dark:text-dark-text-secondary',
+    'dark:text-dark-text-muted',
+    // Background semantic colors
+    'bg-bg-primary',
+    'bg-bg-secondary',
+    'bg-bg-tertiary',
+    'hover:bg-bg-secondary',
+    'dark:bg-dark-surface-secondary',
+    'dark:bg-dark-surface-tertiary',
+    'dark:hover:bg-dark-surface-secondary',
+    'dark:hover:bg-dark-surface-tertiary',
+    // Border colors
+    'border-bg-tertiary',
+    'dark:border-dark-border',
   ],
   theme: {
     extend: {
@@ -144,6 +191,55 @@ export default {
           info: '#8FA89B',            // nordic-sage
           'info-subtle': '#e6ebe8',   // nordic-sage-100
         },
+        
+        // ============================================
+        // BUTTON ACCENT COLORS (Critical for visibility!)
+        // Maps legacy accent-blue/accent-red to brand colors
+        // ============================================
+        'accent-blue': {
+          DEFAULT: '#6a8a79',   // nordic-sage-500 - primary action color
+          hover: '#546e61',     // nordic-sage-600 - hover state
+          50: '#f4f6f5',
+          100: '#e6ebe8',
+          200: '#cdd8d1',
+          600: '#546e61',
+          700: '#455a50',
+        },
+        'accent-red': {
+          DEFAULT: '#c14d35',   // ember-coral-600 - danger/destructive color
+          hover: '#a13e2b',     // ember-coral-700 - hover state
+          50: '#fdf5f3',
+          100: '#fce8e3',
+          200: '#fbd4cb',
+          600: '#c14d35',
+          700: '#a13e2b',
+        },
+        'accent-yellow': {
+          DEFAULT: '#E68A73',   // ember-coral - warning color
+          hover: '#d4664d',     // ember-coral-500
+          50: '#fdf5f3',
+          100: '#fce8e3',
+          200: '#fbd4cb',
+        },
+        
+        // ============================================
+        // TEXT & BACKGROUND SEMANTIC ALIASES
+        // Used across modal and button components
+        // ============================================
+        'text-primary': '#1A3A32',     // spruce-deep - primary text
+        'text-secondary': '#35534a',   // spruce-deep-700 - secondary text  
+        'text-muted': '#6f9b8c',       // spruce-deep-400 - muted text
+        'bg-primary': '#FFFFFF',       // white - primary background
+        'bg-secondary': '#F7F5EF',     // paper-cream-100 - secondary bg
+        'bg-tertiary': '#ede9dd',      // paper-cream-200 - tertiary bg
+        
+        // Dark mode text colors
+        'dark-text-primary': '#F7F5EF',   // paper-cream - light text on dark
+        'dark-text-secondary': '#cdd8d1', // nordic-sage-200 - secondary
+        'dark-text-muted': '#9bbcb0',     // spruce-deep-300 - muted
+        'dark-border': '#3f655a',         // spruce-deep-600 - borders
+        'dark-surface-secondary': '#1A3A32', // spruce-deep-900
+        'dark-surface-tertiary': '#2d443d',  // spruce-deep-800
         
         // Bucket colors (kept for categorization)
         bucket: {

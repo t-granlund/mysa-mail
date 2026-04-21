@@ -9,7 +9,6 @@ Example:
     >>> await manager.keep_subscription(card.id)
 """
 
-from datetime import UTC, datetime
 from uuid import UUID
 
 from mysa_mail.models.classification import SignalMatch
@@ -135,9 +134,7 @@ class SubscriptionManager:
         # Extract unsubscribe link from signals if available
         for signal in signals:
             if "unsubscribe" in signal.metadata:
-                card = card.model_copy(
-                    update={"unsubscribe_link": signal.metadata["unsubscribe"]}
-                )
+                card = card.model_copy(update={"unsubscribe_link": signal.metadata["unsubscribe"]})
                 break
 
         self._cards[card.id] = card

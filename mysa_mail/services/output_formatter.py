@@ -14,9 +14,8 @@ Example:
     >>> print(output.to_json())
 """
 
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from enum import StrEnum, auto
+from enum import StrEnum
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -29,7 +28,7 @@ from mysa_mail.models.subscription import (
     SubscriptionCard,
     SuggestedAction,
 )
-from mysa_mail.rules.change_set import ChangeSet, RuleProposal
+from mysa_mail.rules.change_set import RuleProposal
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -52,9 +51,9 @@ class ActionPriority(StrEnum):
 
 class ActionItem(BaseModel):
     """A single action item from email analysis.
-    
+
     Represents something the user needs to do or decide on.
-    
+
     Attributes:
         id: Unique identifier.
         message_id: Related email message ID.
@@ -100,7 +99,7 @@ class ActionItem(BaseModel):
 
 class Summary(BaseModel):
     """High-level summary of what was found.
-    
+
     Attributes:
         total_messages: Total messages analyzed.
         unread_count: Number of unread messages.
@@ -143,7 +142,7 @@ class Summary(BaseModel):
 
 class SubscriptionRecommendation(BaseModel):
     """Recommendation for a subscription.
-    
+
     Wraps a SubscriptionCard with additional context for output.
     """
 
@@ -164,7 +163,7 @@ class SubscriptionRecommendation(BaseModel):
 
 class AutomationSummary(BaseModel):
     """Summary of automation emails.
-    
+
     Attributes:
         total_count: Total automation messages.
         by_sender: Breakdown by sender.
@@ -184,7 +183,7 @@ class AutomationSummary(BaseModel):
 
 class ApprovalItem(BaseModel):
     """An item requiring user approval.
-    
+
     Attributes:
         id: Unique identifier.
         item_type: Type of approval needed.
@@ -215,10 +214,10 @@ class ApprovalItem(BaseModel):
 
 class MysaMailOutput(BaseModel):
     """Complete output contract for Mysa Mail operations.
-    
+
     This is the primary response structure that contains all information
     from an Mysa Mail analysis or operation.
-    
+
     Attributes:
         what_i_found: High-level summary of analysis.
         action_queue: Ranked list of action items.
@@ -240,9 +239,7 @@ class MysaMailOutput(BaseModel):
     subscription_summary: dict[str, int] = Field(default_factory=dict)
 
     # Automations
-    automations: AutomationSummary = Field(
-        default_factory=lambda: AutomationSummary()
-    )
+    automations: AutomationSummary = Field(default_factory=lambda: AutomationSummary())
 
     # Proposed changes
     proposed_changes: list[dict[str, Any]] = Field(default_factory=list)
@@ -344,7 +341,7 @@ class MysaMailOutput(BaseModel):
 
 class OutputFormatter:
     """Service for formatting Mysa Mail outputs.
-    
+
     Transforms raw classification and analysis results into
     the structured MysaMailOutput contract.
     """
@@ -371,14 +368,14 @@ class OutputFormatter:
         pending_approvals: list[Any] | None = None,
     ) -> MysaMailOutput:
         """Format complete scan results into output contract.
-        
+
         Args:
             messages: Analyzed email messages.
             classifications: Classification results.
             subscriptions: Detected subscription cards.
             proposed_rules: Proposed automation rules.
             pending_approvals: Items awaiting approval.
-            
+
         Returns:
             Complete MysaMailOutput.
         """
@@ -439,12 +436,12 @@ class OutputFormatter:
             subscription_summary={
                 "total": len(subscriptions) if subscriptions else 0,
                 "to_unsubscribe": sum(
-                    1 for s in subscription_recs
+                    1
+                    for s in subscription_recs
                     if s.suggested_action == SuggestedAction.UNSUBSCRIBE
                 ),
                 "to_keep": sum(
-                    1 for s in subscription_recs
-                    if s.suggested_action == SuggestedAction.KEEP
+                    1 for s in subscription_recs if s.suggested_action == SuggestedAction.KEEP
                 ),
             },
             automations=automation_summary,
@@ -612,7 +609,7 @@ class OutputFormatter:
         waiting_on: list[Any] | None = None,
     ) -> MysaMailOutput:
         """Format results specifically for daily brief.
-        
+
         The daily brief focuses on:
         - Top 15 action required items
         - Urgent items (max 10)
@@ -626,7 +623,8 @@ class OutputFormatter:
 
         # Filter to brief-specific content
         action_queue = [
-            a for a in full_output.action_queue
+            a
+            for a in full_output.action_queue
             if a.priority in (ActionPriority.CRITICAL, ActionPriority.HIGH)
         ][:15]
 

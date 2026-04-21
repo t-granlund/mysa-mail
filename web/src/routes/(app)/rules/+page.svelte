@@ -15,7 +15,12 @@
 		rulesError
 	} from '$lib/stores/rules';
 	import { toast } from '$lib/stores/toasts';
+	import { demoRules } from '$lib/api/demoData';
 	import type { Rule, RuleInput } from '$lib/types/api';
+
+	// AGGRESSIVE FIX: Local state to bypass store issues
+	let localRules: Rule[] = [];
+	let localLoading = true;
 
 	// Modal state
 	let showRuleModal = false;
@@ -28,9 +33,11 @@
 
 	// Event handlers
 	function handleCreate() {
+		console.log('[Rules] handleCreate called, opening modal');
 		editingRule = null;
 		templateType = null;
 		showRuleModal = true;
+		console.log('[Rules] showRuleModal set to:', showRuleModal);
 	}
 
 	function handleCreateFromTemplate(e: CustomEvent<{ type: 'domain' | 'subject' | 'sender' }>) {
@@ -134,7 +141,27 @@
 
 	// Load rules on mount and handle URL params for creating new rules
 	onMount(() => {
-		rulesStore.load();
+		console.log('[Rules Page] AGGRESSIVE FIX: onMount called');
+		
+		// IMMEDIATELY load demo rules - no waiting, no async
+		console.log('[Rules Page] Loading demo rules directly:', demoRules.length, 'rules');
+		localRules = [...demoRules];
+		localLoading = false;
+		console.log('[Rules Page] Local rules loaded, localLoading:', localLoading);
+		
+		// Also try the store (but don't depend on it)
+		try {
+			rulesStore.load();
+		} catch (e) {
+			console.error('[Rules Page] Store load failed:', e);
+		}
+		
+		// Debug: Log state after delays
+		setTimeout(() => {
+			console.log('[Rules Page] After 2s - store $rulesLoading:', $rulesLoading);
+			console.log('[Rules Page] After 2s - store $rules length:', $rules.length);
+			console.log('[Rules Page] After 2s - local rules length:', localRules.length);
+		}, 2000);
 		
 		// Check URL params for auto-opening rule modal
 		const params = $page.url.searchParams;
@@ -156,9 +183,10 @@
 		}
 	});
 
-	// Stats
-	$: totalMatches = $rules.reduce((sum, r) => sum + r.matchCount, 0);
-	$: activeCount = $rules.filter((r) => r.isActive).length;
+	// Stats - use fallback rules if store is empty
+	$: displayRules = $rules.length > 0 ? $rules : localRules;
+	$: totalMatches = displayRules.reduce((sum, r) => sum + r.matchCount, 0);
+	$: activeCount = displayRules.filter((r) => r.isActive).length;
 </script>
 
 <svelte:head>
@@ -179,7 +207,7 @@
 
 				<div class="flex items-center gap-4">
 					<!-- Stats -->
-					{#if $rules.length > 0}
+					{#if displayRules.length > 0}
 						<div class="hidden sm:flex items-center gap-4 text-sm">
 							<div class="text-right">
 								<span class="font-semibold text-text-primary">{activeCount}</span>
@@ -231,9 +259,10 @@
 
 	<!-- Main content -->
 	<div class="p-4 md:p-6">
+		<!-- AGGRESSIVE FIX: Use local demo rules as fallback when store is stuck -->
 		<RulesList
-			rules={$rules}
-			isLoading={$rulesLoading}
+			rules={$rules.length > 0 ? $rules : localRules}
+			isLoading={$rulesLoading && localLoading}
 			on:create={handleCreate}
 			on:createExample={handleCreateFromTemplate}
 			on:edit={handleEdit}

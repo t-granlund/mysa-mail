@@ -11,10 +11,56 @@ Example:
     ...     print(msg.subject)
 """
 
+import re
 from functools import lru_cache
 from typing import Any
 
 import httpx
+
+# Microsoft Graph ID pattern - alphanumeric, underscores, hyphens, equals only
+# This covers base64-encoded IDs used by Microsoft Graph
+GRAPH_ID_PATTERN = re.compile(r"^[A-Za-z0-9_=-]+$")
+
+
+def escape_odata_string(value: str) -> str:
+    """Escape single quotes for OData filter strings.
+
+    OData uses single quotes for string literals. A single quote in the value
+    must be escaped by doubling it.
+
+    Args:
+        value: The string value to escape.
+
+    Returns:
+        Escaped string safe for use in OData filter expressions.
+    """
+    if value is None:
+        return ""
+    return str(value).replace("'", "''")
+
+
+def validate_graph_id(value: str, field_name: str = "ID") -> str:
+    """Validate that a value is a safe Microsoft Graph ID.
+
+    Microsoft Graph IDs are typically base64-encoded strings containing
+    only alphanumeric characters, underscores, hyphens, and equals signs.
+
+    Args:
+        value: The ID value to validate.
+        field_name: Name of the field for error messages.
+
+    Returns:
+        The validated ID value.
+
+    Raises:
+        ValueError: If the ID contains potentially dangerous characters.
+    """
+    if not value:
+        raise ValueError(f"{field_name} cannot be empty")
+    if not GRAPH_ID_PATTERN.match(value):
+        raise ValueError(f"Invalid {field_name} format")
+    return value
+
 
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.services.auth import AuthService, get_auth_service
@@ -461,18 +507,22 @@ class GraphClient:
         Returns:
             List of EmailMessage objects in the thread.
         """
+        # Escape to prevent OData injection
+        safe_conversation_id = escape_odata_string(conversation_id)
         result = await self._request(
             "GET",
             "/me/messages",
             params={
-                "$filter": f"conversationId eq '{conversation_id}'",
-                "$select": ",".join(BASE_MESSAGE_FIELDS),
+                "$filter": f"conversationId eq '{safe_conversation_id}'",
+                "$select": ",".join(DEFAULT_MESSAGE_FIELDS),
                 "$orderby": "receivedDateTime asc",
                 "$top": 50,
             },
         )
         messages = result.get("value", [])
-        logger.debug("Fetched thread messages", conversation_id=conversation_id, count=len(messages))
+        logger.debug(
+            "Fetched thread messages", conversation_id=conversation_id, count=len(messages)
+        )
         return [EmailMessage.from_graph(msg) for msg in messages]
 
     # =========================================================================
@@ -575,8 +625,8 @@ class GraphClient:
         params: dict[str, Any] = {
             "$top": limit,
             "$select": "id,displayName,mail,mailNickname,description,visibility,"
-                       "groupTypes,mailEnabled,securityEnabled,createdDateTime,"
-                       "renewedDateTime,classification,theme",
+            "groupTypes,mailEnabled,securityEnabled,createdDateTime,"
+            "renewedDateTime,classification,theme",
             "$filter": "groupTypes/any(c:c eq 'Unified')",
             "$orderby": "displayName",
         }
@@ -606,8 +656,8 @@ class GraphClient:
             f"/groups/{group_id}",
             params={
                 "$select": "id,displayName,mail,mailNickname,description,visibility,"
-                           "groupTypes,mailEnabled,securityEnabled,createdDateTime,"
-                           "renewedDateTime,classification,theme",
+                "groupTypes,mailEnabled,securityEnabled,createdDateTime,"
+                "renewedDateTime,classification,theme",
             },
         )
         return M365Group.from_graph(result)
@@ -748,9 +798,10 @@ class GraphClient:
         from mysa_mail.models.group import GroupConversation
 
         # Filter conversations by topic containing query
+        # Escape user input to prevent OData injection
         params: dict[str, Any] = {
             "$top": limit,
-            "$filter": f"contains(topic, '{query}')",
+            "$filter": f"contains(topic, '{escape_odata_string(query)}')",
             "$orderby": "lastDeliveredDateTime desc",
         }
 
@@ -766,7 +817,8 @@ class GraphClient:
             all_convos = await self.get_group_conversations(group_id, limit=100)
             query_lower = query.lower()
             conversations = [
-                c for c in all_convos
+                c
+                for c in all_convos
                 if query_lower in c.topic.lower() or query_lower in c.preview.lower()
             ][:limit]
             return conversations  # type: ignore[return-value]
@@ -793,6 +845,7 @@ class GraphClient:
             SearchResult with combined results.
         """
         import time
+
         from mysa_mail.models.group import SearchResult
 
         start_time = time.time()
@@ -844,9 +897,7 @@ class GraphClient:
                 continue
 
         duration_ms = (time.time() - start_time) * 1000
-        total_results = len(inbox_results) + sum(
-            len(r) for r in group_results.values()
-        )
+        total_results = len(inbox_results) + sum(len(r) for r in group_results.values())
 
         logger.info(
             "Unified search completed",
@@ -891,10 +942,10 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from mysa_mail.models.group import (
-        M365Group,
         GroupConversation,
-        GroupThread,
         GroupPost,
+        GroupThread,
+        M365Group,
         SearchResult,
     )
 

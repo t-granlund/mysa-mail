@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { BucketCard } from '$lib/components/buckets';
 	import { Icon } from '$lib/components/ui';
+	import SpruceTree from '$lib/components/icons/SpruceTree.svelte';
 	import { unreadCounts, bucketSummaries } from '$lib/stores';
 	import type { StorageBucket } from '$lib/types/api';
 
@@ -113,7 +114,7 @@
 </script>
 
 <svelte:head>
-	<title>Buckets | Mysa Mail</title>
+	<title>Groves | Mysa Mail</title>
 </svelte:head>
 
 <div class="min-h-full bg-bg-secondary dark:bg-dark-surface">
@@ -122,7 +123,10 @@
 		<div class="px-4 md:px-6 py-3 md:py-4">
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0">
-					<h1 class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary">Buckets</h1>
+					<h1 class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary flex items-center gap-2">
+						<SpruceTree size={24} class="text-sage-600" />
+						Groves
+					</h1>
 					<p class="text-sm text-text-muted dark:text-dark-text-muted mt-0.5 hidden sm:block">
 						Organized views of your categorized emails
 					</p>

@@ -15,24 +15,32 @@ Example:
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
-from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
-from mysa_mail.api.routes import brief, groups, messages, rules, search, subscriptions, triage
+from mysa_mail.api.routes import accounts, ai, brief, calendar, drafts, groups, messages, rules, search, subscriptions, triage, websocket
 from mysa_mail.config import get_settings
+from mysa_mail.security.headers import SecurityHeadersMiddleware
 from mysa_mail.storage.database import init_db
 from mysa_mail.utils.logging import configure_logging, get_logger
+
+# Initialize rate limiter
+limiter = Limiter(key_func=get_remote_address)
 
 logger = get_logger(__name__)
 
 # Application metadata
 APP_NAME = "Mysa Mail"
 APP_VERSION = "0.1.0"
-APP_DESCRIPTION = "Microsoft 365 Email Operations Agent - Intelligent email triage and classification"
+APP_DESCRIPTION = (
+    "Microsoft 365 Email Operations Agent - Intelligent email triage and classification"
+)
 
 
 class HealthResponse(BaseModel):
@@ -110,24 +118,50 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # Configure CORS
+    # Configure rate limiting
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+    # Configure CORS - MUST be added first to ensure all responses get CORS headers
+    # Restricted to specific methods and headers for security
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],  # Explicit methods only
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "X-Request-ID",
+        ],  # Explicit headers
+        expose_headers=["X-Request-ID", "X-RateLimit-Remaining"],  # Expose rate limit info
+    )
+
+    # Add security headers middleware
+    # Adds CSP, HSTS, X-Frame-Options, etc.
+    is_production = settings.api_host != "127.0.0.1"
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        enable_hsts=is_production,  # Only enable HSTS in production
+        csp_report_only=not is_production,  # Report-only in dev
+        allowed_hosts=settings.cors_origin_list if is_production else None,
     )
 
     # Include API routers
     api_prefix = "/api/v1"
     app.include_router(brief.router, prefix=api_prefix, tags=["Brief"])
+    app.include_router(drafts.router, prefix=api_prefix, tags=["Drafts"])
     app.include_router(groups.router, prefix=api_prefix, tags=["Groups"])
     app.include_router(messages.router, prefix=api_prefix, tags=["Messages"])
     app.include_router(triage.router, prefix=api_prefix, tags=["Triage"])
     app.include_router(rules.router, prefix=api_prefix, tags=["Rules"])
     app.include_router(subscriptions.router, prefix=api_prefix, tags=["Subscriptions"])
     app.include_router(search.router, prefix=api_prefix, tags=["Search"])
+    app.include_router(ai.router, prefix=api_prefix, tags=["AI"])
+    app.include_router(accounts.router, prefix=api_prefix, tags=["Accounts"])
+    app.include_router(websocket.router, prefix=api_prefix, tags=["WebSocket"])
+    app.include_router(calendar.router, prefix=api_prefix, tags=["Calendar"])
 
     # =========================================================================
     # Health & Status Endpoints
@@ -196,14 +230,41 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def global_exception_handler(
-        request: Any,  # noqa: ARG001
+        request: Request,
         exc: Exception,
     ) -> JSONResponse:
-        """Global exception handler for unhandled errors."""
-        logger.exception("Unhandled exception", exc_info=exc)
+        """Global exception handler for unhandled errors.
+
+        Note: HTTPException is NOT caught here - FastAPI handles those
+        automatically with proper status codes (401, 403, 404, etc.).
+
+        IMPORTANT: Logs full details server-side but returns sanitized
+        response to client - NO exception details are exposed!
+
+        CORS headers are added by middleware AFTER this handler.
+        """
+        # Let HTTPException pass through with proper status codes!
+        if isinstance(exc, HTTPException):
+            raise exc
+
+        # Log full details for debugging (server-side only)
+        logger.exception(
+            "Unhandled exception",
+            exc_info=exc,
+            extra={
+                "path": request.url.path,
+                "method": request.method,
+            },
+        )
+
+        # Return generic message to client - NO exception details!
+        # This prevents information leakage that could aid attackers
         return JSONResponse(
             status_code=500,
-            content={"detail": "Internal server error"},
+            content={
+                "detail": "An internal error occurred. Please try again later.",
+                "error_code": "INTERNAL_ERROR",
+            },
         )
 
     return app

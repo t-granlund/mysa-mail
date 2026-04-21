@@ -184,10 +184,7 @@ class ApprovalWorkflow:
         # First, update expired items
         await self._check_expirations()
 
-        approvals = [
-            a for a in self._pending.values()
-            if a.status == ApprovalStatus.PENDING
-        ]
+        approvals = [a for a in self._pending.values() if a.status == ApprovalStatus.PENDING]
 
         if action:
             approvals = [a for a in approvals if a.action == action]

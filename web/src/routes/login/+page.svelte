@@ -88,6 +88,13 @@
 	<div class="w-full max-w-md animate-fade-in">
 		<!-- Logo -->
 		<div class="text-center mb-8">
+			<div class="flex justify-center mb-4">
+				<img 
+					src="/mysa-mail-logo.svg" 
+					alt="Mysa Mail Logo" 
+					class="w-24 h-24"
+				/>
+			</div>
 			<h1 class="text-4xl font-bold text-spruce-deep dark:text-paper-cream mb-2">Mysa Mail</h1>
 			<p class="text-spruce-deep-700 dark:text-spruce-deep-300">Find your calm in the chaos</p>
 		</div>

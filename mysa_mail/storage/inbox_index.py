@@ -16,10 +16,9 @@ Example:
 
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
-from enum import StrEnum, auto
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
-from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
 
@@ -248,12 +247,10 @@ class InboxIndexService:
         # Update time-windowed counts
         now = datetime.now(UTC)
         stats.message_count_30d = sum(
-            1 for ts in self._message_timestamps[sender_email]
-            if (now - ts).days <= 30
+            1 for ts in self._message_timestamps[sender_email] if (now - ts).days <= 30
         )
         stats.message_count_90d = sum(
-            1 for ts in self._message_timestamps[sender_email]
-            if (now - ts).days <= 90
+            1 for ts in self._message_timestamps[sender_email] if (now - ts).days <= 90
         )
 
         # Extract mailing list signals
@@ -267,7 +264,8 @@ class InboxIndexService:
             elif "<" in message.list_unsubscribe:
                 # Parse <mailto:...>, <http://...>
                 import re
-                urls = re.findall(r'<([^>]+)>', message.list_unsubscribe)
+
+                urls = re.findall(r"<([^>]+)>", message.list_unsubscribe)
                 for url in urls:
                     if url.startswith("http"):
                         stats.unsubscribe_url = url
@@ -280,9 +278,9 @@ class InboxIndexService:
 
         # Determine if mailing list
         stats.is_mailing_list = (
-            stats.has_list_unsubscribe or
-            stats.has_list_id or
-            self._detect_mailing_list_patterns(message)
+            stats.has_list_unsubscribe
+            or stats.has_list_id
+            or self._detect_mailing_list_patterns(message)
         )
 
         # Update sender type
@@ -377,10 +375,7 @@ class InboxIndexService:
         stats = self._domain_stats[domain]
 
         # Count unique senders
-        senders_for_domain = [
-            s for s in self._sender_stats.values()
-            if s.sender_domain == domain
-        ]
+        senders_for_domain = [s for s in self._sender_stats.values() if s.sender_domain == domain]
         stats.sender_count = len(senders_for_domain)
 
         # Aggregate message counts
@@ -388,9 +383,7 @@ class InboxIndexService:
         stats.message_count_90d = sum(s.message_count_90d for s in senders_for_domain)
 
         # Count mailing lists
-        stats.mailing_list_count = sum(
-            1 for s in senders_for_domain if s.is_mailing_list
-        )
+        stats.mailing_list_count = sum(1 for s in senders_for_domain if s.is_mailing_list)
 
         # Top senders
         top = sorted(senders_for_domain, key=lambda s: s.message_count_30d, reverse=True)
@@ -432,7 +425,9 @@ class InboxIndexService:
         # Check subject patterns
         if message.subject:
             subject_lower = message.subject.lower()
-            if any(x in subject_lower for x in ["weekly", "daily", "digest", "newsletter", "roundup"]):
+            if any(
+                x in subject_lower for x in ["weekly", "daily", "digest", "newsletter", "roundup"]
+            ):
                 indicators += 1
 
         # Check body for unsubscribe
@@ -447,11 +442,17 @@ class InboxIndexService:
         """Detect automated notification patterns."""
         if message.from_address:
             sender = message.from_address.email.lower()
-            if any(x in sender for x in ["noreply", "no-reply", "donotreply", "notifications", "alerts", "system"]):
+            if any(
+                x in sender
+                for x in ["noreply", "no-reply", "donotreply", "notifications", "alerts", "system"]
+            ):
                 return True
 
         if message.x_mailer:
-            if any(x in message.x_mailer.lower() for x in ["automated", "system", "mailchimp", "sendgrid"]):
+            if any(
+                x in message.x_mailer.lower()
+                for x in ["automated", "system", "mailchimp", "sendgrid"]
+            ):
                 return True
 
         return False
@@ -460,10 +461,19 @@ class InboxIndexService:
         """Detect transactional email patterns."""
         if message.subject:
             subject_lower = message.subject.lower()
-            return any(x in subject_lower for x in [
-                "receipt", "invoice", "order confirmation", "shipping",
-                "payment", "transaction", "purchase", "your order",
-            ])
+            return any(
+                x in subject_lower
+                for x in [
+                    "receipt",
+                    "invoice",
+                    "order confirmation",
+                    "shipping",
+                    "payment",
+                    "transaction",
+                    "purchase",
+                    "your order",
+                ]
+            )
         return False
 
     async def get_sender_stats(self, sender_email: str) -> SenderStats | None:
@@ -480,24 +490,15 @@ class InboxIndexService:
 
     async def get_owed_replies(self) -> list[ThreadInfo]:
         """Get all threads where user owes a reply."""
-        return [
-            t for t in self._threads.values()
-            if t.state == ThreadState.I_OWE_REPLY
-        ]
+        return [t for t in self._threads.values() if t.state == ThreadState.I_OWE_REPLY]
 
     async def get_waiting_on(self) -> list[ThreadInfo]:
         """Get all threads waiting on a response from others."""
-        return [
-            t for t in self._threads.values()
-            if t.state == ThreadState.WAITING_ON_RESPONSE
-        ]
+        return [t for t in self._threads.values() if t.state == ThreadState.WAITING_ON_RESPONSE]
 
     async def get_mailing_lists(self) -> list[SenderStats]:
         """Get all detected mailing lists."""
-        return [
-            s for s in self._sender_stats.values()
-            if s.is_mailing_list
-        ]
+        return [s for s in self._sender_stats.values() if s.is_mailing_list]
 
     async def get_top_senders(
         self,
@@ -536,7 +537,8 @@ class InboxIndexService:
         and high volume.
         """
         candidates = [
-            s for s in self._sender_stats.values()
+            s
+            for s in self._sender_stats.values()
             if s.is_mailing_list
             and s.message_count_30d >= min_messages
             and s.reply_rate <= max_engagement_rate
@@ -562,10 +564,18 @@ class InboxIndexService:
             unique_senders_30d=len(senders_30d),
             unique_domains_30d=len(domains_30d),
             mailing_list_count=sum(1 for s in self._sender_stats.values() if s.is_mailing_list),
-            automation_count=sum(1 for s in self._sender_stats.values() if s.sender_type == SenderType.AUTOMATION),
-            human_sender_count=sum(1 for s in self._sender_stats.values() if s.sender_type == SenderType.HUMAN),
-            owed_replies_count=sum(1 for t in self._threads.values() if t.state == ThreadState.I_OWE_REPLY),
-            waiting_on_count=sum(1 for t in self._threads.values() if t.state == ThreadState.WAITING_ON_RESPONSE),
+            automation_count=sum(
+                1 for s in self._sender_stats.values() if s.sender_type == SenderType.AUTOMATION
+            ),
+            human_sender_count=sum(
+                1 for s in self._sender_stats.values() if s.sender_type == SenderType.HUMAN
+            ),
+            owed_replies_count=sum(
+                1 for t in self._threads.values() if t.state == ThreadState.I_OWE_REPLY
+            ),
+            waiting_on_count=sum(
+                1 for t in self._threads.values() if t.state == ThreadState.WAITING_ON_RESPONSE
+            ),
         )
 
         # Top senders

@@ -5,11 +5,12 @@
 	import { AppShell } from '$lib/components/layout';
 	import { ShortcutsModal, ToastProvider } from '$lib/components/ui';
 	import { UndoIndicator } from '$lib/components/undo';
+	import { ComposeModal } from '$lib/components/compose';
 	import { OfflineBanner, DemoModeBanner } from '$lib/components/error';
 	import { ThemeProvider } from '$lib/theme';
 	import { A11yProvider } from '$lib/components/shared';
 	import { navigationStore } from '$lib/stores/navigation';
-	import { briefStore, keyboardStore } from '$lib/stores';
+	import { briefStore, keyboardStore, composeStore } from '$lib/stores';
 	import { KeyboardProvider } from '$lib/keyboard';
 	import { setupGlobalUndoShortcut } from '$lib/undo';
 	import { destroyApiCache } from '$lib/utils/cache';
@@ -31,7 +32,7 @@
 		'/changelog': 'Change Log',
 		'/settings': 'Settings',
 		'/search': 'Search',
-		'/buckets': 'Buckets'
+		'/buckets': 'Groves'
 	};
 
 	// Bucket name mapping
@@ -141,6 +142,16 @@
 				<ShortcutsModal />
 				<ToastProvider />
 				<UndoIndicator position="bottom-left" />
+				
+				<!-- Global Compose Modal -->
+				<ComposeModal
+					bind:open={$composeStore.isOpen}
+					mode={$composeStore.mode}
+					replyToMessage={$composeStore.replyToMessage}
+					existingDraft={$composeStore.existingDraft}
+					on:close={() => composeStore.close()}
+					on:sent={() => composeStore.reset()}
+				/>
 			</KeyboardProvider>
 		</AuthGuard>
 	</A11yProvider>

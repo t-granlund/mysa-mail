@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import RuleEngineDep
 from mysa_mail.models.bucket import StorageBucket
-from mysa_mail.models.rule import Rule, RuleAction, RuleCondition, RuleOperator
+from mysa_mail.models.rule import Rule, RuleCondition, RuleOperator
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -128,9 +128,10 @@ async def create_rule(
             )
             conditions.append(condition)
         except (KeyError, ValueError) as e:
+            logger.warning("Invalid rule condition", error=str(e))
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid condition: {e}",
+                detail="Invalid rule condition. Please check your input.",
             ) from e
 
     rule = Rule(
