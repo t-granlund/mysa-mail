@@ -1,7 +1,6 @@
 // Accounts Store - Multi-account state management
 import { writable, derived, get } from 'svelte/store';
 import { browser } from '$app/environment';
-import { listAccounts } from '$lib/api/endpoints/accounts';
 
 /** Email provider types */
 export type ProviderType = 'microsoft' | 'google' | 'apple';
@@ -169,53 +168,3 @@ export const isAccountsLoading = derived(
 	accountsStore,
 	($accounts) => $accounts.isLoading || !$accounts.isInitialized
 );
-
-/**
- * Load accounts from API
- * Call this in +page.ts or onMount to initialize account data
- */
-export async function loadAccounts(): Promise<void> {
-	if (!browser) return;
-
-	accountsStore.setLoading(true);
-
-	try {
-		const response = await listAccounts();
-
-		if (response && response.accounts) {
-			accountsStore.setAccounts(response.accounts, response.defaultAccountId);
-		} else {
-			accountsStore.setAccounts([], null);
-		}
-	} catch (error) {
-		console.error('Failed to load accounts:', error);
-		accountsStore.setError(error instanceof Error ? error.message : 'Failed to load accounts');
-		accountsStore.setAccounts([], null);
-	} finally {
-		accountsStore.setInitialized();
-	}
-}
-
-/**
- * Switch to a different account
- * Updates active account and reloads dependent data
- */
-export async function switchAccount(accountId: string): Promise<void> {
-	if (!browser) return;
-
-	const state = accountsStore.getState();
-
-	// Validate account exists
-	if (!state.accounts.find((a) => a.id === accountId)) {
-		console.error(`Account ${accountId} not found`);
-		return;
-	}
-
-	// Set new active account
-	accountsStore.setActiveAccount(accountId);
-
-	// TODO: Trigger dependent data reload
-	// This could dispatch events or call other store reload functions
-	// e.g., messagesStore.reloadForAccount(accountId);
-	// e.g., briefStore.load();
-}

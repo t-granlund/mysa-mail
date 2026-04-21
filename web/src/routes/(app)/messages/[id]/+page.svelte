@@ -11,10 +11,12 @@
 		AttachmentList,
 		ThreadIndicator
 	} from '$lib/components/message';
+	import { SmartReplyButton, SmartReplyModal, GPCNotice } from '$lib/components/ai';
 	import { SkeletonMessage } from '$lib/components/shared';
 	import { Modal, Button } from '$lib/components/ui';
 	
 	import { messagesStore, isMobile, changelogStore, isAuthenticated } from '$lib/stores';
+	import { aiStore, isAIAvailable, isAIBlockedByGPC, suggestionsLoading, suggestionsError, selectedSuggestion } from '$lib/stores/ai';
 	import { isDemoMode } from '$lib/api/client';
 	import {
 		getDemoMessageForDetail,
@@ -24,6 +26,7 @@
 	import { deleteMessage, getAttachments, getThreadMessages } from '$lib/api/endpoints/messages';
 	import { createMessageDeleteUndo } from '$lib/undo';
 	import type { ClassifiedMessage, StorageBucket, OverlayTag, Attachment } from '$lib/types/api';
+	import type { ReplySuggestion } from '$lib/api/endpoints/ai';
 	import type { MessagePageData } from './+page';
 
 	export let data: MessagePageData;
@@ -36,8 +39,24 @@
 	let attachments: Attachment[] = [];
 	let showDeleteConfirmModal = false;
 
+	// Smart Reply state
+	let showSmartReplyModal = false;
+	let smartReplySuggestions: ReplySuggestion[] = [];
+	let isGeneratingReplies = false;
+	let smartReplyError = '';
+
 	// View mode: 'single' shows just this message, 'thread' shows full conversation
 	let viewMode: 'single' | 'thread' = 'thread';
+
+	// Reactive: Check if this message should show smart reply
+	$: shouldShowSmartReply = data.shouldShowSmartReply || 
+		message?.classification?.overlayTags?.includes('action_required') ||
+		message?.classification?.overlayTags?.includes('smart_reply') ||
+		message?.classification?.overlayTags?.includes('meeting_request') || false;
+	
+	// Reactive: AI availability (includes GPC check)
+	$: aiAvailability = data.aiStatus ?? $aiStore.aiStatus ?? { available: true, blockedByGPC: false };
+	$: isSmartReplyAvailable = aiAvailability.available && shouldShowSmartReply;
 
 	// -------------------------------------------------------------------------
 	// Data Selection Logic
@@ -151,6 +170,60 @@
 			console.error('Failed to delete message:', e);
 			error = e instanceof Error ? e.message : 'Failed to delete message';
 		}
+	}
+
+	// -------------------------------------------------------------------------
+	// Smart Reply Handlers
+	// -------------------------------------------------------------------------
+	function handleSmartReplyClick() {
+		if (!aiAvailability.available) return;
+		showSmartReplyModal = true;
+		fetchSmartReplies();
+	}
+
+	async function fetchSmartReplies() {
+		if (!message) return;
+		
+		isGeneratingReplies = true;
+		smartReplyError = '';
+		
+		try {
+			const suggestions = await aiStore.fetchSuggestions(message.id, {
+				includeThreadContext: viewMode === 'thread' && threadMessages.length > 1,
+				numSuggestions: 3
+			});
+			smartReplySuggestions = suggestions;
+		} catch (err) {
+			smartReplyError = err instanceof Error ? err.message : 'Failed to generate suggestions';
+		} finally {
+			isGeneratingReplies = false;
+		}
+	}
+
+	function handleSelectSuggestion(event: CustomEvent<{ suggestion: ReplySuggestion }>) {
+		const { suggestion } = event.detail;
+		// Dispatch to composer or parent
+		// This will populate the reply composer with the selected text
+		console.info('[Smart Reply] Selected suggestion:', suggestion.id, suggestion.tone);
+		// TODO: Integrate with compose modal when available
+		showSmartReplyModal = false;
+	}
+
+	function handleEditSuggestion(event: CustomEvent<{ content: string }>) {
+		const { content } = event.detail;
+		console.info('[Smart Reply] Edited content:', content.substring(0, 50) + '...');
+		// TODO: Open compose modal with edited content
+		showSmartReplyModal = false;
+	}
+
+	function handleRegenerateSuggestions() {
+		fetchSmartReplies();
+	}
+
+	function handleCloseSmartReply() {
+		showSmartReplyModal = false;
+		smartReplySuggestions = [];
+		smartReplyError = '';
 	}
 
 	// -------------------------------------------------------------------------
@@ -270,6 +343,14 @@
 					}
 				}, 2000);
 			}
+
+			// Initialize AI store with message ID and check AI status
+			aiStore.setActiveMessage(message.id);
+			if (data.aiStatus) {
+				aiStore.checkAIStatus(data.aiStatus.blockedByGPC);
+			} else {
+				aiStore.checkAIStatus();
+			}
 		} catch (e) {
 			// Last resort: try demo data on any error
 			console.error('Error loading message, falling back to demo:', e);
@@ -360,6 +441,32 @@
 					on:toggleRead={handleToggleRead}
 					on:delete={handleDelete}
 				/>
+
+				<!-- Smart Reply Section -->
+				{#if shouldShowSmartReply}
+					<div class="mt-4 p-3 rounded-lg border border-bg-tertiary dark:border-dark-border bg-bg-secondary dark:bg-dark-surface-secondary">
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-2">
+								<svg class="w-4 h-4 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+								</svg>
+								<span class="text-sm font-medium text-text-primary dark:text-dark-text-primary">
+									Smart Reply Available
+								</span>
+							</div>
+							{#if aiAvailability.blockedByGPC}
+								<GPCNotice />
+							{:else}
+								<SmartReplyButton
+									loading={isGeneratingReplies}
+									disabled={!aiAvailability.available}
+									size="sm"
+									on:click={handleSmartReplyClick}
+								/>
+							{/if}
+						</div>
+					</div>
+				{/if}
 				
 				<!-- Sender info and metadata -->
 				<MessageMeta {message} />
@@ -419,6 +526,20 @@
 		{/if}
 	</div>
 {/if}
+
+<!-- Smart Reply Modal -->
+<SmartReplyModal
+	bind:open={showSmartReplyModal}
+	suggestions={smartReplySuggestions}
+	loading={isGeneratingReplies}
+	error={smartReplyError}
+	recipientName={message?.from?.emailAddress?.name || ''}
+	subject={message?.subject || ''}
+	on:close={handleCloseSmartReply}
+	on:select={handleSelectSuggestion}
+	on:edit={handleEditSuggestion}
+	on:regenerate={handleRegenerateSuggestions}
+/>
 
 <!-- Delete Message Confirmation Modal -->
 <Modal 

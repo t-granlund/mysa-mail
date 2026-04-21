@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { slide, fade } from 'svelte/transition';
-	import { accountsStore, activeAccount, providerInfo, type Account } from '$lib/stores/accounts';
+	import { accountsStore, activeAccount, isMultiAccount, providerInfo, type Account } from '$lib/stores/accounts';
+	import { prefersReducedMotion } from '$lib/utils/a11y';
 
 	export let compact = false;
 
@@ -14,9 +15,10 @@
 	let isOpen = false;
 	let buttonRef: HTMLButtonElement;
 
+	$: reducedMotion = prefersReducedMotion();
+	$: transitionDuration = reducedMotion ? 0 : 150;
 	$: accounts = $accountsStore.accounts;
 	$: active = $activeAccount;
-	$: isLoading = $accountsStore.isLoading;
 
 	function toggleDropdown() {
 		isOpen = !isOpen;
@@ -58,10 +60,6 @@
 	function getProviderColor(providerType: string): string {
 		return providerInfo[providerType as keyof typeof providerInfo]?.color || '#666';
 	}
-
-	function getProviderName(providerType: string): string {
-		return providerInfo[providerType as keyof typeof providerInfo]?.name || 'Email';
-	}
 </script>
 
 <svelte:window on:keydown={isOpen ? handleKeydown : undefined} />
@@ -72,21 +70,14 @@
 		bind:this={buttonRef}
 		on:click={toggleDropdown}
 		class="flex items-center gap-2 px-3 py-2 rounded-lg transition-colors
-		       hover:bg-gray-100 dark:hover:bg-gray-800
-		       focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+		       hover:bg-paper-cream-200 dark:hover:bg-spruce-deep-800
+		       focus:outline-none focus-visible:ring-2 focus-visible:ring-nordic-sage
 		       {compact ? 'min-h-[36px]' : 'min-h-[44px]'}"
 		aria-expanded={isOpen}
 		aria-haspopup="listbox"
 		aria-label="Switch account"
-		disabled={isLoading}
 	>
-		{#if isLoading}
-			<!-- Loading spinner -->
-			<svg class="animate-spin w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24">
-				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-			</svg>
-		{:else if active}
+		{#if active}
 			<!-- Provider Icon -->
 			<div
 				class="w-6 h-6 rounded-full flex items-center justify-center"
@@ -99,10 +90,10 @@
 
 			{#if !compact}
 				<div class="flex flex-col items-start text-left">
-					<span class="text-sm font-medium text-gray-900 dark:text-white truncate max-w-[150px]">
+					<span class="text-sm font-medium text-spruce-deep dark:text-paper-cream truncate max-w-[150px]">
 						{active.displayName || active.email.split('@')[0]}
 					</span>
-					<span class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[150px]">
+					<span class="text-xs text-spruce-deep-500 dark:text-spruce-deep-400 truncate max-w-[150px]">
 						{active.email}
 					</span>
 				</div>
@@ -110,7 +101,7 @@
 
 			<!-- Dropdown Arrow -->
 			<svg
-				class="w-4 h-4 text-gray-400 transition-transform {isOpen ? 'rotate-180' : ''}"
+				class="w-4 h-4 text-spruce-deep-400 transition-transform {isOpen ? 'rotate-180' : ''}"
 				fill="none"
 				stroke="currentColor"
 				viewBox="0 0 24 24"
@@ -119,7 +110,7 @@
 			</svg>
 		{:else}
 			<!-- No accounts -->
-			<span class="text-sm text-gray-500 dark:text-gray-400">No accounts</span>
+			<span class="text-sm text-spruce-deep-500 dark:text-spruce-deep-400">No accounts</span>
 		{/if}
 	</button>
 
@@ -129,23 +120,23 @@
 		<button
 			class="fixed inset-0 z-40"
 			on:click={closeDropdown}
-			transition:fade={{ duration: 150 }}
+			transition:fade={{ duration: transitionDuration }}
 			aria-label="Close dropdown"
 		/>
 
 		<!-- Dropdown Menu -->
 		<div
-			class="absolute right-0 top-full mt-2 z-50 w-72 py-2 rounded-xl shadow-lg
-			       bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700"
-			transition:slide={{ duration: 150 }}
+			class="absolute right-0 top-full mt-2 z-50 w-72 py-2 rounded-xl shadow-elevation-3 dark:shadow-dark-elevation-3
+			       bg-white dark:bg-spruce-deep-900 border border-paper-cream-300 dark:border-spruce-deep-700"
+			transition:slide={{ duration: transitionDuration }}
 			role="listbox"
 			aria-label="Select account"
 		>
 			<!-- Account List -->
 			{#if accounts.length > 0}
 				<div class="px-3 py-1">
-					<span class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-						Connected Accounts
+					<span class="text-xs font-medium text-spruce-deep-500 dark:text-spruce-deep-400 uppercase tracking-wider">
+						Accounts
 					</span>
 				</div>
 
@@ -153,9 +144,9 @@
 					<button
 						on:click={() => selectAccount(account)}
 						class="w-full flex items-center gap-3 px-3 py-2 text-left transition-colors
-						       hover:bg-gray-50 dark:hover:bg-gray-800
-						       focus:outline-none focus-visible:bg-gray-50 dark:focus-visible:bg-gray-800
-						       {account.id === active?.id ? 'bg-blue-50 dark:bg-blue-900/20' : ''}"
+						       hover:bg-paper-cream-100 dark:hover:bg-spruce-deep-800
+						       focus:outline-none focus-visible:bg-paper-cream-100 dark:focus-visible:bg-spruce-deep-800
+						       {account.id === active?.id ? 'bg-paper-cream-50 dark:bg-spruce-deep-850' : ''}"
 						role="option"
 						aria-selected={account.id === active?.id}
 					>
@@ -172,48 +163,45 @@
 						<!-- Account Info -->
 						<div class="flex-1 min-w-0">
 							<div class="flex items-center gap-2">
-								<span class="text-sm font-medium text-gray-900 dark:text-white truncate">
+								<span class="text-sm font-medium text-spruce-deep dark:text-paper-cream truncate">
 									{account.displayName || account.email.split('@')[0]}
 								</span>
 								{#if account.isDefault}
-									<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300">
+									<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-nordic-sage-100 dark:bg-nordic-sage-900 text-nordic-sage-700 dark:text-nordic-sage-300">
 										Default
 									</span>
 								{/if}
 							</div>
-							<span class="text-xs text-gray-500 dark:text-gray-400 truncate block">
+							<span class="text-xs text-spruce-deep-500 dark:text-spruce-deep-400 truncate block">
 								{account.email}
-							</span>
-							<span class="text-xs text-gray-400 dark:text-gray-500">
-								{getProviderName(account.providerType)}
 							</span>
 						</div>
 
 						<!-- Selected Check -->
 						{#if account.id === active?.id}
-							<svg class="w-5 h-5 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+							<svg class="w-5 h-5 text-nordic-sage-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
 							</svg>
 						{/if}
 					</button>
 				{/each}
 
-				<div class="my-2 border-t border-gray-200 dark:border-gray-700" />
+				<div class="my-2 border-t border-paper-cream-200 dark:border-spruce-deep-700" />
 			{/if}
 
 			<!-- Actions -->
 			<button
 				on:click={handleAddAccount}
 				class="w-full flex items-center gap-3 px-3 py-2 text-left transition-colors
-				       hover:bg-gray-50 dark:hover:bg-gray-800
-				       focus:outline-none focus-visible:bg-gray-50 dark:focus-visible:bg-gray-800"
+				       hover:bg-paper-cream-100 dark:hover:bg-spruce-deep-800
+				       focus:outline-none focus-visible:bg-paper-cream-100 dark:focus-visible:bg-spruce-deep-800"
 			>
-				<div class="w-8 h-8 rounded-full flex items-center justify-center bg-blue-100 dark:bg-blue-900">
-					<svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+				<div class="w-8 h-8 rounded-full flex items-center justify-center bg-nordic-sage-100 dark:bg-nordic-sage-900">
+					<svg class="w-5 h-5 text-nordic-sage-600 dark:text-nordic-sage-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
 					</svg>
 				</div>
-				<span class="text-sm font-medium text-blue-600 dark:text-blue-400">
+				<span class="text-sm font-medium text-nordic-sage-600 dark:text-nordic-sage-400">
 					Add Account
 				</span>
 			</button>
@@ -222,16 +210,16 @@
 				<button
 					on:click={handleManage}
 					class="w-full flex items-center gap-3 px-3 py-2 text-left transition-colors
-					       hover:bg-gray-50 dark:hover:bg-gray-800
-					       focus:outline-none focus-visible:bg-gray-50 dark:focus-visible:bg-gray-800"
+					       hover:bg-paper-cream-100 dark:hover:bg-spruce-deep-800
+					       focus:outline-none focus-visible:bg-paper-cream-100 dark:focus-visible:bg-spruce-deep-800"
 				>
-					<div class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-800">
-						<svg class="w-5 h-5 text-gray-500 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+					<div class="w-8 h-8 rounded-full flex items-center justify-center bg-paper-cream-200 dark:bg-spruce-deep-800">
+						<svg class="w-5 h-5 text-spruce-deep-500 dark:text-spruce-deep-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
 						</svg>
 					</div>
-					<span class="text-sm text-gray-600 dark:text-gray-300">
+					<span class="text-sm text-spruce-deep-600 dark:text-spruce-deep-300">
 						Manage Accounts
 					</span>
 				</button>
