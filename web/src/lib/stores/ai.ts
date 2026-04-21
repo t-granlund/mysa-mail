@@ -1,6 +1,5 @@
 // AI Store - Smart Reply suggestions and AI feature state
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
 import {
 	generateReplies,
 	summarizeMessage,

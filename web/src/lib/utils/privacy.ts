@@ -18,7 +18,7 @@ import type { GPCStatus, AIFeatureStatus } from '$lib/types/privacy';
  *
  * @returns {boolean} true if GPC is enabled
  */
-export function isGPSEnabled(): boolean {
+export function isGPCEnabled(): boolean {
 	if (!browser) {
 		// Server-side: check will come from page data
 		return false;
@@ -35,7 +35,7 @@ export function isGPSEnabled(): boolean {
  * @returns {GPCStatus} GPC status with reason
  */
 export function getGPCStatus(): GPCStatus {
-	const enabled = isGPSEnabled();
+	const enabled = isGPCEnabled();
 
 	return {
 		enabled,
@@ -54,7 +54,7 @@ export function getGPCStatus(): GPCStatus {
  * @returns {AIFeatureStatus} AI feature availability status
  */
 export function canUseAI(serverGPC = false): AIFeatureStatus {
-	const clientGPC = isGPSEnabled();
+	const clientGPC = isGPCEnabled();
 	const blockedByGPC = clientGPC || serverGPC;
 
 	if (blockedByGPC) {

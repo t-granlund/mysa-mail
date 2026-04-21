@@ -25,7 +25,6 @@
 	} from '$lib/api/demoData';
 	import { deleteMessage, getAttachments, getThreadMessages } from '$lib/api/endpoints/messages';
 	import { createMessageDeleteUndo } from '$lib/undo';
-	import { canUseAI } from '$lib/utils/privacy';
 	import type { ClassifiedMessage, StorageBucket, OverlayTag, Attachment } from '$lib/types/api';
 	import type { ReplySuggestion } from '$lib/api/endpoints/ai';
 	import type { MessagePageData } from './+page';
