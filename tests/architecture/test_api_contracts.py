@@ -301,7 +301,7 @@ def test_spectral_with_custom_ruleset(generated_spec_file: Path) -> None:
                 "--ruleset",
                 str(ruleset_path),
                 "--fail-severity",
-                "warn"
+                "error"
             ],
             capture_output=True,
             text=True,
@@ -312,11 +312,10 @@ def test_spectral_with_custom_ruleset(generated_spec_file: Path) -> None:
         pytest.skip("Spectral not installed. Run: npm install -g @stoplight/spectral-cli")
         return
 
-    # With --fail-severity warn, both errors and warnings will fail
-    # Check for actual errors in output
-    if "error" in result.stdout.lower():
-        print("Spectral output:", result.stdout)
-        pytest.fail(f"Spectral found errors:\n{result.stdout}")
+    # With --fail-severity error, only errors will fail the command
+    # Check return code to determine if spectral found errors
+    assert result.returncode == 0, \
+        f"Spectral found errors:\n{result.stdout}\n{result.stderr}"
 
 
 # ============================================================================
