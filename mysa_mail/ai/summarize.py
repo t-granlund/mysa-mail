@@ -10,7 +10,7 @@ Provides functions for:
 import os
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -42,6 +42,16 @@ class EmailSummary:
             "urgency": self.urgency,
             "topics": self.topics,
         }
+
+
+@dataclass
+class ActionItem:
+    """An action item extracted from an email."""
+    
+    description: str
+    owner: str | None = None
+    due_date: str | None = None
+    priority: Literal["low", "medium", "high"] = "medium"
 
 
 @dataclass
