@@ -67,6 +67,8 @@ markers = [
     "integration: Integration tests",
     "slow: Slow-running tests",
     "asyncio: Async tests",
+    "architecture: Architecture fitness functions",
+    "contract: API contract validation tests",
 ]
 
 [tool.mypy]
