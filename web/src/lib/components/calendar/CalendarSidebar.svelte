@@ -7,8 +7,7 @@
 		calendarLoading,
 		calendarError,
 		loadCalendarEvents,
-		selectedCalendarDate,
-		calendarStore
+		selectedCalendarDate
 	} from '$lib/stores/calendar';
 	import { formatEventTime } from '$lib/types/calendar';
 	import { isDemoMode } from '$lib/api/client';
@@ -125,15 +124,20 @@
 
 				{#if $calendarLoading && !$isDemoMode}
 					<div class="space-y-2">
-						{#each [1, 2] as _}
-							<div class="animate-pulse flex gap-3">
-								<div class="w-1 h-10 bg-surface rounded-full"></div>
-								<div class="flex-1 space-y-1.5">
-									<div class="h-3 bg-surface rounded w-3/4"></div>
-									<div class="h-2 bg-surface rounded w-1/2"></div>
-								</div>
+						<div class="animate-pulse flex gap-3">
+							<div class="w-1 h-10 bg-surface rounded-full"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-3 bg-surface rounded w-3/4"></div>
+								<div class="h-2 bg-surface rounded w-1/2"></div>
 							</div>
-						{/each}
+						</div>
+						<div class="animate-pulse flex gap-3">
+							<div class="w-1 h-10 bg-surface rounded-full"></div>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-3 bg-surface rounded w-3/4"></div>
+								<div class="h-2 bg-surface rounded w-1/2"></div>
+							</div>
+						</div>
 					</div>
 				{:else if displayTodaysEvents.length > 0}
 					<div class="space-y-2">

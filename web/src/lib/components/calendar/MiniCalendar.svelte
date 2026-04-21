@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { selectedCalendarDate, eventsByDate } from '$lib/stores/calendar';
-	import type { CalendarEvent } from '$lib/types/calendar';
 
 	// Props
 	export let onDateSelect: ((date: Date) => void) | undefined = undefined;
