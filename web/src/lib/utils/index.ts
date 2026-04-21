@@ -112,7 +112,7 @@ export function groupBy<T, K extends string | number>(
 
 // Privacy & GPC (CCPA/CPRA compliance)
 export {
-	isGPSEnabled,
+	isGPCEnabled,
 	getGPCStatus,
 	canUseAI,
 	getAIBlockedMessage,
