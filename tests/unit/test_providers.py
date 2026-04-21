@@ -1,25 +1,26 @@
 """Tests for the multi-provider email system."""
 
-import pytest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from mysa_mail.providers.apple import AppleProvider
 from mysa_mail.providers.base import (
-    ProviderType,
-    UnifiedMessage,
     ProviderCapabilities,
     ProviderConfig,
+    ProviderType,
+    UnifiedMessage,
 )
-from mysa_mail.providers.microsoft import MicrosoftProvider
 from mysa_mail.providers.google import GoogleProvider
-from mysa_mail.providers.apple import AppleProvider
 from mysa_mail.providers.manager import ProviderManager
+from mysa_mail.providers.microsoft import MicrosoftProvider
 
 
 class TestUnifiedMessage:
     """Tests for the unified message model."""
 
-    def test_unified_message_creation(self):
+    def test_unified_message_creation(self) -> None:
         """UnifiedMessage should be creatable with required fields."""
         msg = UnifiedMessage(
             id="msg-123",
@@ -28,14 +29,14 @@ class TestUnifiedMessage:
             subject="Test Subject",
             from_email="sender@example.com",
             from_name="Sender Name",
-            received_at=datetime.now(timezone.utc),
+            received_at=datetime.now(UTC),
             is_read=False,
         )
         assert msg.id == "msg-123"
         assert msg.provider_type == ProviderType.MICROSOFT
         assert msg.is_read is False
 
-    def test_unified_message_optional_fields(self):
+    def test_unified_message_optional_fields(self) -> None:
         """UnifiedMessage optional fields should default properly."""
         msg = UnifiedMessage(
             id="msg-123",
@@ -43,7 +44,7 @@ class TestUnifiedMessage:
             provider_message_id="msg-123",
             subject="Test",
             from_email="sender@example.com",
-            received_at=datetime.now(timezone.utc),
+            received_at=datetime.now(UTC),
             is_read=True,
         )
         assert msg.from_name is None or msg.from_name == ""
@@ -51,7 +52,7 @@ class TestUnifiedMessage:
         assert msg.attachments == []
         assert msg.labels == []
 
-    def test_provider_type_enum(self):
+    def test_provider_type_enum(self) -> None:
         """ProviderType enum should have all expected values."""
         assert ProviderType.MICROSOFT.value == "microsoft"
         assert ProviderType.GOOGLE.value == "google"
@@ -61,14 +62,14 @@ class TestUnifiedMessage:
 class TestProviderCapabilities:
     """Tests for provider capabilities model."""
 
-    def test_capabilities_defaults(self):
+    def test_capabilities_defaults(self) -> None:
         """ProviderCapabilities should have sensible defaults."""
         caps = ProviderCapabilities()
         assert caps.can_read_emails is True
         assert caps.can_send_emails is True
         assert caps.can_delete_emails is True
 
-    def test_capabilities_custom(self):
+    def test_capabilities_custom(self) -> None:
         """ProviderCapabilities should accept custom values."""
         caps = ProviderCapabilities(
             can_read_emails=True,
@@ -97,11 +98,11 @@ class TestMicrosoftProvider:
         )
         return MicrosoftProvider(config)
 
-    def test_provider_type(self, provider: MicrosoftProvider):
+    def test_provider_type(self, provider: MicrosoftProvider) -> None:
         """Microsoft provider should have correct type."""
         assert provider.provider_type == ProviderType.MICROSOFT
 
-    def test_capabilities(self, provider: MicrosoftProvider):
+    def test_capabilities(self, provider: MicrosoftProvider) -> None:
         """Microsoft provider should have full capabilities."""
         caps = provider.capabilities
         assert caps.can_read_emails is True
@@ -110,22 +111,22 @@ class TestMicrosoftProvider:
         assert caps.has_calendar is True
 
     @pytest.mark.asyncio
-    async def test_list_messages_calls_graph_api(self, provider: MicrosoftProvider):
+    async def test_list_messages_calls_graph_api(self, provider: MicrosoftProvider) -> None:
         """get_messages should call the Microsoft Graph API via GraphClient."""
         with patch.object(provider, '_get_graph') as mock_get_graph:
             mock_graph = AsyncMock()
             mock_graph.get_inbox_messages.return_value = []
             mock_get_graph.return_value = mock_graph
-            
-            messages = await provider.get_messages(limit=10)
-            
+
+            await provider.get_messages(limit=10)
+
             # Verify the graph client was called
             mock_graph.get_inbox_messages.assert_called_once_with(
                 limit=10, skip=0, include_body=False
             )
 
     @pytest.mark.asyncio
-    async def test_get_message_returns_unified_format(self, provider: MicrosoftProvider):
+    async def test_get_message_returns_unified_format(self, provider: MicrosoftProvider) -> None:
         """get_message should return a UnifiedMessage."""
         with patch.object(provider, '_get_graph') as mock_get_graph:
             mock_graph = AsyncMock()
@@ -142,9 +143,9 @@ class TestMicrosoftProvider:
                 "isRead": False,
             }
             mock_get_graph.return_value = mock_graph
-            
+
             message = await provider.get_message("msg-1")
-            
+
             if message:
                 assert isinstance(message, UnifiedMessage)
                 assert message.id == "ms:msg-1"
@@ -164,11 +165,11 @@ class TestGoogleProvider:
         )
         return GoogleProvider(config)
 
-    def test_provider_type(self, provider: GoogleProvider):
+    def test_provider_type(self, provider: GoogleProvider) -> None:
         """Google provider should have correct type."""
         assert provider.provider_type == ProviderType.GOOGLE
 
-    def test_capabilities(self, provider: GoogleProvider):
+    def test_capabilities(self, provider: GoogleProvider) -> None:
         """Google provider should have Gmail capabilities."""
         caps = provider.capabilities
         assert caps.can_read_emails is True
@@ -177,13 +178,13 @@ class TestGoogleProvider:
         assert caps.can_search is True
 
     @pytest.mark.asyncio
-    async def test_list_messages_calls_gmail_api(self, provider: GoogleProvider):
+    async def test_list_messages_calls_gmail_api(self, provider: GoogleProvider) -> None:
         """get_messages should call the Gmail API."""
         with patch.object(provider, '_request', new_callable=AsyncMock) as mock_req:
             mock_req.return_value = {"messages": []}
-            
-            messages = await provider.get_messages(limit=10)
-            
+
+            await provider.get_messages(limit=10)
+
             assert mock_req.called
 
 
@@ -201,11 +202,11 @@ class TestAppleProvider:
         )
         return AppleProvider(config)
 
-    def test_provider_type(self, provider: AppleProvider):
+    def test_provider_type(self, provider: AppleProvider) -> None:
         """Apple provider should have correct type."""
         assert provider.provider_type == ProviderType.APPLE
 
-    def test_capabilities(self, provider: AppleProvider):
+    def test_capabilities(self, provider: AppleProvider) -> None:
         """Apple provider should have IMAP capabilities."""
         caps = provider.capabilities
         assert caps.can_read_emails is True
@@ -214,7 +215,7 @@ class TestAppleProvider:
         # CalDAV support
         assert caps.has_calendar is True
 
-    def test_imap_connection_params(self, provider: AppleProvider):
+    def test_imap_connection_params(self, provider: AppleProvider) -> None:
         """Apple provider should have correct IMAP settings."""
         assert provider.config.imap_host == "imap.mail.me.com"
         assert provider.config.imap_port == 993
@@ -232,68 +233,68 @@ class TestProviderManager:
         return manager
 
     @pytest.mark.asyncio
-    async def test_register_account(self, manager: ProviderManager):
+    async def test_register_account(self, manager: ProviderManager) -> None:
         """Manager should allow registering accounts."""
         # Mock the database operations
         with patch.object(manager, '_ensure_initialized', new_callable=AsyncMock), \
              patch.object(manager, 'db_path', MagicMock()), \
              patch('sqlite3.connect') as mock_connect:
-            
+
             mock_conn = MagicMock()
             mock_connect.return_value.__enter__.return_value = mock_conn
             mock_conn.execute.return_value.fetchone.return_value = [0]  # First account
-            
+
             account_id = await manager.register_account(
                 provider_type=ProviderType.MICROSOFT,
                 email="test@example.com",
                 access_token="token",
             )
-            
+
             assert account_id is not None
             assert isinstance(account_id, str)
 
     @pytest.mark.asyncio
-    async def test_remove_account(self, manager: ProviderManager):
+    async def test_remove_account(self, manager: ProviderManager) -> None:
         """Manager should allow removing accounts."""
         with patch.object(manager, '_ensure_initialized', new_callable=AsyncMock), \
              patch('sqlite3.connect') as mock_connect:
-            
+
             mock_conn = MagicMock()
             mock_connect.return_value.__enter__.return_value = mock_conn
-            
+
             result = await manager.remove_account("test-1")
-            
+
             assert result is True
 
     @pytest.mark.asyncio
-    async def test_list_accounts(self, manager: ProviderManager):
+    async def test_list_accounts(self, manager: ProviderManager) -> None:
         """Manager should list all accounts."""
         with patch.object(manager, '_ensure_initialized', new_callable=AsyncMock), \
              patch('sqlite3.connect') as mock_connect:
-            
+
             mock_conn = MagicMock()
             mock_connect.return_value.__enter__.return_value = mock_conn
             mock_conn.execute.return_value.fetchall.return_value = []
-            
+
             accounts = await manager.list_accounts()
-            
+
             assert accounts == []
 
     @pytest.mark.asyncio
-    async def test_set_default_account(self, manager: ProviderManager):
+    async def test_set_default_account(self, manager: ProviderManager) -> None:
         """Manager should set default account."""
         with patch.object(manager, '_ensure_initialized', new_callable=AsyncMock), \
              patch('sqlite3.connect') as mock_connect:
-            
+
             mock_conn = MagicMock()
             mock_connect.return_value.__enter__.return_value = mock_conn
-            
+
             await manager.set_default_account("test-1")
-            
+
             assert manager._default_account == "test-1"
 
     @pytest.mark.asyncio
-    async def test_get_unified_inbox(self, manager: ProviderManager):
+    async def test_get_unified_inbox(self, manager: ProviderManager) -> None:
         """Manager should aggregate messages from all providers."""
         # Create mock providers
         ms_config = ProviderConfig(
@@ -308,19 +309,16 @@ class TestProviderManager:
             email_address="test@gmail.com",
             access_token="t2",
         )
-        
-        ms_provider = MicrosoftProvider(ms_config)
-        google_provider = GoogleProvider(google_config)
-        
+
         # Mock the list_accounts and get_provider
         with patch.object(manager, 'list_accounts', new_callable=AsyncMock) as mock_list, \
              patch.object(manager, 'get_provider', new_callable=AsyncMock) as mock_get:
-            
+
             mock_list.return_value = [
                 {"id": "ms-1", "email": "test@outlook.com", "providerType": "microsoft"},
                 {"id": "google-1", "email": "test@gmail.com", "providerType": "google"},
             ]
-            
+
             # Create a mock provider that returns messages
             mock_ms_provider = AsyncMock()
             mock_ms_provider.get_messages = AsyncMock(return_value=[
@@ -330,13 +328,13 @@ class TestProviderManager:
                     provider_message_id="ms-msg-1",
                     subject="MS Email",
                     from_email="sender@outlook.com",
-                    received_at=datetime.now(timezone.utc),
+                    received_at=datetime.now(UTC),
                     is_read=False,
                 )
             ])
             mock_ms_provider.provider_type = ProviderType.MICROSOFT
             mock_ms_provider.config = ms_config
-            
+
             mock_google_provider = AsyncMock()
             mock_google_provider.get_messages = AsyncMock(return_value=[
                 UnifiedMessage(
@@ -345,17 +343,17 @@ class TestProviderManager:
                     provider_message_id="g-msg-1",
                     subject="Gmail Email",
                     from_email="sender@gmail.com",
-                    received_at=datetime.now(timezone.utc),
+                    received_at=datetime.now(UTC),
                     is_read=True,
                 )
             ])
             mock_google_provider.provider_type = ProviderType.GOOGLE
             mock_google_provider.config = google_config
-            
+
             mock_get.side_effect = [mock_ms_provider, mock_google_provider]
-            
+
             messages = await manager.get_unified_inbox(limit_per_account=10)
-            
+
             assert len(messages) == 2
             providers_used = {m.provider_type for m in messages}
             assert ProviderType.MICROSOFT in providers_used
