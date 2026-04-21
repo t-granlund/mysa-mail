@@ -1,0 +1,57 @@
+# =============================================================================
+# Spectral Configuration for Mysa Mail API Contract Validation
+# =============================================================================
+# Validates OpenAPI specifications against industry best practices.
+# Find your calm in the chaos with consistent API contracts. 🌿
+#
+# Usage:
+#   spectral lint openapi.json
+#   spectral lint --ruleset .spectral.yaml openapi.json
+#
+# CI/CD:
+#   Run automatically in GitHub Actions workflow
+# =============================================================================
+
+extends:
+  - "spectral:oas"  # OpenAPI 3.x standards
+  - "spectral:asyncapi"  # AsyncAPI standards
+
+rules:
+  # ==========================================================================
+  # Operation Standards (custom rules)
+  # ==========================================================================
+  mysa-operation-description:
+    description: Operations should have descriptions
+    given: "$.paths.*.*"
+    then:
+      field: description
+      function: truthy
+    severity: warn
+
+  mysa-operation-tags:
+    description: Operations should be tagged for organization
+    given: "$.paths.*.*"
+    then:
+      field: tags
+      function: truthy
+    severity: warn
+
+  # ==========================================================================
+  # Custom Rules for Mysa Mail
+  # ==========================================================================
+  mysa-no-external-docs:
+    description: Prefer internal documentation over external docs links
+    given: "$.info.externalDocs"
+    then:
+      function: falsy
+    severity: hint
+
+  mysa-paths-lowercase:
+    description: API paths should be lowercase
+    message: "API paths should be lowercase"
+    given: "$.paths"
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: "^/[A-Z]"
+    severity: warn
