@@ -34,13 +34,17 @@
 	} from '$lib/components/dashboard';
 
 	import { SkeletonDashboard } from '$lib/components/shared';
+	import { CalendarSidebar, calendarStore } from '$lib/components/calendar';
 	
 	import { prefetchLinks } from '$lib/utils/prefetch';
+	import { loadCalendarEvents } from '$lib/stores/calendar';
 
 	// Load data on mount
 	onMount(() => {
 		briefStore.load();
 		triageStore.load();
+		// Load calendar events
+		loadCalendarEvents();
 	});
 
 	// -------------------------------------------------------------------------
@@ -128,17 +132,28 @@
 	</div>
 
 	<!-- Main Grid -->
-	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-		<!-- Left Column: Urgent + Action -->
-		<div class="md:col-span-2 lg:col-span-2 space-y-4 md:space-y-6">
-			<UrgentWidget messages={urgent} />
-			<ActionWidget messages={action} />
+	<div class="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
+		<!-- Left Column: Dashboard Widgets -->
+		<div class="lg:col-span-3 space-y-4 md:space-y-6">
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+				<!-- Urgent & Action Widgets -->
+				<div class="md:col-span-2 lg:col-span-1 space-y-4 md:space-y-6">
+					<UrgentWidget messages={urgent} />
+					<ActionWidget messages={action} />
+				</div>
+				<!-- Buckets & Waiting -->
+				<div class="md:col-span-2 lg:col-span-1 space-y-4 md:space-y-6">
+					<BucketSummaryWidget summaries={buckets} />
+					<WaitingOnWidget messages={waiting} />
+				</div>
+			</div>
 		</div>
 
-		<!-- Right Column: Buckets + Waiting -->
-		<div class="md:col-span-2 lg:col-span-1 space-y-4 md:space-y-6">
-			<BucketSummaryWidget summaries={buckets} />
-			<WaitingOnWidget messages={waiting} />
+		<!-- Right Column: Calendar Sidebar -->
+		<div class="lg:col-span-1">
+			<div class="sticky top-4">
+				<CalendarSidebar />
+			</div>
 		</div>
 	</div>
 

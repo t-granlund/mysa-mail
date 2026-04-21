@@ -50,6 +50,7 @@ dist/
 downloads/
 eggs/
 .eggs/
+# Note: lib/ is excluded below but web/src/lib/ is explicitly included later
 lib/
 lib64/
 parts/
@@ -62,6 +63,9 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+
+# Keep web/src/lib for SvelteKit (exclude from the lib/ pattern above)
+!/web/src/lib/
 
 # PyInstaller
 *.manifest
