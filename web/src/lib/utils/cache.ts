@@ -70,8 +70,17 @@ export const apiCache = {
 	set<T>(key: string, data: T, ttlMs?: number): void {
 		setCache(key, data, ttlMs);
 	},
+	delete(key: string): void {
+		clearCache(key);
+	},
 	clear(key?: string): void {
 		clearCache(key);
+	},
+	/** Drop every entry whose key starts with `prefix`. */
+	invalidate(prefix: string): void {
+		for (const k of cache.keys()) {
+			if (k.startsWith(prefix)) cache.delete(k);
+		}
 	}
 };
 
@@ -80,6 +89,7 @@ export const cacheKeys = {
 	dailyBrief: (): string => 'brief:daily',
 	buckets: (): string => 'brief:buckets',
 	message: (id: string): string => `message:${id}`,
+	bucketMessages: (bucket: string, page = 1): string => `messages:bucket:${bucket}:${page}`,
 	group: (id: string): string => `group:${id}`,
 	rule: (id: string): string => `rule:${id}`,
 	search: (query: string, suffix = ''): string => `search:${query}:${suffix}`

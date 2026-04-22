@@ -143,6 +143,28 @@ export interface AutomationRule {
 	updatedAt?: string;
 }
 
+/** Rule as returned by the API — adds runtime metadata to AutomationRule. */
+export interface Rule extends AutomationRule {
+	matchCount: number;
+	lastMatchedAt?: string;
+}
+
+/** Rule creation/update payload — omits server-managed fields. */
+export type RuleInput = Omit<
+	Rule,
+	'id' | 'matchCount' | 'lastMatchedAt' | 'createdAt' | 'updatedAt'
+> & {
+	isActive?: boolean;
+	priority?: number;
+};
+
+export interface RuleTestResult {
+	ruleId: string;
+	matched: boolean;
+	matchCount: number;
+	sampleMatches: ClassifiedMessage[];
+}
+
 // -------------------------------------------------------------------------
 // Search Types
 // -------------------------------------------------------------------------
@@ -158,11 +180,43 @@ export interface SearchFilters {
 	isStarred?: boolean;
 }
 
-export interface SearchResult {
+/** A single hit from the search index (message / group / contact). */
+export interface SearchResultItem {
 	id: string;
 	type: 'message' | 'group' | 'contact';
 	score: number;
 	data: ClassifiedMessage | EmailGroup | Contact;
+}
+
+/** Search-endpoint response envelope. */
+export interface SearchResult {
+	messages: ClassifiedMessage[];
+	totalCount: number;
+	query: string;
+	executionTimeMs: number;
+}
+
+/** Structured search request. */
+export interface SearchQuery {
+	q: string;
+	bucket?: StorageBucket;
+	tags?: OverlayTag[];
+	from?: string;
+	to?: string;
+	startDate?: string;
+	endDate?: string;
+	hasAttachments?: boolean;
+	isRead?: boolean;
+	limit?: number;
+	offset?: number;
+}
+
+/** Facet counts for refining a search. */
+export interface SearchFacets {
+	buckets: Array<{ bucket: StorageBucket; count: number }>;
+	tags: Array<{ tag: OverlayTag; count: number }>;
+	senders: Array<{ email: string; count: number }>;
+	dateRanges: Array<{ label: string; count: number }>;
 }
 
 export interface Contact {
@@ -276,4 +330,35 @@ export type OverlayTag =
 export interface SuccessResponse {
 	success: boolean;
 	message?: string;
+}
+
+// -------------------------------------------------------------------------
+// Subscription API Types (richer shape used by endpoints/subscriptions.ts)
+// -------------------------------------------------------------------------
+
+export type SubscriptionStatus = 'pending' | 'review' | 'kept' | 'unsubscribed';
+export type SubscriptionAction = 'keep' | 'review' | 'unsubscribe';
+
+/** Subscription card as shown in the subscriptions UI / API. */
+export interface SubscriptionCard extends Subscription {
+	status: SubscriptionStatus;
+	suggestedAction?: SubscriptionAction;
+	messageCount?: number;
+	senderDomain?: string;
+}
+
+export interface SubscriptionUpdate {
+	status: SubscriptionStatus;
+}
+
+// -------------------------------------------------------------------------
+// Generic request-helper types
+// (ApiError class lives in $lib/api/client — it is coupled to HTTP logic.)
+// -------------------------------------------------------------------------
+
+export interface RequestOptions {
+	params?: Record<string, unknown>;
+	headers?: Record<string, string>;
+	signal?: AbortSignal;
+	retries?: number;
 }

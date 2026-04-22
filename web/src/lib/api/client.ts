@@ -25,6 +25,46 @@ export const isDemoMode = writable(false);
 export const API_BASE_URL = '/api/v1';
 
 // ---------------------------------------------------------------------------
+// Errors
+// ---------------------------------------------------------------------------
+
+/**
+ * HTTP-shaped error thrown by the retry layer and matched via instanceof in
+ * error-handling utilities. The base `request()` swallows errors and returns
+ * null — this class is used by callers that want to re-throw with context.
+ */
+export class ApiError extends Error {
+	constructor(
+		message: string,
+		public readonly status: number = 0,
+		public readonly endpoint?: string,
+		public readonly body?: unknown
+	) {
+		super(message);
+		this.name = 'ApiError';
+	}
+
+	get isAuthError(): boolean {
+		return this.status === 401 || this.status === 403;
+	}
+	get isNotFound(): boolean {
+		return this.status === 404;
+	}
+	get isValidationError(): boolean {
+		return this.status === 400 || this.status === 422;
+	}
+	get isServerError(): boolean {
+		return this.status >= 500 && this.status < 600;
+	}
+	get isNetworkError(): boolean {
+		return this.status === 0;
+	}
+}
+
+// Re-export RequestOptions so callers can import everything from this module.
+export type { RequestOptions } from '$lib/types/api';
+
+// ---------------------------------------------------------------------------
 // Demo-mode + auth helpers
 // ---------------------------------------------------------------------------
 

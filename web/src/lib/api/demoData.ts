@@ -152,19 +152,43 @@ export const demoWeeklySummary = {
 	starred: 12
 };
 
-/** @deprecated */
+// TODO: demoUrgent/Action/WaitingMessages above use a legacy flat shape
+// ({ id, subject, sender, preview, received_at }). The canonical
+// ClassifiedMessage is richer (from: EmailAddress, to: [], is_read, ...).
+// Double-cast here is deliberate scaffolding — flesh out the fixtures to
+// full shape once the nested vs flat "from" debate is resolved.
 export const demoEmails: ClassifiedMessage[] = [
-	...(demoUrgentMessages as ClassifiedMessage[]),
-	...(demoActionMessages as ClassifiedMessage[]),
-	...(demoWaitingMessages as ClassifiedMessage[])
+	...(demoUrgentMessages as unknown as ClassifiedMessage[]),
+	...(demoActionMessages as unknown as ClassifiedMessage[]),
+	...(demoWaitingMessages as unknown as ClassifiedMessage[])
 ];
 
-/** @deprecated */
-export function getDemoMessages(bucket?: string): ClassifiedMessage[] {
-	if (bucket === 'urgent') return demoUrgentMessages as ClassifiedMessage[];
-	if (bucket === 'action') return demoActionMessages as ClassifiedMessage[];
-	if (bucket === 'waiting') return demoWaitingMessages as ClassifiedMessage[];
-	return demoEmails;
+/**
+ * Return a paginated slice of demo messages for a given bucket.
+ *
+ * Shape matches PaginatedResponse<ClassifiedMessage> so callers can use
+ * the same destructuring whether the data came from the API or from here.
+ */
+export function getDemoMessages(
+	bucket?: string,
+	page = 1,
+	pageSize = 50
+): import('$lib/types/api').PaginatedResponse<ClassifiedMessage> {
+	let pool: ClassifiedMessage[];
+	if (bucket === 'urgent') pool = demoUrgentMessages as unknown as ClassifiedMessage[];
+	else if (bucket === 'action') pool = demoActionMessages as unknown as ClassifiedMessage[];
+	else if (bucket === 'waiting') pool = demoWaitingMessages as unknown as ClassifiedMessage[];
+	else pool = demoEmails;
+
+	const start = (page - 1) * pageSize;
+	const items = pool.slice(start, start + pageSize);
+	return {
+		items,
+		total: pool.length,
+		page,
+		perPage: pageSize,
+		hasMore: start + pageSize < pool.length
+	};
 }
 
 /** @deprecated */
@@ -196,3 +220,29 @@ export const demoTriageStats = {
 	medium: 5,
 	low: 4
 };
+
+// ---------------------------------------------------------------------------
+// Demo stubs for endpoints that haven't got real fixtures yet.
+// These are intentionally minimal — they exist so the type system is happy
+// and demo mode doesn't crash. Flesh out with richer data as needed.
+// ---------------------------------------------------------------------------
+
+/** Stub: no sample rules yet. Endpoints render an empty state. */
+export const demoRules: import('$lib/types/api').Rule[] = [];
+
+/** Stub: no sample subscriptions yet. */
+export const demoSubscriptions: import('$lib/types/api').SubscriptionCard[] = [];
+
+/** Stub: zero-valued subscription stats. */
+export const demoSubscriptionStats = {
+	total: 0,
+	kept: 0,
+	unsubscribed: 0,
+	pending: 0,
+	review: 0,
+	frequencyBreakdown: {} as Record<string, number>
+};
+
+/** Stub: no sample groups yet. */
+export const demoGroups: import('$lib/types/api').EmailGroup[] = [];
+
