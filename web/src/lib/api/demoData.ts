@@ -118,38 +118,52 @@ export const demoTriageQueueCount = { count: 12 };
 // Backward Compatibility Exports (resolving pack merge errors)
 // ============================================================================
 
-import type { ClassifiedMessage, BucketSummary } from '$lib/types/api';
+import type { ClassifiedMessage, BucketSummary, DailyBriefData, StorageBucket } from '$lib/types/api';
 
-/** @deprecated */
-export const demoDailyBrief = {
+/** @deprecated Use the DailyBriefData shape. */
+export const demoDailyBrief: DailyBriefData = {
+	date: new Date().toISOString().slice(0, 10),
 	totalProcessedToday: 47,
 	urgentCount: 2,
 	actionRequiredCount: 3,
 	waitingOnCount: 1,
 	unreadCount: 45,
+	bucketSummary: {},
+	triageQueueLength: 12,
 	lastUpdated: new Date().toISOString()
 };
 
 /** @deprecated */
-export const demoUnreadCounts = {
-	total: 45,
-	urgent: 2,
-	action: 3,
-	waiting: 1
+export const demoUnreadCounts: Record<StorageBucket, number> = {
+	htt_brands: 15,
+	frenchies: 5,
+	the_lash_lounge: 3,
+	bishops: 2,
+	subscriptions_review: 8,
+	subscriptions_kept: 0,
+	automations_low_priority: 4,
+	automations_needs_review: 3,
+	receipts_invoices: 5,
+	reference: 0,
+	archive: 0
 };
 
 /** @deprecated */
 export const demoInsights = [
-	{ type: 'trend', message: 'Email volume down 12% this week' },
-	{ type: 'alert', message: '3 urgent emails need attention' }
+	'Email volume down 12% this week',
+	'3 urgent emails need attention'
 ];
 
 /** @deprecated */
 export const demoWeeklySummary = {
-	received: 234,
-	sent: 45,
-	archived: 189,
-	starred: 12
+	totalProcessed: 312,
+	byBucket: demoUnreadCounts as Record<StorageBucket, number>,
+	topSenders: [
+		{ email: 'jane@company.com', count: 14 },
+		{ email: 'finance@company.com', count: 8 }
+	],
+	busiestDay: 'Tuesday',
+	averageDailyCount: 44.5
 };
 
 // TODO: demoUrgent/Action/WaitingMessages above use a legacy flat shape
@@ -245,4 +259,3 @@ export const demoSubscriptionStats = {
 
 /** Stub: no sample groups yet. */
 export const demoGroups: import('$lib/types/api').EmailGroup[] = [];
-

@@ -19,7 +19,7 @@ export interface AutomationsPageData {
 
 /** Check if a message contains alert keywords */
 function hasAlertKeywords(message: ClassifiedMessage): boolean {
-	const searchText = `${message.subject} ${message.bodyPreview}`.toLowerCase();
+	const searchText = `${message.subject} ${message.preview}`.toLowerCase();
 	return ALERT_KEYWORDS.some(keyword => searchText.includes(keyword));
 }
 
@@ -29,7 +29,7 @@ function countTodayMessages(messages: ClassifiedMessage[]): number {
 	today.setHours(0, 0, 0, 0);
 	
 	return messages.filter(msg => {
-		const msgDate = new Date(msg.receivedDateTime);
+		const msgDate = new Date(msg.received_at);
 		return msgDate >= today;
 	}).length;
 }

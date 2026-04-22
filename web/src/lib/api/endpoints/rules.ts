@@ -117,30 +117,28 @@ export async function reorderRules(ruleIds: string[]): Promise<SuccessResponse> 
 export async function testRule(ruleId: string, messageId: string): Promise<RuleTestResult> {
 	return apiWithDemoFallback(
 		() => api.post(`/rules/${ruleId}/test`, { messageId }),
-		{
-			matches: true,
-			matchedCriteria: ['senderDomain'],
-			appliedExceptions: [],
-			resultingBucket: 'htt_brands',
-			resultingTags: []
-		}
+		() => ({
+			ruleId,
+			matched: true,
+			matchCount: 1,
+			sampleMatches: []
+		})
 	);
 }
 
 /** Test rule criteria without saving */
 export async function testRuleCriteria(
-	criteria: RuleInput['matchingCriteria'],
+	condition: RuleInput['condition'],
 	messageId: string
 ): Promise<RuleTestResult> {
 	return apiWithDemoFallback(
-		() => api.post('/rules/test', { criteria, messageId }),
-		{
-			matches: true,
-			matchedCriteria: Object.keys(criteria),
-			appliedExceptions: [],
-			resultingBucket: 'htt_brands',
-			resultingTags: []
-		}
+		() => api.post('/rules/test', { condition, messageId }),
+		() => ({
+			ruleId: 'test',
+			matched: true,
+			matchCount: 1,
+			sampleMatches: []
+		})
 	);
 }
 

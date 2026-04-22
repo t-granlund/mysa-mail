@@ -219,7 +219,7 @@ export function createBulkTriageArchiveUndo(items: TriageItem[]): string {
 	const messageIds = items.map((i) => i.message.id);
 	const originalBuckets = items.map((i) => ({
 		messageId: i.message.id,
-		bucket: i.message.classification.bucket
+		bucket: i.message.classification?.bucket
 	}));
 
 	const data = {
@@ -240,7 +240,7 @@ export function createBulkTriageArchiveUndo(items: TriageItem[]): string {
 			for (const item of items) {
 				await triageApi.reclassify(
 					item.message.id,
-					item.message.classification.bucket
+					item.message.classification?.bucket ?? 'archive'
 				);
 				if (triageCallbacks.onRestoreToQueue) {
 					triageCallbacks.onRestoreToQueue(item, 0);

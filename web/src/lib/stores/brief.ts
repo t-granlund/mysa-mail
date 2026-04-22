@@ -132,11 +132,11 @@ export const briefStore = createBriefStore();
 
 // Derived stores
 export const dailyBrief = derived(briefStore, ($s) => $s.brief);
-export const urgentMessages = derived(briefStore, ($s) => $s.brief?.urgent ?? []);
-export const actionRequiredMessages = derived(briefStore, ($s) => $s.brief?.actionRequired ?? []);
-export const waitingOnMessages = derived(briefStore, ($s) => $s.brief?.waitingOn ?? []);
+export const urgentMessages = derived(briefStore, ($s) => $s.brief?.urgentCount ?? 0);
+export const actionRequiredMessages = derived(briefStore, ($s) => $s.brief?.actionRequiredCount ?? 0);
+export const waitingOnMessages = derived(briefStore, ($s) => $s.brief?.waitingOnCount ?? 0);
 export const bucketSummaries = derived(briefStore, ($s) => $s.bucketSummaries);
 export const unreadCounts = derived(briefStore, ($s) => $s.unreadCounts);
-export const totalUnread = derived(briefStore, ($s) => $s.brief?.totalUnread ?? 0);
+export const totalUnread = derived(briefStore, ($s) => $s.brief?.unreadCount ?? 0);
 export const briefLoading = derived(briefStore, ($s) => $s.isLoading);
 export const briefError = derived(briefStore, ($s) => $s.error);

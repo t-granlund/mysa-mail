@@ -12,8 +12,18 @@ export interface CalendarEvent {
 	end_time: string;
 	location?: string;
 	is_all_day: boolean;
+	/** @deprecated Use account_id */
+	accountId?: string;
 	account_id?: string;
+	/** @deprecated Use calendar_id */
+	calendarId?: string;
 	calendar_id?: string;
+	recurring?: boolean;
+	rrule?: string;
+	attendees?: Array<{ email: string; name?: string; status?: string }>;
+	organizer?: string;
+	status?: string;
+	color?: string;
 	created_at?: string;
 	updated_at?: string;
 }
@@ -23,8 +33,14 @@ export interface Calendar {
 	name: string;
 	color?: string;
 	account_id?: string;
+	/** @deprecated Use account_id */
+	accountId?: string;
 	is_primary?: boolean;
+	is_default?: boolean;
+	/** @deprecated Use is_primary */
+	isDefault?: boolean;
 	is_visible?: boolean;
+	isVisible?: boolean;
 }
 
 export interface CalendarAccount {

@@ -22,7 +22,7 @@ export async function getTriageQueue(params?: {
 				priority_threshold: params?.priorityThreshold
 			}
 		}),
-		() => demoTriageQueue.slice(0, params?.limit ?? 20)
+		() => demoTriageQueue.slice(0, params?.limit ?? 20) as unknown as TriageItem[]
 	);
 }
 
@@ -30,7 +30,7 @@ export async function getTriageQueue(params?: {
 export async function getTriageQueueCount(): Promise<{ count: number; urgent: number }> {
 	return apiWithDemoFallback(
 		() => api.get('/triage/queue/count'),
-		demoTriageQueueCount
+		{ count: demoTriageQueueCount.count, urgent: 0 }
 	);
 }
 
@@ -38,7 +38,7 @@ export async function getTriageQueueCount(): Promise<{ count: number; urgent: nu
 export async function submitDecision(decision: TriageDecision): Promise<TriageResult> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/decide', decision),
-		{ messageId: decision.messageId, success: true }
+		{ success: true, messageId: decision.messageId ?? decision.itemId }
 	);
 }
 
@@ -46,7 +46,7 @@ export async function submitDecision(decision: TriageDecision): Promise<TriageRe
 export async function submitBulkDecisions(request: BulkTriageRequest): Promise<TriageResult[]> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/decide/bulk', request),
-		request.decisions.map(d => ({ messageId: d.messageId, success: true }))
+		() => request.decisions.map(d => ({ success: true, messageId: d.messageId ?? d.itemId }))
 	);
 }
 
@@ -54,7 +54,7 @@ export async function submitBulkDecisions(request: BulkTriageRequest): Promise<T
 export async function acceptSuggestion(messageId: string): Promise<TriageResult> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/decide', { messageId, action: 'accept' }),
-		{ messageId, success: true }
+		{ success: true, messageId }
 	);
 }
 
@@ -71,7 +71,7 @@ export async function reclassify(
 			newBucket,
 			newTags
 		}),
-		{ messageId, success: true }
+		{ success: true, messageId }
 	);
 }
 
@@ -79,7 +79,7 @@ export async function reclassify(
 export async function deferMessage(messageId: string, notes?: string): Promise<TriageResult> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/decide', { messageId, action: 'defer', notes }),
-		{ messageId, success: true }
+		{ success: true, messageId }
 	);
 }
 
@@ -87,7 +87,7 @@ export async function deferMessage(messageId: string, notes?: string): Promise<T
 export async function skipMessage(messageId: string): Promise<TriageResult> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/decide', { messageId, action: 'skip' }),
-		{ messageId, success: true }
+		{ success: true, messageId }
 	);
 }
 
@@ -95,7 +95,7 @@ export async function skipMessage(messageId: string): Promise<TriageResult> {
 export async function undoLastDecision(): Promise<TriageResult> {
 	return mutationWithDemoFallback(
 		() => api.post('/triage/undo'),
-		{ messageId: '', success: true }
+		{ success: true }
 	);
 }
 
@@ -109,6 +109,12 @@ export async function getTriageStats(): Promise<{
 }> {
 	return apiWithDemoFallback(
 		() => api.get('/triage/stats'),
-		demoTriageStats
+		() => ({
+			totalProcessed: demoTriageStats.total,
+			accepted: Math.round(demoTriageStats.total * 0.7),
+			reclassified: Math.round(demoTriageStats.total * 0.2),
+			deferred: Math.round(demoTriageStats.total * 0.1),
+			accuracyRate: 0.85
+		})
 	);
 }

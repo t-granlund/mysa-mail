@@ -362,7 +362,7 @@ function createCommands(): Command[] {
 			shortcut: '[',
 			contexts: ['global'],
 			keywords: ['hide', 'show', 'collapse', 'expand'],
-			action: () => navigationStore.toggleSidebar()
+			action: () => navigationStore.toggleMenu()
 		},
 		{
 			id: 'action-toggle-dark-mode',

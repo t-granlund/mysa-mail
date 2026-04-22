@@ -52,8 +52,8 @@ export async function getMessageBody(messageId: string): Promise<{ body: string;
 			return {
 				body: `<div style="font-family: system-ui; line-height: 1.6;">
 					<p>Hi Tyler,</p>
-					<p>${msg?.bodyPreview ?? 'This is a demo message body. The actual content would appear here when connected to the backend API.'}</p>
-					<p>Best regards,<br>${msg?.from.emailAddress.name ?? 'Sender'}</p>
+					<p>${msg?.preview ?? 'This is a demo message body. The actual content would appear here when connected to the backend API.'}</p>
+					<p>Best regards,<br>${msg?.from.name ?? msg?.from.email ?? 'Sender'}</p>
 				</div>`,
 				contentType: 'html'
 			};
@@ -182,8 +182,8 @@ export async function toggleFlag(messageId: string, flagged: boolean): Promise<S
 export async function getConversation(conversationId: string): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get(`/messages/conversation/${conversationId}`),
-		() => demoEmails.filter(e => e.conversationId === conversationId).length > 0
-			? demoEmails.filter(e => e.conversationId === conversationId)
+		() => demoEmails.filter(e => e.thread_id === conversationId).length > 0
+			? demoEmails.filter(e => e.thread_id === conversationId)
 			: [demoEmails[0]] // Return at least one message
 	);
 }

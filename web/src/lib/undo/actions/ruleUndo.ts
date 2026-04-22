@@ -97,9 +97,8 @@ export function createRuleCreateUndo(rule: Rule): string {
 			const recreatedRule = await rulesApi.createRule({
 				name: rule.name,
 				description: rule.description,
-				matchingCriteria: rule.matchingCriteria,
-				destination: rule.destination,
-				exceptions: rule.exceptions,
+				condition: rule.condition,
+				action: rule.action,
 				priority: rule.priority,
 				isActive: rule.isActive
 			});
@@ -163,9 +162,8 @@ export function createRuleDeleteUndo(ruleSnapshot: Rule): string {
 			const restoredRule = await rulesApi.createRule({
 				name: ruleSnapshot.name,
 				description: ruleSnapshot.description,
-				matchingCriteria: ruleSnapshot.matchingCriteria,
-				destination: ruleSnapshot.destination,
-				exceptions: ruleSnapshot.exceptions,
+				condition: ruleSnapshot.condition,
+				action: ruleSnapshot.action,
 				priority: ruleSnapshot.priority,
 				isActive: ruleSnapshot.isActive
 			});
@@ -252,9 +250,8 @@ export function createRuleDuplicateUndo(duplicatedRule: Rule, originalRuleName: 
 			const recreatedRule = await rulesApi.createRule({
 				name: duplicatedRule.name,
 				description: duplicatedRule.description,
-				matchingCriteria: duplicatedRule.matchingCriteria,
-				destination: duplicatedRule.destination,
-				exceptions: duplicatedRule.exceptions,
+				condition: duplicatedRule.condition,
+				action: duplicatedRule.action,
 				priority: duplicatedRule.priority,
 				isActive: duplicatedRule.isActive
 			});

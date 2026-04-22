@@ -23,15 +23,15 @@ function searchDemoEmails(query: string, filters?: {
 	let results = demoEmails.filter(email => {
 		const matchesQuery = !q ||
 			email.subject.toLowerCase().includes(q) ||
-			email.bodyPreview.toLowerCase().includes(q) ||
-			email.from.emailAddress.address.toLowerCase().includes(q) ||
-			email.from.emailAddress.name?.toLowerCase().includes(q);
+			(email.preview ?? '').toLowerCase().includes(q) ||
+			email.from.email.toLowerCase().includes(q) ||
+			(email.from.name ?? '').toLowerCase().includes(q);
 
-		const matchesBucket = !filters?.bucket || email.classification.bucket === filters.bucket;
+		const matchesBucket = !filters?.bucket || email.classification?.bucket === filters.bucket;
 		const matchesTags = !filters?.tags?.length ||
-			filters.tags.some(tag => email.classification.overlayTags.includes(tag));
+			filters.tags.some(tag => email.classification?.overlayTags.includes(tag));
 		const matchesFrom = !filters?.from ||
-			email.from.emailAddress.address.toLowerCase().includes(filters.from.toLowerCase());
+			email.from.email.toLowerCase().includes(filters.from.toLowerCase());
 
 		return matchesQuery && matchesBucket && matchesTags && matchesFrom;
 	});
@@ -103,14 +103,14 @@ export async function getSearchFacets(query: string): Promise<SearchFacets> {
 			const senderCounts = new Map<string, number>();
 
 			demoEmails.forEach(email => {
-				const bucket = email.classification.bucket;
-				bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1);
+				const bucket = email.classification?.bucket;
+				if (bucket) bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1);
 
-				email.classification.overlayTags.forEach(tag => {
+				email.classification?.overlayTags.forEach(tag => {
 					tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 				});
 
-				const sender = email.from.emailAddress.address;
+				const sender = email.from.email;
 				senderCounts.set(sender, (senderCounts.get(sender) ?? 0) + 1);
 			});
 

@@ -46,10 +46,9 @@ export async function getBucketSummary(bucket: StorageBucket): Promise<BucketSum
 		() => api.get(`/brief/buckets/${bucket}`),
 		() => getDemoBucketSummary(bucket) ?? {
 			bucket,
-			totalCount: 0,
-			unreadCount: 0,
-			oldestUnread: undefined,
-			topSenders: []
+			name: bucket,
+			count: 0,
+			unread: 0
 		}
 	);
 }
@@ -58,7 +57,7 @@ export async function getBucketSummary(bucket: StorageBucket): Promise<BucketSum
 export async function getUrgentMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/urgent', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification.overlayTags.includes('urgent')).slice(0, limit ?? 10)
+		() => demoEmails.filter(e => e.classification?.overlayTags.includes('urgent')).slice(0, limit ?? 10)
 	);
 }
 
@@ -66,7 +65,7 @@ export async function getUrgentMessages(limit?: number): Promise<ClassifiedMessa
 export async function getActionRequiredMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/action-required', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification.overlayTags.includes('action_required')).slice(0, limit ?? 10)
+		() => demoEmails.filter(e => e.classification?.overlayTags.includes('action_required')).slice(0, limit ?? 10)
 	);
 }
 
@@ -74,7 +73,7 @@ export async function getActionRequiredMessages(limit?: number): Promise<Classif
 export async function getWaitingOnMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/waiting-on', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification.overlayTags.includes('waiting_on')).slice(0, limit ?? 10)
+		() => demoEmails.filter(e => e.classification?.overlayTags.includes('waiting_on')).slice(0, limit ?? 10)
 	);
 }
 

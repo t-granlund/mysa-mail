@@ -13,10 +13,6 @@ export interface EmailAddress {
 	email: string;
 	/** Display name */
 	name?: string;
-	
-	// Alias for Microsoft Graph compatibility
-	emailAddress?: string;
-	address?: string;
 }
 
 export interface EmailAttachment {
@@ -27,40 +23,42 @@ export interface EmailAttachment {
 	url?: string;
 }
 
+// ---------------------------------------------------------------------------
+// Message Classification (from the backend orchestrator)
+// ---------------------------------------------------------------------------
+
+export interface MessageClassification {
+	bucket: StorageBucket;
+	overlayTags: OverlayTag[];
+	confidence: number;
+	reasons: string[];
+}
+
 export interface ClassifiedMessage {
 	id: string;
 	thread_id?: string;
-	threadId?: string;
 	subject: string;
 	body?: string;
-	bodyPreview?: string;
 	preview?: string;
 	from: EmailAddress;
 	to: EmailAddress[];
 	cc?: EmailAddress[];
 	bcc?: EmailAddress[];
 	received_at: string;
-	receivedDateTime?: string;
 	sent_at?: string;
-	sentDateTime?: string;
 	is_read: boolean;
-	isRead?: boolean;
 	is_starred: boolean;
-	isStarred?: boolean;
 	is_archived: boolean;
-	isArchived?: boolean;
 	labels?: string[];
 	attachments?: EmailAttachment[];
 	hasAttachments?: boolean;
 	urgency?: 'urgent' | 'normal' | 'low';
 	action_required?: boolean;
-	actionRequired?: boolean;
 	waiting_on?: boolean;
-	waitingOn?: boolean;
 	category?: string;
-	classification?: any;
+	/** Classification result from the backend orchestrator. */
+	classification?: MessageClassification;
 	confidence_score?: number;
-	confidenceScore?: number;
 }
 
 // -------------------------------------------------------------------------
@@ -303,13 +301,15 @@ export interface TriageItem {
 
 export interface TriageDecision {
 	itemId: string;
+	messageId?: string;
 	action: 'accept' | 'reject' | 'skip';
 	bucket?: string;
 }
 
 export interface TriageResult {
 	success: boolean;
-	processed: number;
+	processed?: number;
+	messageId?: string;
 	errors?: string[];
 }
 
@@ -320,8 +320,10 @@ export interface BulkTriageRequest {
 // Overlay Tags
 export type OverlayTag = 
 	| 'action-required'
+	| 'action_required'
 	| 'urgent'
 	| 'waiting-on'
+	| 'waiting_on'
 	| 'delegate'
 	| 'read-later'
 	| 'fyi';

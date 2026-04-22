@@ -27,7 +27,7 @@ export async function getGroups(params?: {
 			items: demoGroups,
 			total: demoGroups.length,
 			page: params?.page ?? 1,
-			pageSize: params?.pageSize ?? 20,
+			perPage: params?.pageSize ?? 20,
 			hasMore: false
 		})
 	);
@@ -60,7 +60,7 @@ export async function getGroupMessages(
 			items: demoEmails.slice(0, 3), // Return a few sample messages
 			total: 3,
 			page: 1,
-			pageSize: 50,
+			perPage: 50,
 			hasMore: false
 		})
 	);
@@ -74,9 +74,8 @@ export async function getGroupParticipants(
 		() => api.get(`/groups/${groupId}/participants`),
 		() => {
 			const group = demoGroups.find(g => g.id === groupId) ?? demoGroups[0];
-			return group.members.map(m => ({
-				email: m.address,
-				name: m.name,
+			return group.participants.map(p => ({
+				email: p,
 				messageCount: Math.floor(Math.random() * 5) + 1
 			}));
 		}
@@ -93,7 +92,7 @@ export async function getGroupsByParticipant(
 			params: { email, limit: limit ?? 10 }
 		}),
 		() => demoGroups.filter(g =>
-			g.members.some(m => m.address.toLowerCase().includes(email.toLowerCase()))
+			g.participants.some(p => p.toLowerCase().includes(email.toLowerCase()))
 		).slice(0, limit ?? 10)
 	);
 }

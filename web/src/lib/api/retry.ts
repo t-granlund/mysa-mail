@@ -214,7 +214,7 @@ export const retryApi = {
 		endpoint: string,
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
-	): Promise<T | undefined> {
+	): Promise<T | null> {
 		return withRetry(
 			(signal) => api.get<T>(endpoint, { ...options, signal }),
 			retryOptions
@@ -227,7 +227,7 @@ export const retryApi = {
 		body?: unknown,
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
-	): Promise<T | undefined> {
+	): Promise<T | null> {
 		return withRetry(
 			(signal) => api.post<T>(endpoint, body, { ...options, signal }),
 			retryOptions
@@ -240,7 +240,7 @@ export const retryApi = {
 		body?: unknown,
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
-	): Promise<T | undefined> {
+	): Promise<T | null> {
 		return withRetry(
 			(signal) => api.put<T>(endpoint, body, { ...options, signal }),
 			retryOptions
@@ -253,19 +253,19 @@ export const retryApi = {
 		body?: unknown,
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
-	): Promise<T | undefined> {
+	): Promise<T | null> {
 		return withRetry(
 			(signal) => api.patch<T>(endpoint, body, { ...options, signal }),
 			retryOptions
 		);
 	},
 
-	/** DELETE request with retry - typically returns undefined for 204 responses */
+	/** DELETE request with retry - typically returns null for 204 responses */
 	async delete<T>(
 		endpoint: string,
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
-	): Promise<T | undefined> {
+	): Promise<T | null> {
 		return withRetry(
 			(signal) => api.delete<T>(endpoint, { ...options, signal }),
 			retryOptions

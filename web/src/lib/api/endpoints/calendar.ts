@@ -40,9 +40,9 @@ function transformEvent(data: any, accountId: string): CalendarEvent {
 		title: data.subject || data.title || data.summary,
 		description: data.body?.content || data.description,
 		location: data.location?.displayName || data.location,
-		start: new Date(data.start?.dateTime || data.start),
-		end: new Date(data.end?.dateTime || data.end),
-		allDay: data.isAllDay || data.all_day || false,
+		start_time: new Date(data.start?.dateTime || data.start).toISOString(),
+		end_time: new Date(data.end?.dateTime || data.end).toISOString(),
+		is_all_day: data.isAllDay || data.all_day || false,
 		recurring: !!data.recurrence || !!data.rrule,
 		rrule: data.recurrence?.pattern || data.rrule,
 		attendees: (data.attendees || []).map((a: any) => ({

@@ -290,7 +290,7 @@ function createMessagesStore() {
 					update((s) => ({
 						...s,
 						messages: [...s.messages, originalMessage].sort(
-							(a, b) => new Date(b.receivedDateTime).getTime() - new Date(a.receivedDateTime).getTime()
+							(a, b) => new Date(b.received_at).getTime() - new Date(a.received_at).getTime()
 						),
 						error: 'Failed to move message'
 					}));

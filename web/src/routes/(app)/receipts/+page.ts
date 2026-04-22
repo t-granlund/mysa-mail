@@ -109,7 +109,7 @@ export const load: PageLoad = async (): Promise<ReceiptsPageData> => {
 
 		// Process messages into receipt data
 		const receipts: ReceiptData[] = response.items.map((message) => {
-			const senderEmail = message.from?.emailAddress?.address ?? '';
+			const senderEmail = message.from?.email ?? '';
 			
 			// Guard against missing sender info
 			if (!senderEmail) {
@@ -124,7 +124,7 @@ export const load: PageLoad = async (): Promise<ReceiptsPageData> => {
 			const merchant = extractMerchant(senderEmail);
 			
 			// Try to find amount in subject first, then preview
-			const amount = extractAmount(message.subject) ?? extractAmount(message.bodyPreview);
+			const amount = extractAmount(message.subject) ?? (message.preview ? extractAmount(message.preview) : null);
 
 			return {
 				message,
@@ -139,7 +139,7 @@ export const load: PageLoad = async (): Promise<ReceiptsPageData> => {
 		const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 		
 		const thisMonthReceipts = receipts.filter((r) => {
-			const receivedDate = new Date(r.message.receivedDateTime);
+			const receivedDate = new Date(r.message.received_at);
 			return receivedDate >= thisMonthStart;
 		});
 

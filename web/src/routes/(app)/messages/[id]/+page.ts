@@ -19,9 +19,8 @@ function shouldShowSmartReplyForMessage(message: ClassifiedMessage | null): bool
 	if (!message?.classification?.overlayTags) return false;
 	const tags = message.classification.overlayTags;
 	// Show smart reply for action-required messages or explicitly tagged
-	return tags.includes('smart_reply') || 
-	       tags.includes('action_required') ||
-	       tags.includes('meeting_request');
+	return tags.includes('action-required') || 
+	       tags.includes('action_required');
 }
 
 export const load: PageLoad = async ({ params, parent, fetch }): Promise<MessagePageData> => {

@@ -240,14 +240,14 @@
 		}
 		
 		// Must have valid date
-		if (!msg.receivedDateTime) {
+		if (!msg.received_at) {
 			console.warn('[Message Detail] Invalid message: missing receivedDateTime');
 			return false;
 		}
 		
-		const dateObj = new Date(msg.receivedDateTime);
+		const dateObj = new Date(msg.received_at);
 		if (isNaN(dateObj.getTime())) {
-			console.warn('[Message Detail] Invalid message: invalid date format', msg.receivedDateTime);
+			console.warn('[Message Detail] Invalid message: invalid date format', msg.received_at);
 			return false;
 		}
 		
@@ -558,7 +558,7 @@
 				</p>
 				{#if message.from?.emailAddress}
 					<p class="text-sm text-text-secondary dark:text-dark-text-secondary mt-1">
-						From: {message.from.emailAddress.name || message.from.emailAddress.address}
+						From: {message.from.name || message.from.email}
 					</p>
 				{/if}
 			</div>

@@ -216,12 +216,7 @@ export function handleError(error: unknown, options: HandleErrorOptions = {}): A
 		const message = customMessage || appError.message;
 
 		if (onRetry && appError.retryable) {
-			toast.error(message, {
-				action: {
-					label: 'Retry',
-					onClick: onRetry
-				}
-			});
+			toast.error(message);
 		} else {
 			toast.error(message);
 		}

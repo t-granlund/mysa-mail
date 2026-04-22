@@ -129,11 +129,13 @@ export async function getSubscriptionMessages(
 			params: { limit: limit ?? 10 }
 		}),
 		() => ({
-			messages: sub.exampleSubjects.map((subject, i) => ({
-				id: `msg-${subscriptionId}-${i}`,
-				subject,
-				receivedDateTime: new Date(Date.now() - i * 86400000 * 7).toISOString()
-			}))
+			messages: (sub?.messageCount ?? 0) > 0
+				? Array.from({ length: Math.min(sub?.messageCount ?? 0, limit ?? 10) }, (_, i) => ({
+					id: `msg-${subscriptionId}-${i}`,
+					subject: `${sub?.name ?? 'Subscription'} update`,
+					receivedDateTime: new Date(Date.now() - i * 86400000 * 7).toISOString()
+				}))
+				: []
 		})
 	);
 }

@@ -109,11 +109,9 @@ function clearPending() {
 /**
  * Fire a shortcut action
  */
-function fireAction(action: string, event: KeyboardEvent, def: ShortcutDefinition) {
-	// Prevent default if specified
-	if (def.preventDefault) {
-		event.preventDefault();
-	}
+function fireAction(action: string, event: KeyboardEvent, _def: ShortcutDefinition) {
+	// Prevent default for all handled shortcuts
+	event.preventDefault();
 
 	// Fire specific handlers
 	const actionHandlers = handlers.get(action);
@@ -154,7 +152,7 @@ export function handleKeyboardEvent(event: KeyboardEvent): boolean {
 	// Check for sequence completion
 	if (pendingKey) {
 		const fullSequence = `${pendingKey} ${keyString}`;
-		const def = shortcuts[fullSequence];
+		const def = shortcuts.find(s => s.key === fullSequence);
 
 		if (def && isShortcutActiveInContext(def, currentContext)) {
 			clearPending();
@@ -167,7 +165,7 @@ export function handleKeyboardEvent(event: KeyboardEvent): boolean {
 	}
 
 	// Check for direct shortcut match
-	const directDef = shortcuts[keyString];
+	const directDef = shortcuts.find(s => s.key === keyString);
 	if (directDef && isShortcutActiveInContext(directDef, currentContext)) {
 		fireAction(directDef.action, event, directDef);
 		return true;

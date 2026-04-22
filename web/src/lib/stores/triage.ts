@@ -145,10 +145,11 @@ function createTriageStore() {
 
 				// Log to changelog for undo
 				changelogStore.addEntry({
-					type: 'triage_accept',
-					messageId: currentItem.message.id,
-					subject: currentItem.message.subject,
-					bucket: currentItem.message.classification.bucket
+					action: 'triage_accept',
+					entityType: 'message',
+					entityId: currentItem.message.id,
+					entityName: currentItem.message.subject,
+					canUndo: true
 				});
 
 				// Add to action history for undo
@@ -195,10 +196,11 @@ function createTriageStore() {
 				await triageApi.acceptSuggestion(selectedItem.message.id);
 
 				changelogStore.addEntry({
-					type: 'triage_accept',
-					messageId: selectedItem.message.id,
-					subject: selectedItem.message.subject,
-					bucket: selectedItem.message.classification.bucket
+					action: 'triage_accept',
+					entityType: 'message',
+					entityId: selectedItem.message.id,
+					entityName: selectedItem.message.subject,
+					canUndo: true
 				});
 
 				update((s) => {
@@ -266,11 +268,11 @@ function createTriageStore() {
 				await triageApi.reclassify(currentItem.message.id, newBucket, newTags);
 
 				changelogStore.addEntry({
-					type: 'triage_reclassify',
-					messageId: currentItem.message.id,
-					subject: currentItem.message.subject,
-					fromBucket: currentItem.message.classification.bucket,
-					toBucket: newBucket
+					action: 'triage_reclassify',
+					entityType: 'message',
+					entityId: currentItem.message.id,
+					entityName: currentItem.message.subject,
+					canUndo: true
 				});
 
 				update((s) => {
