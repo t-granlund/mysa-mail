@@ -1,5 +1,5 @@
 // Accounts API endpoints
-import api from '../client';
+import { api } from '../client';
 import type { Account, ProviderType } from '$lib/stores/accounts';
 
 export interface AccountsListResponse {

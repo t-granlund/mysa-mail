@@ -1,5 +1,5 @@
 // AI API endpoints
-import api from '../client';
+import { api } from '../client';
 
 export interface ReplySuggestion {
 	id: string;

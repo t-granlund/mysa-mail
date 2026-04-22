@@ -67,16 +67,24 @@ export interface ClassifiedMessage {
 // Bucket Types
 // -------------------------------------------------------------------------
 
-export type StorageBucket = 
-	| 'htt-brands'
+/**
+ * Storage bucket identifiers.
+ *
+ * These values are the canonical enum values produced by the backend's
+ * StorageBucket StrEnum (snake_case, lowercase). Do NOT hyphenate — URL
+ * paths that use hyphens (e.g. `/buckets/htt-brands`) are a separate
+ * presentation concern handled at the route layer.
+ */
+export type StorageBucket =
+	| 'htt_brands'
 	| 'frenchies'
-	| 'the-lash-lounge'
+	| 'the_lash_lounge'
 	| 'bishops'
-	| 'subscriptions-review'
-	| 'subscriptions-kept'
-	| 'automations-low-priority'
-	| 'automations-needs-review'
-	| 'receipts-invoices'
+	| 'subscriptions_review'
+	| 'subscriptions_kept'
+	| 'automations_low_priority'
+	| 'automations_needs_review'
+	| 'receipts_invoices'
 	| 'reference'
 	| 'archive';
 

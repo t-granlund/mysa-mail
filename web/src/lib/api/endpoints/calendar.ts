@@ -1,5 +1,5 @@
 // Calendar API endpoints
-import api from '../client';
+import { api } from '../client';
 import type { CalendarEvent, Calendar, CalendarAttendee } from '$lib/stores/calendar';
 
 export interface GetEventsParams {

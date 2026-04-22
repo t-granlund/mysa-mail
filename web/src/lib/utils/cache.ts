@@ -57,6 +57,45 @@ export function destroyApiCache(): void {
 	cache.clear();
 }
 
+// ---------------------------------------------------------------------------
+// Higher-level facade used by src/lib/api/cachedApi.ts
+// ---------------------------------------------------------------------------
+
+/** Object-style wrapper — thin shim over the free functions above. */
+export const apiCache = {
+	get<T>(key: string): T | undefined {
+		const v = getCached<T>(key);
+		return v === null ? undefined : v;
+	},
+	set<T>(key: string, data: T, ttlMs?: number): void {
+		setCache(key, data, ttlMs);
+	},
+	clear(key?: string): void {
+		clearCache(key);
+	}
+};
+
+/** Canonical cache-key builders. Keep values stable — they live in the Map. */
+export const cacheKeys = {
+	dailyBrief: (): string => 'brief:daily',
+	buckets: (): string => 'brief:buckets',
+	message: (id: string): string => `message:${id}`,
+	group: (id: string): string => `group:${id}`,
+	rule: (id: string): string => `rule:${id}`,
+	search: (query: string, suffix = ''): string => `search:${query}:${suffix}`
+};
+
+/** Default TTLs (ms). Tweak per-entity based on how stale is acceptable. */
+export const cacheTTL = {
+	dailyBrief: 60_000, // 1 min
+	buckets: 60_000,
+	messages: 30_000,
+	groups: 120_000, // 2 min
+	rules: 300_000, // 5 min (rarely change)
+	subscriptions: 300_000,
+	search: 15_000 // 15s (search is volatile)
+};
+
 /**
  * Cache decorator for async functions
  */
