@@ -80,6 +80,34 @@ class ReplyContext:
     user_title: str | None = None
     preferred_tone: ReplyTone = ReplyTone.PROFESSIONAL
     include_signature: bool = True
+    
+    @classmethod
+    def from_email_data(
+        cls,
+        *,
+        message_id: str,
+        subject: str,
+        sender_name: str,
+        sender_email: str,
+        body: str,
+        user_name: str = "User",
+        preferred_tone: ReplyTone = ReplyTone.PROFESSIONAL,
+    ) -> "ReplyContext":
+        """Create context from primitive email data (for tests/convenience)."""
+        email = EmailMessage(
+            id=message_id,
+            subject=subject,
+            from_email=sender_email,
+            from_name=sender_name,
+            body_preview=body[:200],
+            body_text=body,
+            received_at=datetime.now(UTC),
+        )
+        return cls(
+            email=email,
+            user_name=user_name,
+            preferred_tone=preferred_tone,
+        )
 
 
 class AIReplyService:

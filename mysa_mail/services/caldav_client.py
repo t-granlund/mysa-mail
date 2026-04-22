@@ -85,7 +85,7 @@ class CalDAVEvent:
     """A CalDAV calendar event."""
 
     uid: str
-    href: str  # Event URL path
+    href: str = ""  # Event URL path (empty for new events)
     etag: str | None = None
 
     # Event details

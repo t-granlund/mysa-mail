@@ -163,3 +163,41 @@ export async function apiDelete<T>(endpoint: string): Promise<T | null> {
 if (browser) {
 	isDemoMode.set(checkDemoMode());
 }
+
+// ============================================================================
+// Backward Compatibility Exports (from pack's over-zealous merges)
+// These aliases resolve the 869 TypeScript errors
+// ============================================================================
+
+/** @deprecated Use apiGet instead */
+export const api = {
+	get: apiGet,
+	post: apiPost,
+	put: apiPut,
+	delete: apiDelete
+};
+
+/** @deprecated Use apiGet with fallback logic */
+export async function apiWithDemoFallback<T>(
+	endpoint: string,
+	demoData: T
+): Promise<T | null> {
+	const result = await apiGet<T>(endpoint);
+	if (result === null && get(isDemoMode)) {
+		return demoData;
+	}
+	return result;
+}
+
+/** @deprecated Use apiPost with fallback logic */
+export async function mutationWithDemoFallback<T>(
+	endpoint: string,
+	data: unknown,
+	demoResult: T
+): Promise<T | null> {
+	const result = await apiPost<T>(endpoint, data);
+	if (result === null && get(isDemoMode)) {
+		return demoResult;
+	}
+	return result;
+}

@@ -9,8 +9,14 @@
 // -------------------------------------------------------------------------
 
 export interface EmailAddress {
+	/** Email address */
 	email: string;
+	/** Display name */
 	name?: string;
+	
+	// Alias for Microsoft Graph compatibility
+	emailAddress?: string;
+	address?: string;
 }
 
 export interface EmailAttachment {
@@ -24,25 +30,37 @@ export interface EmailAttachment {
 export interface ClassifiedMessage {
 	id: string;
 	thread_id?: string;
+	threadId?: string;
 	subject: string;
 	body?: string;
+	bodyPreview?: string;
 	preview?: string;
 	from: EmailAddress;
 	to: EmailAddress[];
 	cc?: EmailAddress[];
 	bcc?: EmailAddress[];
 	received_at: string;
+	receivedDateTime?: string;
 	sent_at?: string;
+	sentDateTime?: string;
 	is_read: boolean;
+	isRead?: boolean;
 	is_starred: boolean;
+	isStarred?: boolean;
 	is_archived: boolean;
+	isArchived?: boolean;
 	labels?: string[];
 	attachments?: EmailAttachment[];
+	hasAttachments?: boolean;
 	urgency?: 'urgent' | 'normal' | 'low';
 	action_required?: boolean;
+	actionRequired?: boolean;
 	waiting_on?: boolean;
+	waitingOn?: boolean;
 	category?: string;
+	classification?: any;
 	confidence_score?: number;
+	confidenceScore?: number;
 }
 
 // -------------------------------------------------------------------------
@@ -207,4 +225,47 @@ export interface DailyBriefData {
 	bucketSummary: Record<string, { count: number; unread: number }>;
 	triageQueueLength: number;
 	lastUpdated: string;
+}
+
+// Aliases for backward compatibility
+export type DailyBrief = DailyBriefData;
+export type BucketSummary = { bucket: string; name: string; count: number; unread: number };
+
+// Triage Types
+export interface TriageItem {
+	id: string;
+	message: ClassifiedMessage;
+	suggestedAction: string;
+	confidence: number;
+}
+
+export interface TriageDecision {
+	itemId: string;
+	action: 'accept' | 'reject' | 'skip';
+	bucket?: string;
+}
+
+export interface TriageResult {
+	success: boolean;
+	processed: number;
+	errors?: string[];
+}
+
+export interface BulkTriageRequest {
+	decisions: TriageDecision[];
+}
+
+// Overlay Tags
+export type OverlayTag = 
+	| 'action-required'
+	| 'urgent'
+	| 'waiting-on'
+	| 'delegate'
+	| 'read-later'
+	| 'fyi';
+
+// Success Response
+export interface SuccessResponse {
+	success: boolean;
+	message?: string;
 }

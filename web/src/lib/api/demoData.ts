@@ -113,3 +113,86 @@ export const demoTotalUnread = 45;
 
 // Demo triage queue count
 export const demoTriageQueueCount = { count: 12 };
+
+// ============================================================================
+// Backward Compatibility Exports (resolving pack merge errors)
+// ============================================================================
+
+import type { ClassifiedMessage, BucketSummary } from '$lib/types/api';
+
+/** @deprecated */
+export const demoDailyBrief = {
+	totalProcessedToday: 47,
+	urgentCount: 2,
+	actionRequiredCount: 3,
+	waitingOnCount: 1,
+	unreadCount: 45,
+	lastUpdated: new Date().toISOString()
+};
+
+/** @deprecated */
+export const demoUnreadCounts = {
+	total: 45,
+	urgent: 2,
+	action: 3,
+	waiting: 1
+};
+
+/** @deprecated */
+export const demoInsights = [
+	{ type: 'trend', message: 'Email volume down 12% this week' },
+	{ type: 'alert', message: '3 urgent emails need attention' }
+];
+
+/** @deprecated */
+export const demoWeeklySummary = {
+	received: 234,
+	sent: 45,
+	archived: 189,
+	starred: 12
+};
+
+/** @deprecated */
+export const demoEmails: ClassifiedMessage[] = [
+	...(demoUrgentMessages as ClassifiedMessage[]),
+	...(demoActionMessages as ClassifiedMessage[]),
+	...(demoWaitingMessages as ClassifiedMessage[])
+];
+
+/** @deprecated */
+export function getDemoMessages(bucket?: string): ClassifiedMessage[] {
+	if (bucket === 'urgent') return demoUrgentMessages as ClassifiedMessage[];
+	if (bucket === 'action') return demoActionMessages as ClassifiedMessage[];
+	if (bucket === 'waiting') return demoWaitingMessages as ClassifiedMessage[];
+	return demoEmails;
+}
+
+/** @deprecated */
+export function getDemoMessage(id: string): ClassifiedMessage | null {
+	return demoEmails.find(e => e.id === id) || null;
+}
+
+/** @deprecated */
+export function getAllDemoBucketSummaries(): BucketSummary[] {
+	return demoBucketSummaries as BucketSummary[];
+}
+
+/** @deprecated */
+export function getDemoBucketSummary(bucketId: string): BucketSummary | null {
+	return (demoBucketSummaries as BucketSummary[]).find(b => b.bucket === bucketId) || null;
+}
+
+// Triage demo data
+/** @deprecated */
+export const demoTriageQueue = [
+	{ id: '1', subject: 'Review Q4 Budget', sender: 'finance@company.com', urgency: 'high' },
+	{ id: '2', subject: 'Meeting Reschedule', sender: 'assistant@company.com', urgency: 'medium' }
+];
+
+/** @deprecated */
+export const demoTriageStats = {
+	total: 12,
+	high: 3,
+	medium: 5,
+	low: 4
+};
