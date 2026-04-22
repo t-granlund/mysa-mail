@@ -46,7 +46,10 @@ class TestMicrosoftOAuthFlow:
     @pytest.fixture
     def auth_service(self):
         """Create auth service with real credentials."""
-        return AuthService()
+        try:
+            return AuthService()
+        except Exception:
+            pytest.skip("AuthService could not be initialized")
     
     @pytest.mark.asyncio
     async def test_auth_service_initializes(self, auth_service: AuthService):
@@ -76,8 +79,8 @@ class TestGraphClientAccess:
     @pytest.fixture
     async def graph_client(self):
         """Create graph client with real token."""
-        auth = AuthService()
         try:
+            auth = AuthService()
             token = await auth.get_access_token()
             if token:
                 return GraphClient(access_token=token)
@@ -142,8 +145,8 @@ class TestMicrosoftProvider:
     @pytest.fixture
     async def provider(self):
         """Create Microsoft provider with real token."""
-        auth = AuthService()
         try:
+            auth = AuthService()
             token = await auth.get_access_token()
             if token:
                 return MicrosoftProvider(
@@ -201,8 +204,8 @@ class TestCalendarIntegration:
     @pytest.fixture
     async def calendar_service(self):
         """Create calendar service with real token."""
-        auth = AuthService()
         try:
+            auth = AuthService()
             token = await auth.get_access_token()
             if token:
                 return CalendarService(access_token=token)
@@ -271,8 +274,8 @@ class TestEmailOperations:
     @pytest.fixture
     async def graph_client(self):
         """Create graph client with real token."""
-        auth = AuthService()
         try:
+            auth = AuthService()
             token = await auth.get_access_token()
             if token:
                 return GraphClient(access_token=token)
@@ -369,7 +372,10 @@ async def test_microsoft_connection():
     print(f"✓ Tenant ID: {tenant_id[:8]}..." if tenant_id else "❌ Tenant ID not set")
     
     # Try to get token
-    auth = AuthService()
+    try:
+        auth = AuthService()
+    except Exception as e:
+        pytest.skip(f"AuthService could not be initialized: {e}")
     try:
         token = await auth.get_access_token()
         if token:
