@@ -212,8 +212,6 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
 parts/
 sdist/
 var/
@@ -265,4 +263,23 @@ logs/
 *.bak
 *.tmp
 .cache/
+
+# -----------------------------------------------------------------------------
+# GENERATED / RUNTIME ARTIFACTS
+# -----------------------------------------------------------------------------
+
+# FastAPI-generated OpenAPI snapshot (regenerable via GET /openapi.json)
+openapi.json
+
+# Beads issue-tracker runtime files (daemon state, local cache)
+# The beads.db and issues.jsonl are already covered by *.db / can be committed
+# separately if the team decides to version the tracker.
+.beads/daemon.lock
+.beads/daemon.pid
+.beads/daemon.log
+.beads/.local_version
+.beads/last-touched
+.beads/bd.sock
+.beads/*.db-shm
+.beads/*.db-wal
 
