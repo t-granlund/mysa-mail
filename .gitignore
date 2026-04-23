@@ -283,3 +283,6 @@ openapi.json
 .beads/*.db-shm
 .beads/*.db-wal
 
+
+# DBOS local runtime state (workflow cache, etc.)
+.dbos/

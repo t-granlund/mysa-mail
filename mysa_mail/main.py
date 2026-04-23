@@ -42,6 +42,9 @@ APP_VERSION = "0.1.0"
 APP_DESCRIPTION = (
     "Microsoft 365 Email Operations Agent - Intelligent email triage and classification"
 )
+# DBOS Cloud app slug — must match `name:` in dbos-config.yaml and be URL-safe.
+# Single source of truth so the two configs cannot drift.
+DBOS_APP_NAME = "mysa-mail"
 
 
 class HealthResponse(BaseModel):
@@ -94,21 +97,33 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Launch DBOS runtime (Phase 1: no workflows registered yet, but the
     # runtime is ready for Phase 2 when we start decorating workflows).
     # See DBOS_MIGRATION_PLAN.md for the 5-phase rollout.
+    #
+    # Tracking launch success on app.state so shutdown can skip DBOS.destroy()
+    # when launch never happened (avoids cascade failures on already-raised
+    # startup errors).
+    app.state.dbos_launched = False
     try:
         DBOS.launch()
+        app.state.dbos_launched = True
         logger.info("DBOS runtime launched")
-    except Exception as e:
-        logger.error("DBOS launch failed", error=str(e))
-        # Continue anyway - DBOS is opt-in until Phase 2 adds workflows
+    except Exception:
+        # logger.exception() captures full traceback; str(e) alone loses it.
+        logger.exception("DBOS launch failed")
+        if settings.dbos_required:
+            # Phase 2+: durability is load-bearing. Fail fast rather than
+            # silently running workflows without persistence guarantees.
+            raise
+        # Phase 1 dev-mode: continue without DBOS (no workflows registered).
 
     yield
 
-    # Shutdown
-    try:
-        DBOS.destroy()
-        logger.info("DBOS runtime destroyed")
-    except Exception as e:
-        logger.error("DBOS destroy failed", error=str(e))
+    # Shutdown — only destroy if launch actually succeeded.
+    if getattr(app.state, "dbos_launched", False):
+        try:
+            DBOS.destroy()
+            logger.info("DBOS runtime destroyed")
+        except Exception:
+            logger.exception("DBOS destroy failed")
     logger.info("Shutting down Mysa Mail")
 
 
@@ -135,11 +150,27 @@ def create_app() -> FastAPI:
     )
 
     # Initialize DBOS (Durable Workflows) and wire it into FastAPI.
-    # This registers the /dbos/* routes and enables @DBOS.workflow decorators.
+    # This installs a lifespan + tracing middleware and exception handler on
+    # the FastAPI app, and enables @DBOS.workflow / @DBOS.step / @DBOS.transaction
+    # decorators. It does NOT add any FastAPI routes.
+    #
+    # SECURITY: by default DBOS also starts a separate unauthenticated admin
+    # HTTP server on 0.0.0.0:3001 (workflow list/cancel/resume/dump-inputs).
+    # We explicitly disable it with run_admin_server=False. If we ever need
+    # it (e.g. for a self-hosted Conductor), bind it to 127.0.0.1 and put
+    # auth in front. DBOS Cloud's Conductor uses an outbound websocket from
+    # the app, not inbound HTTP on 3001, so we don't need it for Phase 5.
+    #
     # Phase 1: no workflows are decorated yet; this is pure scaffolding.
+    dbos_sys_db_url = (
+        settings.dbos_system_database_url.get_secret_value()
+        if settings.dbos_system_database_url is not None
+        else None
+    )
     dbos_config: DBOSConfig = {
-        "name": "mysa-mail",
-        "system_database_url": settings.dbos_system_database_url,
+        "name": DBOS_APP_NAME,
+        "system_database_url": dbos_sys_db_url,
+        "run_admin_server": False,
     }
     DBOS(fastapi=app, config=dbos_config)
 
