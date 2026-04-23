@@ -123,6 +123,15 @@ class Settings(BaseSettings):
         le=500,
     )
 
+    # DBOS (Durable Workflows) Configuration
+    # Separate Postgres URL for DBOS's system database (workflow state store).
+    # In production (DBOS Cloud), this is injected automatically.
+    # For local dev, run `dbos postgres start` and point this at it.
+    dbos_system_database_url: str = Field(
+        default="postgresql+psycopg://postgres:dbos@localhost:5432/mysa_mail_dbos_sys",
+        description="Postgres URL for DBOS workflow state (separate from app DB)",
+    )
+
     @field_validator("azure_client_secret", mode="before")
     @classmethod
     def empty_string_to_none(cls, v: str | None) -> str | None:

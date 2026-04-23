@@ -16,6 +16,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
+from dbos import DBOS, DBOSConfig
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -90,9 +91,24 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.error("Database initialization failed", error=str(e))
         # Continue anyway - some endpoints don't need DB
 
+    # Launch DBOS runtime (Phase 1: no workflows registered yet, but the
+    # runtime is ready for Phase 2 when we start decorating workflows).
+    # See DBOS_MIGRATION_PLAN.md for the 5-phase rollout.
+    try:
+        DBOS.launch()
+        logger.info("DBOS runtime launched")
+    except Exception as e:
+        logger.error("DBOS launch failed", error=str(e))
+        # Continue anyway - DBOS is opt-in until Phase 2 adds workflows
+
     yield
 
     # Shutdown
+    try:
+        DBOS.destroy()
+        logger.info("DBOS runtime destroyed")
+    except Exception as e:
+        logger.error("DBOS destroy failed", error=str(e))
     logger.info("Shutting down Mysa Mail")
 
 
@@ -117,6 +133,15 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
         lifespan=lifespan,
     )
+
+    # Initialize DBOS (Durable Workflows) and wire it into FastAPI.
+    # This registers the /dbos/* routes and enables @DBOS.workflow decorators.
+    # Phase 1: no workflows are decorated yet; this is pure scaffolding.
+    dbos_config: DBOSConfig = {
+        "name": "mysa-mail",
+        "system_database_url": settings.dbos_system_database_url,
+    }
+    DBOS(fastapi=app, config=dbos_config)
 
     # Configure rate limiting
     app.state.limiter = limiter
