@@ -12,7 +12,6 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, computed_field
 
-
 BRIEFING_SCHEMA_VERSION = 1
 
 

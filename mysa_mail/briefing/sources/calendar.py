@@ -8,6 +8,7 @@ welding provider logic to presentation logic like a gremlin.
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from itertools import pairwise
 from typing import Any
 
 from mysa_mail.briefing.models import (
@@ -64,11 +65,7 @@ class CalendarBriefingSource(BriefingSource):
         del context
         start = briefing_date
         end = briefing_date + timedelta(days=2)
-        events = [
-            event
-            for event in await self._loader(start, end)
-            if self._is_allowed(event)
-        ]
+        events = [event for event in await self._loader(start, end) if self._is_allowed(event)]
         today = _events_on(events, briefing_date)
         tomorrow = _events_on(events, briefing_date + timedelta(days=1))
         conflicts = detect_conflicts(today)
@@ -108,7 +105,7 @@ def detect_conflicts(
         key=lambda event: event.start,
     )
     conflicts = []
-    for prev, current in zip(timed, timed[1:], strict=False):
+    for prev, current in pairwise(timed):
         if current.start < prev.end:
             conflicts.append((prev, current))
     return conflicts
@@ -176,10 +173,15 @@ def _conflict_item(
     left: BriefingCalendarEvent,
     right: BriefingCalendarEvent,
 ) -> BriefingItem:
+    left_window = f"{_fmt_time(left.start)}–{_fmt_time(left.end)}"
+    right_window = f"{_fmt_time(right.start)}–{_fmt_time(right.end)}"
     return BriefingItem(
         headline=f"{left.title} overlaps {right.title}",
-        summary=f"{_fmt_time(left.start)}–{_fmt_time(left.end)} conflicts with {_fmt_time(right.start)}–{_fmt_time(right.end)}",
-        why_it_matters="Conflicts create timing pressure and need a decision before the day gets away from you.",
+        summary=f"{left_window} conflicts with {right_window}",
+        why_it_matters=(
+            "Conflicts create timing pressure and need a decision "
+            "before the day gets away from you."
+        ),
         recommended_action="Move, delegate, or confirm which event wins.",
         priority=BriefingPriority.HIGH,
         metadata={"left_uid": left.uid, "right_uid": right.uid},

@@ -72,7 +72,7 @@ class RssBriefingSource(BriefingSource):
                 text = await self._fetch(feed.url)
                 items = parse_feed(text, feed=feed)
                 by_category.setdefault(feed.category, []).extend(items[: feed.limit])
-            except Exception as exc:  # noqa: BLE001 - per-feed isolation
+            except Exception as exc:
                 warnings.append(
                     BriefingWarning(
                         source=self.name,
@@ -150,10 +150,11 @@ def _parse_atom(root: ET.Element, *, feed: RssFeedConfig) -> list[BriefingItem]:
         )
         link = _atom_link(entry)
         published = _parse_date(
-            _child_text(entry, "published", default="")
-            or _child_text(entry, "updated", default="")
+            _child_text(entry, "published", default="") or _child_text(entry, "updated", default="")
         )
-        items.append(_item(title, _truncate(_strip_html(summary), limit=300), link, feed, published))
+        items.append(
+            _item(title, _truncate(_strip_html(summary), limit=300), link, feed, published)
+        )
     return items
 
 
@@ -265,7 +266,9 @@ def _why_it_matters(category: str) -> str | None:
         "ai": "AI/platform changes can create practical automation advantages or outage risks.",
         "tech": "Tooling and infrastructure shifts can affect personal and work systems.",
         "nwa": "Local updates can affect errands, family plans, and quality of life nearby.",
-        "walmart": "Walmart updates may signal retail-tech, operational, or local economic changes.",
+        "walmart": (
+            "Walmart updates may signal retail-tech, operational, or local economic changes."
+        ),
     }.get(category)
 
 

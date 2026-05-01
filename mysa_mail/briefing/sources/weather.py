@@ -52,7 +52,7 @@ class OpenMeteoWeatherSource(BriefingSource):
         del briefing_date, slot, context
         try:
             data = await self._fetch()
-        except Exception as exc:  # noqa: BLE001 - source boundary
+        except Exception as exc:
             return BriefingSourceResult(
                 source_name=self.name,
                 health=SourceHealth.FAILED,
@@ -81,7 +81,9 @@ class OpenMeteoWeatherSource(BriefingSource):
         item = BriefingItem(
             headline=headline,
             summary=summary,
-            why_it_matters="Weather affects school runs, errands, commute timing, and outdoor plans.",
+            why_it_matters=(
+                "Weather affects school runs, errands, commute timing, and outdoor plans."
+            ),
             recommended_action=_weather_action(condition=condition, precip=precip),
             priority=priority,
             metadata={
@@ -111,7 +113,10 @@ class OpenMeteoWeatherSource(BriefingSource):
             "latitude": self.latitude,
             "longitude": self.longitude,
             "current": "temperature_2m,weather_code",
-            "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
+            "daily": (
+                "temperature_2m_max,temperature_2m_min,"
+                "precipitation_probability_max,weather_code"
+            ),
             "timezone": self.timezone,
             "temperature_unit": "fahrenheit",
             "forecast_days": 7,

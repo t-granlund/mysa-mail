@@ -11,7 +11,11 @@ from datetime import date
 from fastapi import APIRouter, Header, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 
-from mysa_mail.briefing.defaults import build_default_briefing_service, current_slot, sample_briefing
+from mysa_mail.briefing.defaults import (
+    build_default_briefing_service,
+    current_slot,
+    sample_briefing,
+)
 from mysa_mail.briefing.loaders import GraphEmailIntelLoader
 from mysa_mail.briefing.models import Briefing, BriefingSlot
 from mysa_mail.briefing.renderer import render_briefing_html

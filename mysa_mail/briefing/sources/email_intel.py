@@ -131,10 +131,18 @@ def _priority(kind: EmailIntelKind) -> BriefingPriority:
 
 def _why(kind: EmailIntelKind) -> str:
     return {
-        EmailIntelKind.URGENT: "This email is time-sensitive and could create operational risk if ignored.",
-        EmailIntelKind.ACTION_REQUIRED: "This email likely needs a reply, decision, or concrete next step.",
-        EmailIntelKind.WAITING_ON: "This thread may be blocked until someone responds or follows through.",
-        EmailIntelKind.SUBSCRIPTION_REVIEW: "Low-value subscriptions create inbox noise and hide important signal.",
+        EmailIntelKind.URGENT: (
+            "This email is time-sensitive and could create operational risk if ignored."
+        ),
+        EmailIntelKind.ACTION_REQUIRED: (
+            "This email likely needs a reply, decision, or concrete next step."
+        ),
+        EmailIntelKind.WAITING_ON: (
+            "This thread may be blocked until someone responds or follows through."
+        ),
+        EmailIntelKind.SUBSCRIPTION_REVIEW: (
+            "Low-value subscriptions create inbox noise and hide important signal."
+        ),
     }[kind]
 
 

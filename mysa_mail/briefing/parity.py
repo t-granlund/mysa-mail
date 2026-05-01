@@ -81,13 +81,15 @@ def _normalize_item(item: dict[str, Any]) -> dict[str, Any]:
         "why_it_matters": item.get("why_it_matters"),
         "recommended_action": item.get("recommended_action"),
         "priority": item.get("priority"),
-        "source": {
-            "name": source.get("name"),
-            "url": source.get("url"),
-            "published_at": source.get("published_at"),
-        }
-        if source
-        else None,
+        "source": (
+            {
+                "name": source.get("name"),
+                "url": source.get("url"),
+                "published_at": source.get("published_at"),
+            }
+            if source
+            else None
+        ),
         "metadata": item.get("metadata", {}),
     }
 
@@ -107,7 +109,7 @@ def _walk(
     path: str,
     diffs: list[ParityDiff],
 ) -> None:
-    if type(expected) is not type(actual):  # noqa: E721 - exact JSON-shape comparison
+    if type(expected) is not type(actual):
         diffs.append(ParityDiff(path=path, expected=expected, actual=actual))
         return
 
@@ -119,7 +121,9 @@ def _walk(
 
     if isinstance(expected, list):
         if len(expected) != len(actual):
-            diffs.append(ParityDiff(path=f"{path}.length", expected=len(expected), actual=len(actual)))
+            diffs.append(
+                ParityDiff(path=f"{path}.length", expected=len(expected), actual=len(actual))
+            )
         for index, (left, right) in enumerate(zip(expected, actual, strict=False)):
             _walk(left, right, path=f"{path}[{index}]", diffs=diffs)
         return

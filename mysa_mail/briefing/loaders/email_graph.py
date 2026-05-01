@@ -95,7 +95,9 @@ def _recommended_action(kind: EmailIntelKind, result: ClassificationResult) -> s
         EmailIntelKind.URGENT: "Open this first and decide the next action.",
         EmailIntelKind.ACTION_REQUIRED: "Reply, delegate, or convert this into a task.",
         EmailIntelKind.WAITING_ON: "Follow up or confirm whether this is still blocked.",
-        EmailIntelKind.SUBSCRIPTION_REVIEW: "Keep, unsubscribe, or move this sender to low priority.",
+        EmailIntelKind.SUBSCRIPTION_REVIEW: (
+            "Keep, unsubscribe, or move this sender to low priority."
+        ),
     }
     return defaults[kind]
 

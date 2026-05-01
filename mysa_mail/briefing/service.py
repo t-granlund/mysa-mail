@@ -57,7 +57,7 @@ class BriefingService:
                     slot=slot,
                     context=context,
                 )
-            except Exception as exc:  # noqa: BLE001 - source isolation boundary
+            except Exception as exc:
                 logger.exception("Briefing source failed", source=source.name)
                 warnings.append(
                     BriefingWarning(

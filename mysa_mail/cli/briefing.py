@@ -33,6 +33,7 @@ briefing_app = typer.Typer(
     no_args_is_help=True,
 )
 console = Console()
+DEFAULT_OUTPUT_PATH = Path(DEFAULT_OUTPUT_DIR)
 
 
 def _parse_slot(value: str | None) -> BriefingSlot:
@@ -75,7 +76,9 @@ async def _build_briefing(
         if include_email:
             auth = get_auth_service()
             if not auth.is_authenticated():
-                raise typer.BadParameter("--email requires CLI auth; run `mysa-mail auth login` first")
+                raise typer.BadParameter(
+                    "--email requires CLI auth; run `mysa-mail auth login` first"
+                )
             graph = GraphClient(auth)
             loader = GraphEmailIntelLoader(
                 graph=graph,
@@ -99,7 +102,7 @@ async def _build_briefing(
 @briefing_app.command("generate")
 def generate_briefing(
     output: Path = typer.Option(
-        Path(DEFAULT_OUTPUT_DIR),
+        DEFAULT_OUTPUT_PATH,
         "--output",
         "-o",
         help="Folder for Current.html and archived briefings",
@@ -222,7 +225,10 @@ def status() -> None:
     table.add_row("Default output", DEFAULT_OUTPUT_DIR)
     table.add_row("Default archive keep", str(DEFAULT_ARCHIVE_KEEP_COUNT))
     table.add_row("Current auto slot", current_slot().value)
-    table.add_row("Implemented sources", "Open-Meteo weather, RSS/Atom news, Graph email intel seam")
+    table.add_row(
+        "Implemented sources",
+        "Open-Meteo weather, RSS/Atom news, Graph email intel seam",
+    )
     table.add_row("Pending sources", "Live Calendar, live Reminders, DBOS schedule, PWA /today")
     console.print(table)
 

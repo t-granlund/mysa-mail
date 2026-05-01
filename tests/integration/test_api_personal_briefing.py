@@ -89,7 +89,8 @@ def test_live_email_requires_bearer_token() -> None:
     assert "email=true" in response.json()["detail"]
 
 
-async def test_get_latest_briefing_returns_persisted_run(fresh_db: None) -> None:
+@pytest.mark.usefixtures("fresh_db")
+async def test_get_latest_briefing_returns_persisted_run() -> None:
     """Latest endpoint returns stored briefing payloads for /today clients."""
     briefing = sample_briefing(
         slot=BriefingSlot.EVENING,
@@ -109,7 +110,8 @@ async def test_get_latest_briefing_returns_persisted_run(fresh_db: None) -> None
     assert data["item_count"] == 8
 
 
-async def test_get_latest_briefing_404_when_missing(fresh_db: None) -> None:
+@pytest.mark.usefixtures("fresh_db")
+async def test_get_latest_briefing_404_when_missing() -> None:
     """Missing stored briefing returns a real 404."""
     response = _client().get("/api/v1/briefing/latest", params={"user_id": "tyler"})
 

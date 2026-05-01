@@ -44,31 +44,38 @@ npm run test:e2e
 - DOM globals flagged by ESLint config, e.g. `RequestInit`, `ScrollBehavior`, `EventListener`
 - a few unused `svelte-ignore` comments
 
-### Backend Ruff is not currently a passing gate
+### Backend Ruff is scoped, not repo-wide yet
 
-`poetry run ruff check .` currently reports repo-wide legacy debt, not just the new integration work.
+`poetry run ruff check .` still reports repo-wide legacy debt. Do **not** run a giant repo-wide auto-fix casually; that would create a noisy diff and risk masking real behavior changes.
 
-Observed summary:
+The new briefing/integration slice now has a clean scoped Ruff check:
 
-```txt
-Found 1804 errors.
-1126 fixable with --fix.
+```bash
+poetry run ruff check \
+  mysa_mail/briefing \
+  mysa_mail/api/routes/briefing.py \
+  mysa_mail/cli/briefing.py \
+  mysa_mail/services/caldav_todo.py \
+  mysa_mail/storage/briefing_runs.py \
+  mysa_mail/workflows/scheduled.py \
+  tests/unit/test_briefing_service.py \
+  tests/unit/test_scheduled.py \
+  tests/integration/test_api_personal_briefing.py
+# All checks passed
 ```
 
-Do **not** run a giant repo-wide auto-fix casually. That would create a noisy diff and risk masking real behavior changes. Prefer scoped cleanup PRs.
+### MyPy exists now, but is not a passing gate
 
-### MyPy is configured but unavailable in the current Poetry environment
+Python dev dependencies were normalized into `[dependency-groups].dev`, and the active Poetry environment now has MyPy/Ruff/Black installed.
 
-`pyproject.toml` declares `mypy` under `[tool.poetry.group.dev.dependencies]`, but the active environment only showed `pytest-asyncio` from the newer `[dependency-groups]` section.
-
-Current result:
+Current MyPy baseline:
 
 ```bash
 poetry run mypy mysa_mail
-# Command not found: mypy
+# Found 135 errors in 27 files
 ```
 
-Recommended next step: normalize dependency group configuration before making MyPy a required gate.
+Recommended next step: burn MyPy down by package/module, starting with new briefing modules and then provider/service seams.
 
 ### Large files/refactor debt
 

@@ -18,7 +18,12 @@ from mysa_mail.briefing.models import (
     BriefingWarning,
     SourceHealth,
 )
-from mysa_mail.briefing.parity import ParityDiff, ParityReport, compare_briefings, normalize_briefing
+from mysa_mail.briefing.parity import (
+    ParityDiff,
+    ParityReport,
+    compare_briefings,
+    normalize_briefing,
+)
 from mysa_mail.briefing.protocol import BriefingSource
 from mysa_mail.briefing.renderer import BriefingHtmlRenderer, render_briefing_html
 from mysa_mail.briefing.service import BriefingService

@@ -109,6 +109,7 @@ class FakeBriefingSource:
         return "fake"
 
     async def collect(self, *, briefing_date, slot, context=None) -> BriefingSourceResult:
+        del briefing_date, context
         return BriefingSourceResult(
             source_name=self.name,
             sections=[
@@ -121,7 +122,8 @@ class FakeBriefingSource:
         )
 
 
-async def test_generate_and_persist_briefing_run(fresh_db: None) -> None:
+@pytest.mark.usefixtures("fresh_db")
+async def test_generate_and_persist_briefing_run() -> None:
     """Scheduled helper persists generated briefing payloads idempotently."""
     key = await _generate_and_persist_briefing(
         slot=BriefingSlot.EVENING,
@@ -138,7 +140,8 @@ async def test_generate_and_persist_briefing_run(fresh_db: None) -> None:
     assert stored.briefing.sections[0].items[0].headline == "evening fake item"
 
 
-async def test_rescore_persists_updated_score(fresh_db: None) -> None:
+@pytest.mark.usefixtures("fresh_db")
+async def test_rescore_persists_updated_score() -> None:
     """``_rescore_all_cards`` writes a fresh score back to the DB."""
     card = SubscriptionCard(
         sender_domain="x.com",

@@ -3,8 +3,6 @@
 from datetime import UTC, date, datetime
 from typing import Any
 
-import pytest
-
 from mysa_mail.briefing import (
     BriefingItem,
     BriefingPriority,
@@ -32,6 +30,7 @@ class StaticSource(BriefingSource):
         slot: BriefingSlot,
         context: dict[str, Any] | None = None,
     ) -> BriefingSourceResult:
+        del briefing_date, slot, context
         return BriefingSourceResult(
             source_name=self.name,
             sections=[
@@ -68,6 +67,7 @@ class WarningSource(BriefingSource):
         slot: BriefingSlot,
         context: dict[str, Any] | None = None,
     ) -> BriefingSourceResult:
+        del briefing_date, slot, context
         return BriefingSourceResult(
             source_name=self.name,
             health=SourceHealth.PARTIAL,
@@ -95,6 +95,7 @@ class ExplodingSource(BriefingSource):
         slot: BriefingSlot,
         context: dict[str, Any] | None = None,
     ) -> BriefingSourceResult:
+        del briefing_date, slot, context
         raise RuntimeError("boom")
 
 

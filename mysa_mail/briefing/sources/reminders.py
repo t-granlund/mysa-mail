@@ -63,7 +63,13 @@ class RemindersBriefingSource(BriefingSource):
             sections=[
                 section
                 for section in [
-                    _section("reminders_overdue", "Overdue Reminders", "🚨", overdue, BriefingPriority.HIGH),
+                    _section(
+                        "reminders_overdue",
+                        "Overdue Reminders",
+                        "🚨",
+                        overdue,
+                        BriefingPriority.HIGH,
+                    ),
                     _section("reminders_today", "Due Today", "✅", today, BriefingPriority.MEDIUM),
                     _section("reminders_soon", "Due Soon", "🗓️", soon, BriefingPriority.LOW),
                 ]
@@ -84,7 +90,9 @@ def _section(
         id=section_id,
         title=title,
         icon=icon,
-        items=[_item(todo, default_priority=default_priority) for todo in sorted(todos, key=_sort_key)],
+        items=[
+            _item(todo, default_priority=default_priority) for todo in sorted(todos, key=_sort_key)
+        ],
     )
 
 
