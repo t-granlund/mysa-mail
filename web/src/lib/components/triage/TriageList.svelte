@@ -18,7 +18,7 @@
 
 	let listContainer: HTMLElement;
 	let virtualList: VirtualList;
-	let rowElements: HTMLElement[] = [];
+	const rowElements: HTMLElement[] = [];
 
 	const dispatch = createEventDispatcher<{
 		select: { item: TriageItem; index: number };

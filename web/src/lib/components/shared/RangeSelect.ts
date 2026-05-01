@@ -15,8 +15,6 @@
  * ```
  */
 
-import type { Action } from 'svelte/action';
-
 export interface RangeSelectParams<T> {
 	/** Array of items in the list */
 	items: T[];
@@ -43,7 +41,7 @@ export function rangeSelect<T>(
 	params: RangeSelectParams<T>
 ): { update: (params: RangeSelectParams<T>) => void; destroy: () => void } {
 	let currentParams = params;
-	let state: RangeSelectState = {
+	const state: RangeSelectState = {
 		lastClickedId: null,
 		lastClickedIndex: -1
 	};
@@ -118,7 +116,7 @@ export function rangeSelect<T>(
  * Helper function to create a range select handler
  * that works with a selection store
  */
-export function createRangeSelectHandler<T extends { id: string }>(selectionStore: {
+export function createRangeSelectHandler(selectionStore: {
 	selectRange: (targetId: string) => void;
 	toggle: (id: string) => void;
 }) {

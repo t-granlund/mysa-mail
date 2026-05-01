@@ -9,7 +9,7 @@
 		change: string;
 	}>();
 
-	let tabElements: HTMLButtonElement[] = [];
+	const tabElements: HTMLButtonElement[] = [];
 
 	$: if (!activeTab && tabs.length > 0) {
 		activeTab = tabs[0].id;

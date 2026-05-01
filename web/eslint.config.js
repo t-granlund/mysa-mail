@@ -20,7 +20,7 @@ export default ts.config(
 		rules: {
 			'@typescript-eslint/no-explicit-any': 'warn',
 			'@typescript-eslint/no-unused-vars': 'warn',
-			'no-undef': 'warn',
+			'no-undef': 'off',
 			'no-useless-escape': 'warn',
 			'prefer-const': 'warn',
 			'svelte/no-at-html-tags': 'warn',

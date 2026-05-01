@@ -7,7 +7,6 @@ import { ApiError } from '$lib/api/client';
 import { toast } from '$lib/stores/toasts';
 import {
 	type AppError,
-	type ErrorCode,
 	type RetryConfig,
 	type RetryState,
 	getErrorCodeFromStatus,
@@ -353,7 +352,7 @@ export async function withTimeout<T>(
 // Online/Offline Detection
 // ============================================================================
 
-let onlineListeners: Set<(online: boolean) => void> = new Set();
+const onlineListeners: Set<(online: boolean) => void> = new Set();
 let currentOnlineStatus = browser ? navigator.onLine : true;
 
 if (browser) {

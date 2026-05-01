@@ -26,7 +26,7 @@ npm run build
 # passed
 
 npm run lint
-# passed with 0 errors, 90 warnings
+# passed with 0 errors, 72 warnings
 
 npm run test:e2e
 # 14 passed
@@ -36,7 +36,7 @@ npm run test:e2e
 
 ### Frontend lint warnings remain
 
-`npm run lint` exits successfully, but reports 90 warnings. Most are legacy/cleanup items:
+`npm run lint` exits successfully, but reports 72 warnings. Most are legacy/cleanup items:
 
 - `any` usage
 - unused imports/variables

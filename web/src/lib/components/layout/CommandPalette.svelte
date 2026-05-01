@@ -217,7 +217,6 @@
 		aria-label="Command palette"
 	>
 		<!-- Modal -->
-		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			class="command-modal"
 			role="listbox"
