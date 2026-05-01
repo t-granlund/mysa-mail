@@ -78,7 +78,7 @@ follow_imports = "normal"
 show_error_codes = true
 
 [[tool.mypy.overrides]]
-module = ["msal.*", "aiosqlite.*"]
+module = ["aiofiles.*", "msal.*"]
 ignore_missing_imports = true
 
 [tool.ruff]

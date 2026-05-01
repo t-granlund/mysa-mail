@@ -64,18 +64,31 @@ poetry run ruff check \
 # All checks passed
 ```
 
-### MyPy exists now, but is not a passing gate
+### MyPy is scoped, not repo-wide yet
 
 Python dev dependencies were normalized into `[dependency-groups].dev`, and the active Poetry environment now has MyPy/Ruff/Black installed.
 
-Current MyPy baseline:
+The new briefing/integration slice now has a clean scoped MyPy check:
+
+```bash
+poetry run mypy \
+  mysa_mail/briefing \
+  mysa_mail/api/routes/briefing.py \
+  mysa_mail/cli/briefing.py \
+  mysa_mail/services/caldav_todo.py \
+  mysa_mail/storage/briefing_runs.py \
+  mysa_mail/workflows/scheduled.py
+# Success: no issues found in 22 source files
+```
+
+Repo-wide MyPy is still not a passing gate:
 
 ```bash
 poetry run mypy mysa_mail
-# Found 135 errors in 27 files
+# Found 130 errors in 25 files
 ```
 
-Recommended next step: burn MyPy down by package/module, starting with new briefing modules and then provider/service seams.
+Recommended next step: continue burning MyPy down by package/module, prioritizing provider/service seams.
 
 ### Large files/refactor debt
 

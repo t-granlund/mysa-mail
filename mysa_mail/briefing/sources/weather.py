@@ -1,7 +1,8 @@
 """Open-Meteo weather briefing source."""
 
+from collections.abc import Sequence
 from datetime import date
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -17,6 +18,7 @@ from mysa_mail.briefing.models import (
 from mysa_mail.briefing.protocol import BriefingSource
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+QueryParamValue = str | int | float | bool | None | Sequence[str | int | float | bool | None]
 
 
 class OpenMeteoWeatherSource(BriefingSource):
@@ -109,7 +111,7 @@ class OpenMeteoWeatherSource(BriefingSource):
         )
 
     async def _fetch(self) -> dict[str, Any]:
-        params = {
+        params: dict[str, QueryParamValue] = {
             "latitude": self.latitude,
             "longitude": self.longitude,
             "current": "temperature_2m,weather_code",
@@ -124,12 +126,12 @@ class OpenMeteoWeatherSource(BriefingSource):
         if self._client is not None:
             response = await self._client.get(OPEN_METEO_URL, params=params)
             response.raise_for_status()
-            return response.json()
+            return cast(dict[str, Any], response.json())
 
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(OPEN_METEO_URL, params=params)
             response.raise_for_status()
-            return response.json()
+            return cast(dict[str, Any], response.json())
 
 
 def weather_code_to_text(code: int) -> str:
