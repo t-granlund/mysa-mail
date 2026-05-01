@@ -18,9 +18,9 @@ Example:
 """
 
 from collections.abc import AsyncGenerator
-from typing import Annotated, Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Annotated, Any
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from mysa_mail.classifiers.orchestrator import ClassificationOrchestrator
@@ -79,7 +79,7 @@ async def get_auth_service_dep() -> "AuthService":
         HTTPException: If not authenticated.
     """
     from mysa_mail.services.auth import get_auth_service
-    
+
     auth = get_auth_service()
     if not auth.is_authenticated():
         raise HTTPException(
@@ -97,7 +97,7 @@ async def get_auth_service_optional() -> "AuthService | None":
         AuthService if authenticated, None otherwise.
     """
     from mysa_mail.services.auth import get_auth_service
-    
+
     auth = get_auth_service()
     if auth.is_authenticated():
         return auth
@@ -112,7 +112,7 @@ async def get_auth_service_optional() -> "AuthService | None":
 async def get_graph_client_dep(
     auth: Any = Depends(get_auth_service_dep),
 ) -> AsyncGenerator["GraphClient", None]:
-    """Get Graph client dependency.
+    """Get Graph client dependency (uses CLI token cache).
 
     Args:
         auth: Authenticated auth service.
@@ -121,8 +121,75 @@ async def get_graph_client_dep(
         Configured GraphClient.
     """
     from mysa_mail.services.graph_client import GraphClient
-    
+
     client = GraphClient(auth)
+    try:
+        yield client
+    finally:
+        await client.close()
+
+
+async def get_token_from_header(
+    authorization: str | None = Header(None, alias="Authorization"),
+) -> str:
+    """Extract Bearer token from Authorization header.
+
+    This dependency extracts and validates the Bearer token sent by
+    the frontend, allowing the backend to use the frontend's token
+    for Microsoft Graph API calls.
+
+    Args:
+        authorization: The Authorization header value.
+
+    Returns:
+        The extracted token string.
+
+    Raises:
+        HTTPException: If header is missing, malformed, or empty.
+    """
+    if not authorization:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing Authorization header. Please sign in.",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid Authorization format. Expected 'Bearer <token>'",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    token = authorization[7:]  # Strip "Bearer "
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Empty token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    return token
+
+
+async def get_graph_client_from_token(
+    token: str = Depends(get_token_from_header),
+) -> AsyncGenerator["GraphClient", None]:
+    """Create GraphClient using the frontend's Bearer token.
+
+    This dependency creates a GraphClient that uses the access token
+    provided by the frontend in the Authorization header, instead of
+    relying on the local CLI token cache.
+
+    Args:
+        token: Access token extracted from Authorization header.
+
+    Yields:
+        Configured GraphClient using the provided token.
+    """
+    from mysa_mail.services.graph_client import GraphClient
+
+    client = GraphClient.from_access_token(token)
     try:
         yield client
     finally:
@@ -264,8 +331,10 @@ SessionDep = Annotated[AsyncSession, Depends(get_db_session)]
 AuthDep = Annotated[Any, Depends(get_auth_service_dep)]
 OptionalAuthDep = Annotated[Any, Depends(get_auth_service_optional)]
 
-# Graph Client
-GraphDep = Annotated[Any, Depends(get_graph_client_dep)]
+# Graph Client (uses frontend's Bearer token)
+GraphDep = Annotated[Any, Depends(get_graph_client_from_token)]
+# Legacy: CLI-based token (for CLI commands only)
+GraphDepCli = Annotated[Any, Depends(get_graph_client_dep)]
 
 # Classification
 OrchestratorDep = Annotated[ClassificationOrchestrator, Depends(get_orchestrator_dep)]

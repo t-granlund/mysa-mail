@@ -22,6 +22,7 @@ _use_structlog = False
 try:
     import structlog
     from structlog.typing import Processor
+
     _use_structlog = True
 except ImportError:
     structlog = None  # type: ignore[assignment]
@@ -171,6 +172,7 @@ def log_context(**kwargs: Any) -> Any:
     else:
         # No-op context manager for standard logging
         from contextlib import nullcontext
+
         return nullcontext()
 
 

@@ -27,8 +27,9 @@
 		SearchStats
 	} from '$lib/components/search';
 	import type { StorageBucket, OverlayTag } from '$lib/types/api';
+	import type { PageData } from './$types';
 
-	export let data;
+	export let data: PageData;
 
 	let inputValue = '';
 	let showSuggestions = false;
@@ -210,7 +211,9 @@
 
 <div class="flex flex-col h-full bg-bg-primary dark:bg-dark-surface">
 	<!-- Search Header -->
-	<div class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border">
+	<div
+		class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border"
+	>
 		<div class="max-w-4xl mx-auto px-3 md:px-4 py-4 md:py-6">
 			<!-- Search Input -->
 			<div class="relative">
@@ -261,7 +264,8 @@
 
 				{#if $searchQuery || $hasActiveFilters}
 					<span class="text-sm text-text-muted">
-						Press <kbd class="px-1.5 py-0.5 bg-bg-secondary rounded text-xs font-mono">Enter</kbd> to search
+						Press <kbd class="px-1.5 py-0.5 bg-bg-secondary rounded text-xs font-mono">Enter</kbd> to
+						search
 					</span>
 				{/if}
 			</div>
@@ -307,7 +311,14 @@
 				<div class="flex-1 flex items-center justify-center">
 					<div class="flex flex-col items-center gap-4">
 						<svg class="w-10 h-10 text-accent-blue animate-spin" fill="none" viewBox="0 0 24 24">
-							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+							<circle
+								class="opacity-25"
+								cx="12"
+								cy="12"
+								r="10"
+								stroke="currentColor"
+								stroke-width="4"
+							/>
 							<path
 								class="opacity-75"
 								fill="currentColor"
@@ -333,14 +344,16 @@
 
 <!-- Mobile Filter Bottom Sheet -->
 {#if $isMobile && showMobileFilters}
-	<!-- svelte-ignore a11y-no-static-element-interactions -->
-	<div 
+	<div
 		class="fixed inset-0 z-50 bg-black/50"
+		role="button"
+		tabindex="0"
 		on:click={closeMobileFilters}
-		on:keydown
+		on:keydown={(e) => e.key === 'Enter' && closeMobileFilters()}
+		aria-label="Close filters"
 	>
 		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
-		<div 
+		<div
 			class="absolute bottom-0 left-0 right-0 bg-white dark:bg-dark-surface-secondary rounded-t-2xl max-h-[80vh] overflow-auto"
 			role="dialog"
 			aria-modal="true"
@@ -355,7 +368,9 @@
 			</div>
 
 			<!-- Header -->
-			<div class="flex items-center justify-between px-4 pb-3 border-b border-bg-tertiary dark:border-dark-border">
+			<div
+				class="flex items-center justify-between px-4 pb-3 border-b border-bg-tertiary dark:border-dark-border"
+			>
 				<h3 class="text-lg font-semibold text-text-primary dark:text-dark-text-primary">Filters</h3>
 				<button
 					class="p-2 -mr-2 text-text-muted dark:text-dark-text-muted"
@@ -363,7 +378,12 @@
 					aria-label="Close filters"
 				>
 					<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 18L18 6M6 6l12 12"
+						/>
 					</svg>
 				</button>
 			</div>
@@ -377,7 +397,10 @@
 					on:change={handleFilterChange}
 					on:toggleBucket={handleBucketToggle}
 					on:toggleTag={handleTagToggle}
-					on:apply={() => { handleApplyFilters(); closeMobileFilters(); }}
+					on:apply={() => {
+						handleApplyFilters();
+						closeMobileFilters();
+					}}
 				/>
 			</div>
 		</div>

@@ -5,15 +5,14 @@ including fetching pending items and processing triage decisions.
 """
 
 from typing import Any
-from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import ApprovalWorkflowDep, GraphDep, OrchestratorDep
 from mysa_mail.models.bucket import ActionBucket, StorageBucket
 from mysa_mail.models.classification import ClassificationResult
-from mysa_mail.rules.change_set import ChangeSet, ChangeType
+from mysa_mail.rules.change_set import ChangeSet
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -170,18 +169,22 @@ async def process_triage_decisions(
                 processed += 1
 
             else:
-                errors.append({
-                    "message_id": decision.message_id,
-                    "error": f"Unknown action: {decision.action}",
-                })
+                errors.append(
+                    {
+                        "message_id": decision.message_id,
+                        "error": f"Unknown action: {decision.action}",
+                    }
+                )
                 failed += 1
 
         except Exception as e:
             logger.exception("Triage processing error", message_id=decision.message_id)
-            errors.append({
-                "message_id": decision.message_id,
-                "error": str(e),
-            })
+            errors.append(
+                {
+                    "message_id": decision.message_id,
+                    "error_code": "PROCESSING_FAILED",
+                }
+            )
             failed += 1
 
     logger.info(

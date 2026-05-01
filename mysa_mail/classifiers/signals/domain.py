@@ -16,8 +16,10 @@ Example:
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import ClassVar
+
+from dbos import DBOS
 
 from mysa_mail.models.bucket import StorageBucket
 from mysa_mail.models.classification import SignalMatch
@@ -91,6 +93,20 @@ BUSINESS_DOMAIN_PATTERNS: list[DomainPattern] = [
     # Legacy domain patterns
     DomainPattern(
         pattern="frenchies.com",
+        bucket=StorageBucket.FRENCHIES,
+        is_regex=False,
+        priority=2,
+        confidence=1.0,
+    ),
+    DomainPattern(
+        pattern="frenchiesmodern.com",
+        bucket=StorageBucket.FRENCHIES,
+        is_regex=False,
+        priority=2,
+        confidence=1.0,
+    ),
+    DomainPattern(
+        pattern="frenchiesnailbar.com",
         bucket=StorageBucket.FRENCHIES,
         is_regex=False,
         priority=2,
@@ -254,6 +270,7 @@ class DomainSignal:
         # Exact match (case-insensitive)
         return domain == pattern.pattern.lower()
 
+    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect domain-based routing signals.
 
@@ -380,8 +397,4 @@ class DomainSignal:
         Returns:
             Dictionary of domain -> bucket for exact matches only.
         """
-        return {
-            p.pattern: p.bucket
-            for p in cls.BUSINESS_PATTERNS
-            if not p.is_regex
-        }
+        return {p.pattern: p.bucket for p in cls.BUSINESS_PATTERNS if not p.is_regex}

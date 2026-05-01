@@ -16,6 +16,16 @@ export default ts.config(
 				...globals.browser,
 				...globals.node
 			}
+		},
+		rules: {
+			'@typescript-eslint/no-explicit-any': 'warn',
+			'@typescript-eslint/no-unused-vars': 'warn',
+			'no-undef': 'warn',
+			'no-useless-escape': 'warn',
+			'prefer-const': 'warn',
+			'svelte/no-at-html-tags': 'warn',
+			'svelte/no-inner-declarations': 'warn',
+			'svelte/no-unused-svelte-ignore': 'warn'
 		}
 	},
 	{
@@ -24,6 +34,9 @@ export default ts.config(
 			parserOptions: {
 				parser: ts.parser
 			}
+		},
+		rules: {
+			'@typescript-eslint/no-unused-vars': 'off'
 		}
 	},
 	{

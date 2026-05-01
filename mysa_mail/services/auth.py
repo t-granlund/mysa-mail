@@ -312,7 +312,10 @@ class AuthService:
             logger.error("Device code flow failed", error=flow.get("error"))
             return None
         # Display instructions to user
+        import os
         import sys
+        import tempfile
+
         msg = f"""
 ============================================================
 🔐 Microsoft Authentication Required
@@ -322,11 +325,21 @@ class AuthService:
 
 ============================================================
 """
-        # Write to both stderr AND a file for reliable capture
+        # Write to stderr for immediate display
         sys.stderr.write(msg)
         sys.stderr.flush()
-        with open('/tmp/device_code.txt', 'w') as f:
-            f.write(msg)
+
+        # Write to secure temp file for reliable capture
+        # Using mkstemp with restrictive permissions to prevent TOCTOU attacks
+        fd, tmp_path = tempfile.mkstemp(
+            prefix=".device_code_", suffix=".txt", dir=tempfile.gettempdir()
+        )
+        try:
+            os.fchmod(fd, 0o600)  # Owner read/write only
+            os.write(fd, msg.encode("utf-8"))
+        finally:
+            os.close(fd)
+        logger.debug("Device code written securely", path=tmp_path)
 
         # Wait for user to complete authentication
         # Note: This is blocking, but MSAL doesn't have native async support

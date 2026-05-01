@@ -141,8 +141,8 @@ class TestSubscriptionCard:
 
     def test_read_rate_calculation(self, sample_subscription: SubscriptionCard):
         """Test read rate percentage."""
-        # 5 messages, 2 unread = 3 read = 60%
-        assert sample_subscription.read_rate == 60.0
+        # 10 messages, 3 unread = 7 read = 70%
+        assert sample_subscription.read_rate == 70.0
 
     def test_effective_display_name(self, sample_subscription: SubscriptionCard):
         """Test display name with fallback."""
@@ -166,6 +166,6 @@ class TestSubscriptionCard:
     def test_with_new_message(self, sample_subscription: SubscriptionCard):
         """Test adding new message updates counts."""
         updated = sample_subscription.with_new_message("New Subject")
-        assert updated.message_count == 6
-        assert updated.unread_count == 3
+        assert updated.message_count == 11  # 10 + 1
+        assert updated.unread_count == 4  # 3 + 1 (new messages are unread)
         assert "New Subject" in updated.sample_subjects

@@ -13,14 +13,14 @@ Use lazy imports when accessing auth/graph services.
 
 # Output contract (no external deps)
 from mysa_mail.services.output_formatter import (
-    MysaMailOutput,
-    OutputFormatter,
     ActionItem,
     ActionPriority,
-    Summary,
-    SubscriptionRecommendation,
-    AutomationSummary,
     ApprovalItem,
+    AutomationSummary,
+    MysaMailOutput,
+    OutputFormatter,
+    SubscriptionRecommendation,
+    Summary,
 )
 
 __all__ = [
@@ -41,17 +41,22 @@ def __getattr__(name: str):
     """Lazy import for services requiring external dependencies."""
     if name == "AuthService":
         from mysa_mail.services.auth import AuthService
+
         return AuthService
     elif name == "get_auth_service":
         from mysa_mail.services.auth import get_auth_service
+
         return get_auth_service
     elif name == "GraphClient":
         from mysa_mail.services.graph_client import GraphClient
+
         return GraphClient
     elif name == "EmailService":
         from mysa_mail.services.email_service import EmailService
+
         return EmailService
     elif name == "BriefService":
         from mysa_mail.services.brief_service import BriefService
+
         return BriefService
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

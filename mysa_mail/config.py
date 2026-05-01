@@ -14,7 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -101,7 +101,7 @@ class Settings(BaseSettings):
 
     # CORS Configuration
     cors_origins: str = Field(
-        default="http://localhost:3000,http://localhost:5173",
+        default="http://localhost:3000,http://localhost:5173,http://127.0.0.1:5173,http://127.0.0.1:3000",
         description="Comma-separated list of allowed CORS origins",
     )
 
@@ -123,6 +123,26 @@ class Settings(BaseSettings):
         le=500,
     )
 
+    # DBOS (Durable Workflows) Configuration
+    # Separate Postgres URL for DBOS's system database (workflow state store).
+    # In production (DBOS Cloud), this is injected automatically.
+    # For local dev, run `dbos postgres start` and set this in .env.
+    # Stored as SecretStr so the password is never leaked via repr/model_dump/logs
+    # (call .get_secret_value() at the single DBOS construction site).
+    dbos_system_database_url: SecretStr | None = Field(
+        default=None,
+        description="Postgres URL for DBOS workflow state (separate from app DB). Required in prod.",
+    )
+
+    # When True, a failed DBOS.launch() aborts startup instead of logging and
+    # continuing. Keep False in Phase 1 (no workflows yet); Phase 2's PR should
+    # flip this to True in production environments so workflow durability is
+    # never silently unavailable.
+    dbos_required: bool = Field(
+        default=False,
+        description="If True, DBOS.launch() failure is fatal (use in prod from Phase 2 on)",
+    )
+
     @field_validator("azure_client_secret", mode="before")
     @classmethod
     def empty_string_to_none(cls, v: str | None) -> str | None:
@@ -130,6 +150,22 @@ class Settings(BaseSettings):
         if v == "" or v is None:
             return None
         return v
+
+    @model_validator(mode="after")
+    def require_dbos_url_when_not_local(self) -> "Settings":
+        """Fail fast if DBOS is required but no system DB URL is configured.
+
+        In production (api_host != 127.0.0.1) with dbos_required=True, a
+        missing DBOS_SYSTEM_DATABASE_URL is a configuration error, not a
+        silent fallback.
+        """
+        if self.dbos_required and self.dbos_system_database_url is None:
+            msg = (
+                "dbos_required=True but DBOS_SYSTEM_DATABASE_URL is not set. "
+                "Either provide a Postgres URL or set dbos_required=False."
+            )
+            raise ValueError(msg)
+        return self
 
     @property
     def graph_scope_list(self) -> list[str]:

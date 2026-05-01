@@ -28,11 +28,11 @@
 		TriageSidebar,
 		TriageKeyboardHints,
 		BulkActionsBar,
-	TriageProgress,
-	BucketPickerModal
-} from '$lib/components/triage';
+		TriageProgress,
+		BucketPickerModal
+	} from '$lib/components/triage';
 	import { BulkActionModal } from '$lib/components/shared';
-	import { DemoModeBanner } from '$lib/components/error';
+
 	import type { TriageItem, StorageBucket } from '$lib/types/api';
 
 	// Filter state
@@ -105,8 +105,6 @@
 				event.preventDefault();
 				triageStore.selectPrev();
 				break;
-
-			
 
 			case 's': // Skip/defer
 				event.preventDefault();
@@ -206,7 +204,7 @@
 			const subject = result.item.message.subject || '(No subject)';
 			const truncated = subject.length > 40 ? subject.slice(0, 40) + '...' : subject;
 			toast.undo(`✓ Accepted: ${truncated}`, handleUndo, {
-				description: `Moved to ${result.item.message.classification.bucket}`
+				description: `Moved to ${result.item.message.classification?.bucket ?? 'bucket'}`
 			});
 		}
 	}
@@ -332,7 +330,7 @@
 	async function handleBucketSelect(event: CustomEvent<StorageBucket>) {
 		const bucket = event.detail;
 		bucketPickerOpen = false;
-		
+
 		const result = await triageStore.bulkMove(bucket);
 		if (result.success) {
 			const bucketLabel = getBucketLabel(bucket);
@@ -389,11 +387,6 @@
 	<title>Needs Attention | Mysa Mail</title>
 </svelte:head>
 
-<!-- Demo Mode Banner - shown when viewing sample data -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
-
 <div class="flex flex-col lg:flex-row h-full">
 	<!-- Main List Area -->
 	<div class="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -419,11 +412,26 @@
 		{#if $triageLoading}
 			<div class="flex-1 flex items-center justify-center">
 				<div class="text-center">
-					<svg class="animate-spin h-8 w-8 text-sage-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-						<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+					<svg
+						class="animate-spin h-8 w-8 text-nordic-sage-500 mx-auto mb-4"
+						fill="none"
+						viewBox="0 0 24 24"
+					>
+						<circle
+							class="opacity-25"
+							cx="12"
+							cy="12"
+							r="10"
+							stroke="currentColor"
+							stroke-width="4"
+						/>
+						<path
+							class="opacity-75"
+							fill="currentColor"
+							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+						/>
 					</svg>
-					<p class="text-sage-600 dark:text-sage-400">Preparing your calm space...</p>
+					<p class="text-nordic-sage-600 dark:text-nordic-sage-400">Preparing your calm space...</p>
 					<p class="text-sm text-text-muted mt-1">Finding items that need your attention</p>
 				</div>
 			</div>
@@ -431,9 +439,11 @@
 			<div class="flex-1 flex items-center justify-center">
 				<div class="text-center">
 					<span class="text-4xl block mb-4">🌿</span>
-					<p class="text-sage-700 dark:text-sage-300 font-medium">We hit a small bump</p>
+					<p class="text-spruce-deep-700 dark:text-spruce-deep-300 font-medium">
+						We hit a small bump
+					</p>
 					<p class="text-text-muted text-sm mt-1 max-w-sm">{$triageError}</p>
-					<p class="text-sage-500 text-sm mt-3">Don't worry — try refreshing in a moment</p>
+					<p class="text-nordic-sage-500 text-sm mt-3">Don't worry — try refreshing in a moment</p>
 				</div>
 			</div>
 		{:else}
@@ -464,24 +474,33 @@
 
 <!-- Mobile Detail Modal -->
 {#if $isMobile && showMobileDetail && $selectedTriageItem}
-	<div 
+	<div
 		class="fixed inset-0 z-50 bg-bg-primary dark:bg-dark-surface overflow-auto"
 		role="dialog"
 		aria-modal="true"
 		aria-label="Message detail"
 	>
 		<!-- Mobile header -->
-		<div class="sticky top-0 z-10 flex items-center gap-2 p-3 bg-bg-primary dark:bg-dark-surface border-b border-bg-tertiary dark:border-dark-border">
+		<div
+			class="sticky top-0 z-10 flex items-center gap-2 p-3 bg-bg-primary dark:bg-dark-surface border-b border-bg-tertiary dark:border-dark-border"
+		>
 			<button
 				class="p-2 -ml-2 rounded-lg text-text-secondary dark:text-dark-text-secondary hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary"
 				on:click={closeMobileDetail}
 				aria-label="Back to list"
 			>
 				<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M15 19l-7-7 7-7"
+					/>
 				</svg>
 			</button>
-			<span class="flex-1 text-sm font-medium text-text-primary dark:text-dark-text-primary truncate">
+			<span
+				class="flex-1 text-sm font-medium text-text-primary dark:text-dark-text-primary truncate"
+			>
 				Review Email
 			</span>
 		</div>
@@ -491,10 +510,22 @@
 			<TriageSidebar
 				item={$selectedTriageItem}
 				isMobile={true}
-				on:accept={() => { handleAccept(); closeMobileDetail(); }}
-				on:reclassify={(e) => { handleReclassify(e.detail); closeMobileDetail(); }}
-				on:skip={() => { handleSkip(); closeMobileDetail(); }}
-				on:defer={() => { handleDefer(); closeMobileDetail(); }}
+				on:accept={() => {
+					handleAccept();
+					closeMobileDetail();
+				}}
+				on:reclassify={(e) => {
+					handleReclassify(e.detail);
+					closeMobileDetail();
+				}}
+				on:skip={() => {
+					handleSkip();
+					closeMobileDetail();
+				}}
+				on:defer={() => {
+					handleDefer();
+					closeMobileDetail();
+				}}
 			/>
 		</div>
 	</div>
@@ -502,10 +533,7 @@
 
 <!-- Keyboard hints bar (hidden on mobile) -->
 {#if !$isMobile}
-	<TriageKeyboardHints
-		visible={true}
-		hasSelection={$checkedTriageIds.size > 0}
-	/>
+	<TriageKeyboardHints visible={true} hasSelection={$checkedTriageIds.size > 0} />
 {/if}
 
 <!-- Bulk actions bar -->
@@ -527,7 +555,11 @@
 <!-- Bulk action confirmation modal -->
 <BulkActionModal
 	open={bulkModalOpen}
-	actionName={bulkModalAction === 'accept' ? 'Accept' : bulkModalAction === 'archive' ? 'Archive' : 'Move'}
+	actionName={bulkModalAction === 'accept'
+		? 'Accept'
+		: bulkModalAction === 'archive'
+			? 'Archive'
+			: 'Move'}
 	itemCount={$checkedTriageIds.size}
 	itemPreviews={displayQueue
 		.filter((item) => $checkedTriageIds.has(item.message.id))

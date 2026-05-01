@@ -16,8 +16,8 @@ export const load: LayoutLoad = async () => {
 			const account = getActiveAccount();
 			if (account) {
 				const profile = getUserProfile();
-				if (profile) {
-					authStore.setUser(profile);
+				if (profile && 'id' in profile && 'displayName' in profile) {
+					authStore.setUser(profile as any);
 				}
 			}
 		} catch (error) {

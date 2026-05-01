@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { BucketCard } from '$lib/components/buckets';
 	import { Icon } from '$lib/components/ui';
+	import SpruceTree from '$lib/components/icons/SpruceTree.svelte';
 	import { unreadCounts, bucketSummaries } from '$lib/stores';
 	import type { StorageBucket } from '$lib/types/api';
 
@@ -93,13 +94,13 @@
 	];
 
 	// Group buckets by category
-	$: businessBuckets = buckets.filter(b => b.category === 'business');
-	$: automatedBuckets = buckets.filter(b => b.category === 'automated');
-	$: systemBuckets = buckets.filter(b => b.category === 'system');
+	$: businessBuckets = buckets.filter((b) => b.category === 'business');
+	$: automatedBuckets = buckets.filter((b) => b.category === 'automated');
+	$: systemBuckets = buckets.filter((b) => b.category === 'system');
 
 	// Get counts from store
 	function getCount(bucket: StorageBucket): number {
-		const summary = $bucketSummaries.find(s => s.bucket === bucket);
+		const summary = $bucketSummaries.find((s) => s.bucket === bucket);
 		return summary?.totalCount ?? 0;
 	}
 
@@ -113,22 +114,31 @@
 </script>
 
 <svelte:head>
-	<title>Buckets | Mysa Mail</title>
+	<title>Groves | Mysa Mail</title>
 </svelte:head>
 
 <div class="min-h-full bg-bg-secondary dark:bg-dark-surface">
 	<!-- Header -->
-	<div class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border">
+	<div
+		class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border"
+	>
 		<div class="px-4 md:px-6 py-3 md:py-4">
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0">
-					<h1 class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary">Buckets</h1>
+					<h1
+						class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary flex items-center gap-2"
+					>
+						<SpruceTree size={24} class="text-sage-600" />
+						Groves
+					</h1>
 					<p class="text-sm text-text-muted dark:text-dark-text-muted mt-0.5 hidden sm:block">
 						Organized views of your categorized emails
 					</p>
 				</div>
 				<div class="text-right shrink-0">
-					<p class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary">{totalMessages.toLocaleString()}</p>
+					<p class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary">
+						{totalMessages.toLocaleString()}
+					</p>
 					<p class="text-xs md:text-sm text-text-muted dark:text-dark-text-muted">
 						<span class="hidden sm:inline">total </span>messages
 						{#if totalUnread > 0}
@@ -143,7 +153,9 @@
 	<div class="p-4 md:p-6 space-y-6 md:space-y-8">
 		<!-- Business Buckets -->
 		<section>
-			<h2 class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2">
+			<h2
+				class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2"
+			>
 				<Icon name="Building2" size={20} class="inline-block" /> Business
 			</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
@@ -163,7 +175,9 @@
 
 		<!-- Automated Buckets -->
 		<section>
-			<h2 class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2">
+			<h2
+				class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2"
+			>
 				<Icon name="Bot" size={20} class="inline-block" /> Automated
 			</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
@@ -183,7 +197,9 @@
 
 		<!-- System Buckets -->
 		<section>
-			<h2 class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2">
+			<h2
+				class="text-base md:text-lg font-semibold text-text-primary dark:text-dark-text-primary mb-3 md:mb-4 flex items-center gap-2"
+			>
 				<Icon name="Settings" size={20} class="inline-block" /> System
 			</h2>
 			<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">

@@ -4,7 +4,7 @@
 	import { toast } from '$lib/stores/toasts';
 	import { isAuthenticated } from '$lib/stores';
 	import { isDemoMode } from '$lib/api/client';
-	import { DemoModeBanner } from '$lib/components/error';
+
 	import {
 		demoAutomationsNeedsReview,
 		demoAutomationsLowPriority,
@@ -14,7 +14,7 @@
 	import { formatRelativeTime } from '$lib/utils';
 	import type { ClassifiedMessage } from '$lib/types/api';
 	import type { AutomationsPageData } from './+page';
-	import { hasAlertKeywords } from './+page';
+	import { hasAlertKeywords } from './utils';
 
 	export let data: AutomationsPageData;
 
@@ -50,9 +50,7 @@
 	];
 
 	// Get messages for current tab
-	$: currentMessages = activeTab === 'needs_review'
-		? needsReviewMessages
-		: lowPriorityMessages;
+	$: currentMessages = activeTab === 'needs_review' ? needsReviewMessages : lowPriorityMessages;
 
 	// Stats display helpers
 	function formatTimeSaved(minutes: number): string {
@@ -66,7 +64,7 @@
 	function getInitials(name: string): string {
 		return name
 			.split(' ')
-			.map(n => n[0])
+			.map((n) => n[0])
 			.slice(0, 2)
 			.join('')
 			.toUpperCase();
@@ -91,9 +89,7 @@
 	// Truncate subject for display
 	function truncateSubject(subject: string, maxLength = 60): string {
 		if (!subject) return '(No subject)';
-		return subject.length > maxLength
-			? subject.slice(0, maxLength) + '...'
-			: subject;
+		return subject.length > maxLength ? subject.slice(0, maxLength) + '...' : subject;
 	}
 
 	// Action handlers
@@ -115,9 +111,9 @@
 
 			// Remove from local data
 			if (activeTab === 'needs_review') {
-				data.needsReviewMessages = data.needsReviewMessages.filter(m => m.id !== message.id);
+				data.needsReviewMessages = data.needsReviewMessages.filter((m) => m.id !== message.id);
 			} else {
-				data.lowPriorityMessages = data.lowPriorityMessages.filter(m => m.id !== message.id);
+				data.lowPriorityMessages = data.lowPriorityMessages.filter((m) => m.id !== message.id);
 			}
 			data.stats.totalAutomated--;
 
@@ -148,18 +144,11 @@
 	<title>Automations | Mysa Mail</title>
 </svelte:head>
 
-<!-- Demo Mode Banner -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
-
 <div class="p-6 space-y-6">
 	<!-- Page Header -->
 	<div class="flex items-center justify-between">
 		<div>
-			<h1 class="text-2xl font-bold text-text-primary dark:text-dark-text-primary">
-				Automations
-			</h1>
+			<h1 class="text-2xl font-bold text-text-primary dark:text-dark-text-primary">Automations</h1>
 			<p class="text-text-secondary dark:text-dark-text-secondary mt-1">
 				Auto-routed emails and system notifications. Review alerts or let routine messages flow.
 			</p>
@@ -186,20 +175,18 @@
 			<div class="p-4">
 				<div class="flex items-center justify-between">
 					<div>
-						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">
-							Total Automated
-						</p>
+						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">Total Automated</p>
 						<p class="text-2xl font-bold text-text-primary dark:text-dark-text-primary mt-1">
 							{stats.totalAutomated}
 						</p>
 					</div>
-					<div class="w-10 h-10 rounded-full bg-bucket-automations/10 flex items-center justify-center">
+					<div
+						class="w-10 h-10 rounded-full bg-bucket-automations/10 flex items-center justify-center"
+					>
 						<Icon name="Mail" size={20} class="text-bucket-automations" />
 					</div>
 				</div>
-				<p class="text-xs text-text-muted dark:text-dark-text-muted mt-2">
-					Emails auto-processed
-				</p>
+				<p class="text-xs text-text-muted dark:text-dark-text-muted mt-2">Emails auto-processed</p>
 			</div>
 		</Card>
 
@@ -208,9 +195,7 @@
 			<div class="p-4">
 				<div class="flex items-center justify-between">
 					<div>
-						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">
-							Routed Today
-						</p>
+						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">Routed Today</p>
 						<p class="text-2xl font-bold text-text-primary dark:text-dark-text-primary mt-1">
 							{stats.routedToday}
 						</p>
@@ -230,9 +215,7 @@
 			<div class="p-4">
 				<div class="flex items-center justify-between">
 					<div>
-						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">
-							Time Saved
-						</p>
+						<p class="text-sm text-text-secondary dark:text-dark-text-secondary">Time Saved</p>
 						<p class="text-2xl font-bold text-text-primary dark:text-dark-text-primary mt-1">
 							{formatTimeSaved(stats.timeSavedMinutes)}
 						</p>
@@ -283,18 +266,21 @@
 			<Card class="overflow-hidden">
 				<div class="divide-y divide-bg-tertiary dark:divide-dark-border">
 					{#each currentMessages as message (message.id)}
-						{@const sender = message.from?.emailAddress?.name || message.from?.emailAddress?.address || 'Unknown'}
+						{@const sender =
+							message.from?.emailAddress?.name || message.from?.emailAddress?.address || 'Unknown'}
 						{@const senderEmail = message.from?.emailAddress?.address || ''}
 						{@const initials = getInitials(sender)}
 						{@const avatarColor = getAvatarColor(senderEmail)}
-						{@const timeAgo = formatRelativeTime(new Date(message.receivedDateTime))}
+						{@const timeAgo = formatRelativeTime(message.receivedDateTime)}
 						{@const showAlert = hasAlertKeywords(message)}
 						{@const isUnread = !message.isRead}
 
 						<div
 							class="group flex items-center gap-3 md:gap-4 px-4 py-3 transition-colors
 								   hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary cursor-pointer
-								   {isUnread ? 'bg-white dark:bg-dark-surface-secondary' : 'bg-bg-secondary/30 dark:bg-dark-surface/50'}"
+								   {isUnread
+								? 'bg-white dark:bg-dark-surface-secondary'
+								: 'bg-bg-secondary/30 dark:bg-dark-surface/50'}"
 							role="button"
 							tabindex="0"
 							on:click={() => handleView(message)}
@@ -317,11 +303,17 @@
 							<!-- Content -->
 							<div class="flex-1 min-w-0">
 								<div class="flex items-center gap-2 mb-0.5">
-									<span class="font-medium text-text-primary dark:text-dark-text-primary truncate {isUnread ? 'font-semibold' : ''}">
+									<span
+										class="font-medium text-text-primary dark:text-dark-text-primary truncate {isUnread
+											? 'font-semibold'
+											: ''}"
+									>
 										{sender}
 									</span>
 									{#if senderEmail && senderEmail !== sender}
-										<span class="text-xs text-text-muted dark:text-dark-text-muted truncate hidden sm:inline">
+										<span
+											class="text-xs text-text-muted dark:text-dark-text-muted truncate hidden sm:inline"
+										>
 											&lt;{senderEmail}&gt;
 										</span>
 									{/if}
@@ -332,7 +324,11 @@
 										</Badge>
 									{/if}
 								</div>
-								<p class="text-sm text-text-primary dark:text-dark-text-primary truncate {isUnread ? 'font-medium' : ''}">
+								<p
+									class="text-sm text-text-primary dark:text-dark-text-primary truncate {isUnread
+										? 'font-medium'
+										: ''}"
+								>
 									{truncateSubject(message.subject)}
 								</p>
 								<p class="text-sm text-text-muted dark:text-dark-text-muted truncate">
@@ -347,7 +343,9 @@
 								</span>
 
 								<!-- Quick Actions (visible on hover) -->
-								<div class="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+								<div
+									class="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+								>
 									<button
 										type="button"
 										on:click|stopPropagation={() => handleView(message)}
@@ -385,13 +383,21 @@
 	</Tabs>
 
 	<!-- Keyboard hints -->
-	<div class="flex items-center justify-center gap-4 text-xs text-text-muted dark:text-dark-text-muted">
+	<div
+		class="flex items-center justify-center gap-4 text-xs text-text-muted dark:text-dark-text-muted"
+	>
 		<span>
-			<kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">Enter</kbd>
+			<kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>Enter</kbd
+			>
 			view
 		</span>
 		<span>
-			<kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">e</kbd>
+			<kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>e</kbd
+			>
 			archive
 		</span>
 	</div>

@@ -138,7 +138,7 @@ class EmailMessage(BaseModel):
     is_draft: bool = Field(default=False, description="Is a draft")
     categories: list[str] = Field(default_factory=list, description="Applied categories")
     web_link: str | None = Field(default=None, description="Outlook web link")
-    
+
     # Mailing List Headers
     list_unsubscribe: str | None = Field(
         default=None,
@@ -152,7 +152,7 @@ class EmailMessage(BaseModel):
         default=None,
         description="X-Mailer header identifying sending software",
     )
-    
+
     # Thread Tracking
     in_reply_to: str | None = Field(
         default=None,
@@ -162,7 +162,7 @@ class EmailMessage(BaseModel):
         default_factory=list,
         description="References header (list of message IDs in thread)",
     )
-    
+
     # Extended Headers (for advanced classification)
     x_priority: int | None = Field(
         default=None,
@@ -215,22 +215,22 @@ class EmailMessage(BaseModel):
             True if importance is 'high'.
         """
         return self.importance.lower() == "high"
-    
+
     @property
     def is_mailing_list(self) -> bool:
         """Check if email is from a mailing list.
-        
+
         Detects mailing list based on standard headers.
 
         Returns:
             True if list-unsubscribe or list-id headers present.
         """
         return bool(self.list_unsubscribe or self.list_id)
-    
+
     @property
     def is_automated(self) -> bool:
         """Check if email appears to be automated.
-        
+
         Returns:
             True if auto-submitted header or noreply sender.
         """
@@ -243,11 +243,11 @@ class EmailMessage(BaseModel):
             if any(x in sender for x in ["noreply", "no-reply", "donotreply"]):
                 return True
         return False
-    
+
     @property
     def is_high_priority(self) -> bool:
         """Check if email has high priority indicators.
-        
+
         Returns:
             True if importance is high or x-priority indicates high.
         """
@@ -256,20 +256,20 @@ class EmailMessage(BaseModel):
         if self.x_priority and self.x_priority <= 2:
             return True
         return False
-    
+
     @property
     def has_unsubscribe(self) -> bool:
         """Check if email has unsubscribe option.
-        
+
         Returns:
             True if List-Unsubscribe header present.
         """
         return bool(self.list_unsubscribe)
-    
-    @property  
+
+    @property
     def unsubscribe_url(self) -> str | None:
         """Extract HTTP unsubscribe URL if present.
-        
+
         Returns:
             URL string or None.
         """
@@ -277,20 +277,22 @@ class EmailMessage(BaseModel):
             return None
         # List-Unsubscribe can contain <url>, <mailto:...>
         import re
-        urls = re.findall(r'<(https?://[^>]+)>', self.list_unsubscribe)
+
+        urls = re.findall(r"<(https?://[^>]+)>", self.list_unsubscribe)
         return urls[0] if urls else None
-    
+
     @property
     def unsubscribe_mailto(self) -> str | None:
         """Extract mailto unsubscribe address if present.
-        
+
         Returns:
             Mailto address or None.
         """
         if not self.list_unsubscribe:
             return None
         import re
-        mailtos = re.findall(r'<(mailto:[^>]+)>', self.list_unsubscribe)
+
+        mailtos = re.findall(r"<(mailto:[^>]+)>", self.list_unsubscribe)
         return mailtos[0] if mailtos else None
 
     @classmethod
@@ -327,11 +329,7 @@ class EmailMessage(BaseModel):
         )
 
         sent_str = data.get("sentDateTime")
-        sent_at = (
-            datetime.fromisoformat(str(sent_str).replace("Z", "+00:00"))
-            if sent_str
-            else None
-        )
+        sent_at = datetime.fromisoformat(str(sent_str).replace("Z", "+00:00")) if sent_str else None
 
         # Parse internet headers if available
         internet_headers = data.get("internetMessageHeaders", [])
@@ -342,7 +340,7 @@ class EmailMessage(BaseModel):
                     name = str(header.get("name", "")).lower()
                     value = str(header.get("value", ""))
                     headers_dict[name] = value
-        
+
         # Extract mailing list headers
         list_unsubscribe = headers_dict.get("list-unsubscribe")
         list_id = headers_dict.get("list-id")
@@ -350,11 +348,11 @@ class EmailMessage(BaseModel):
         in_reply_to = headers_dict.get("in-reply-to")
         precedence = headers_dict.get("precedence")
         auto_submitted = headers_dict.get("auto-submitted")
-        
+
         # Parse references (space-separated message IDs)
         references_str = headers_dict.get("references", "")
         references = [r.strip() for r in references_str.split() if r.strip()]
-        
+
         # Parse X-Priority
         x_priority_str = headers_dict.get("x-priority", "")
         x_priority = None
@@ -363,7 +361,7 @@ class EmailMessage(BaseModel):
                 x_priority = int(x_priority_str.split()[0])
             except (ValueError, IndexError):
                 pass
-        
+
         return cls(
             id=str(data.get("id", "")),
             conversation_id=data.get("conversationId"),  # type: ignore[arg-type]

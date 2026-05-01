@@ -3,10 +3,10 @@
 	import { Card, Icon } from '$lib/components/ui';
 	import { isAuthenticated } from '$lib/stores';
 	import { isDemoMode } from '$lib/api/client';
-	import { DemoModeBanner } from '$lib/components/error';
+
 	import { demoReceiptMessages, demoReceiptStats } from '$lib/api/demoData';
 	import type { ReceiptsPageData, ReceiptData } from './+page';
-	import { extractMerchant, extractAmount } from './+page';
+	import { extractMerchant, extractAmount } from './utils';
 
 	export let data: ReceiptsPageData;
 
@@ -16,9 +16,12 @@
 	// Process demo receipts into ReceiptData format
 	function processDemoReceipts(): ReceiptData[] {
 		return demoReceiptMessages.map((message) => {
-			const senderEmail = message.from.emailAddress.address;
+			const senderEmail =
+				message.from?.emailAddress?.address ?? message.from?.email ?? 'unknown@example.com';
 			const merchant = extractMerchant(senderEmail);
-			const amount = extractAmount(message.subject) ?? extractAmount(message.bodyPreview);
+			const amount =
+				extractAmount(message.subject) ??
+				extractAmount(message.bodyPreview ?? message.preview ?? '');
 			return {
 				message,
 				merchantName: merchant.name,
@@ -73,7 +76,9 @@
 					startDate = new Date(0);
 			}
 
-			result = result.filter((r) => new Date(r.message.receivedDateTime) >= startDate);
+			result = result.filter(
+				(r) => new Date(r.message.receivedDateTime ?? r.message.received_at) >= startDate
+			);
 		}
 
 		// Filter by search query
@@ -146,11 +151,6 @@
 <svelte:head>
 	<title>Receipts & Invoices | Mysa Mail</title>
 </svelte:head>
-
-<!-- Demo Mode Banner -->
-{#if shouldUseDemoData}
-	<DemoModeBanner />
-{/if}
 
 <div class="p-6 space-y-6">
 	<!-- Page Header -->
@@ -314,10 +314,7 @@
 
 						<!-- Subject Line -->
 						<div class="mt-3">
-							<p
-								class="text-sm text-text-secondary line-clamp-2"
-								title={receipt.message.subject}
-							>
+							<p class="text-sm text-text-secondary line-clamp-2" title={receipt.message.subject}>
 								{receipt.message.subject}
 							</p>
 						</div>
@@ -325,28 +322,24 @@
 						<!-- Date + Indicators -->
 						<div class="flex items-center justify-between mt-3 text-xs">
 							<span class="text-text-muted">
-								{formatDate(receipt.message.receivedDateTime)}
+								{formatDate(receipt.message.receivedDateTime ?? receipt.message.received_at)}
 							</span>
 							<div class="flex items-center gap-2">
 								{#if receipt.message.hasAttachments}
-									<span
-										class="flex items-center gap-1 text-text-muted"
-										title="Has attachments"
-									>
+									<span class="flex items-center gap-1 text-text-muted" title="Has attachments">
 										<Icon name="Paperclip" size={14} />
 									</span>
 								{/if}
 								{#if !receipt.message.isRead}
-									<span
-										class="w-2 h-2 rounded-full bg-bucket-receipts"
-										title="Unread"
-									></span>
+									<span class="w-2 h-2 rounded-full bg-bucket-receipts" title="Unread"></span>
 								{/if}
 							</div>
 						</div>
 
 						<!-- Quick Actions -->
-						<div class="flex items-center gap-2 mt-4 pt-3 border-t border-bg-tertiary dark:border-dark-border">
+						<div
+							class="flex items-center gap-2 mt-4 pt-3 border-t border-bg-tertiary dark:border-dark-border"
+						>
 							<button
 								type="button"
 								on:click={() => handleView(receipt)}
@@ -393,7 +386,9 @@
 		<!-- Empty State -->
 		<Card>
 			<div class="text-center py-12">
-				<div class="w-16 h-16 mx-auto mb-4 rounded-xl bg-bucket-receipts/10 flex items-center justify-center">
+				<div
+					class="w-16 h-16 mx-auto mb-4 rounded-xl bg-bucket-receipts/10 flex items-center justify-center"
+				>
 					<Icon name="Receipt" size={32} class="text-bucket-receipts" />
 				</div>
 				<h2 class="text-xl font-semibold text-text-primary mb-2">

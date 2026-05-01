@@ -1,0 +1,25 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<!-- Envelope Body - Nordic Sage -->
+	<rect x="8" y="16" width="32" height="24" rx="2" fill="#8FA89B" />
+	
+	<!-- Envelope Interior Shadow/Depth -->
+	<rect x="10" y="18" width="28" height="20" rx="1" fill="#7A9589" opacity="0.3" />
+	
+	<!-- Envelope Flap (Top) - Ember Coral -->
+	<path
+		d="M8 18C8 16.8954 8.89543 16 10 16H38C39.1046 16 40 16.8954 40 18L24 30L8 18Z"
+		fill="#E68A73"
+	/>
+	
+	<!-- Refined Spruce Tree - Spruce Deep (on left, integrated) -->
+	<g fill="#1A3A32">
+		<!-- Top tier - small, elegant -->
+		<polygon points="14,6 11.5,11 16.5,11" />
+		<!-- Middle tier - slightly wider -->
+		<polygon points="14,9 10,15 18,15" />
+		<!-- Bottom tier - widest -->
+		<polygon points="14,13 8,21 20,21" />
+		<!-- Trunk - small, refined -->
+		<rect x="12.5" y="21" width="3" height="3" rx="0.5" />
+	</g>
+</svg>

@@ -15,15 +15,15 @@ Modules:
 from mysa_mail.models.bucket import ActionBucket, StorageBucket
 from mysa_mail.models.classification import (
     ClassificationResult,
-    SignalMatch,
     ReasonCode,
+    SignalMatch,
 )
 from mysa_mail.models.email import EmailAddress, EmailMessage, EmailThread
 from mysa_mail.models.group import (
-    M365Group,
     GroupConversation,
-    GroupThread,
     GroupPost,
+    GroupThread,
+    M365Group,
     SearchResult,
 )
 from mysa_mail.models.rule import Rule, RuleCondition, RuleSet

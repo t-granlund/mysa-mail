@@ -12,7 +12,7 @@ Example:
 
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
@@ -208,6 +208,13 @@ class SubscriptionCardDB(Base):
     sample_subjects: Mapped[list[str]] = mapped_column(JSON, default=list)
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
 
+    # Full SubscriptionCard Pydantic model serialized to JSON.
+    # The columns above are kept as indexed projections for filter/sort
+    # queries; this blob is the source of truth for the rest of the model
+    # (suggested_action, list_id, unsubscribe_url, risk fields, etc.) so
+    # we don't have to chase a column-per-field migration treadmill.
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+
 
 class PendingApprovalDB(Base):
     """Persisted pending approvals.
@@ -250,6 +257,37 @@ class PendingApprovalDB(Base):
     reviewed_by: Mapped[str | None] = mapped_column(String(255))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     review_note: Mapped[str | None] = mapped_column(Text)
+
+
+class BriefingRunDB(Base):
+    """Persisted personal-intelligence briefing run.
+
+    Stores the canonical JSON payload plus indexed projections used to fetch
+    latest/current briefings without regenerating every request.
+    """
+
+    __tablename__ = "briefing_runs"
+
+    id: Mapped[str] = mapped_column(
+        String(36),
+        primary_key=True,
+        default=lambda: str(uuid4()),
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    user_id: Mapped[str] = mapped_column(String(255), index=True)
+    briefing_date: Mapped[str] = mapped_column(String(10), index=True)
+    slot: Mapped[str] = mapped_column(String(20), index=True)
+    title: Mapped[str] = mapped_column(String(255), default="")
+    item_count: Mapped[int] = mapped_column(Integer, default=0)
+    warning_count: Mapped[int] = mapped_column(Integer, default=0)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    html_path: Mapped[str | None] = mapped_column(Text)
+    generated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    persisted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
 
 
 class AuditLog(Base):

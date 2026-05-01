@@ -5,16 +5,16 @@ import type { StorageBucket } from '$lib/types/api';
 /** Map URL slugs to backend bucket IDs */
 const slugToBucket: Record<string, StorageBucket> = {
 	'htt-brands': 'htt_brands',
-	'frenchies': 'frenchies',
+	frenchies: 'frenchies',
 	'lash-lounge': 'the_lash_lounge',
-	'bishops': 'bishops',
-	'subscriptions': 'subscriptions_review',
+	bishops: 'bishops',
+	subscriptions: 'subscriptions_review',
 	'subscriptions-kept': 'subscriptions_kept',
-	'automations': 'automations_needs_review',
+	automations: 'automations_needs_review',
 	'automations-low': 'automations_low_priority',
-	'receipts': 'receipts_invoices',
-	'reference': 'reference',
-	'archive': 'archive'
+	receipts: 'receipts_invoices',
+	reference: 'reference',
+	archive: 'archive'
 };
 
 /** Bucket display configuration */

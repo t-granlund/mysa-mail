@@ -27,36 +27,44 @@ This document defines the visual language for Mysa Mail. It's the source of trut
 ### Core Principles
 
 #### 1.1 Invisible Design
+
 The best interface is one you don't notice. UI should recede into the background, letting content take center stage. When users accomplish tasks effortlessly without thinking about the interface, we've succeeded.
 
 **In practice:**
+
 - Reduce visual noise to near zero
 - Let whitespace do the heavy lifting
 - Eliminate unnecessary borders, shadows, and decorative elements
 - Use subtle visual cues instead of heavy-handed indicators
 
 #### 1.2 Content-First, Chrome-Minimal
+
 Every pixel devoted to interface chrome is a pixel taken away from content. Mysa Mail exists to help users manage their inbox—the emails themselves should dominate the visual hierarchy.
 
 **In practice:**
+
 - Navigation and controls should feel like whispers, not shouts
 - Headers and toolbars should be compact and unobtrusive
 - Prioritize information density without sacrificing readability
 - Embrace negative space as a design element
 
 #### 1.3 Anticipatory, Not Reactive
+
 Great design anticipates user needs before they arise. Interfaces should guide users toward their goals with gentle nudges rather than demanding attention through alerts and notifications.
 
 **In practice:**
+
 - Progressive disclosure over information overload
 - Smart defaults that work for most cases
 - Contextual actions that appear when relevant
 - Predictive interactions that feel natural
 
 #### 1.4 Every Element Earns Its Place
+
 Question the existence of every element. If it doesn't serve a clear purpose, remove it. If two elements serve similar purposes, consolidate them. Simplicity is the ultimate sophistication.
 
 **In practice:**
+
 - No decorative elements without function
 - Consolidate similar actions and indicators
 - Prefer fewer, more powerful components over many specialized ones
@@ -75,84 +83,97 @@ Question the existence of every element. If it doesn't serve a clear purpose, re
 
 ## 2. Color Palette
 
-Our palette is refined, restrained, and purposeful. Colors communicate meaning—they're never decorative.
+Our palette is calm, spa-like, and purposeful. Colors communicate meaning—they're never decorative.
+Based on the **Official Mysa Mail Brand Guide**.
 
-### 2.1 Background Colors
+### 2.1 Brand Colors (Official)
 
-| Token | Light Mode | Dark Mode | Usage |
-|-------|------------|-----------|-------|
-| `bg-primary` | `#FFFFFF` | `#09090B` | Main content background |
-| `bg-secondary` | `#FAFBFC` | `#18181B` | Subtle contrast areas, sidebars |
-| `bg-tertiary` | `#F4F5F7` | `#27272A` | Input backgrounds, hover states |
-| `bg-elevated` | `#FFFFFF` | `#1F1F23` | Cards, modals, elevated surfaces |
+| Color Name      | Hex       | Usage                                       |
+| --------------- | --------- | ------------------------------------------- |
+| **Nordic Sage** | `#8FA89B` | Primary brand color, buttons, active states |
+| **Spruce Deep** | `#1A3A32` | Wordmark, headings, primary text            |
+| **Paper Cream** | `#F7F5EF` | Background, canvas, page base               |
+| **Ember Coral** | `#E68A73` | Accent, high-priority (USE SPARINGLY)       |
+
+### 2.2 Background Colors
+
+| Token          | Light Mode                  | Dark Mode                   | Usage                            |
+| -------------- | --------------------------- | --------------------------- | -------------------------------- |
+| `bg-primary`   | `#FFFFFF`                   | `#141f1b` (Spruce Deep 950) | Main content background          |
+| `bg-secondary` | `#F7F5EF` (Paper Cream)     | `#1A3A32` (Spruce Deep 900) | Subtle contrast areas, sidebars  |
+| `bg-tertiary`  | `#ede9dd` (Paper Cream 200) | `#2d443d` (Spruce Deep 800) | Input backgrounds, hover states  |
+| `bg-elevated`  | `#FFFFFF`                   | `#1A3A32` (Spruce Deep 900) | Cards, modals, elevated surfaces |
 
 #### Dark Mode Philosophy
-Our dark mode uses true blacks with subtle warmth (zinc tones) rather than pure gray. This creates a premium, OLED-friendly experience while reducing harsh contrast.
 
-### 2.2 Text Colors
+Our dark mode uses deep Spruce Deep tones—calming forest greens rather than harsh blacks. This creates a spa-like, nature-inspired experience that's easy on the eyes.
 
-| Token | Light Mode | Dark Mode | Usage |
-|-------|------------|-----------|-------|
-| `text-primary` | `#111827` | `#F9FAFB` | Headlines, important content |
-| `text-secondary` | `#6B7280` | `#9CA3AF` | Body text, descriptions |
-| `text-tertiary` | `#9CA3AF` | `#6B7280` | Muted text, timestamps, metadata |
-| `text-disabled` | `#D1D5DB` | `#4B5563` | Disabled states |
+### 2.3 Text Colors
 
-### 2.3 Accent Color
+| Token            | Light Mode                  | Dark Mode                   | Usage                            |
+| ---------------- | --------------------------- | --------------------------- | -------------------------------- |
+| `text-primary`   | `#1A3A32` (Spruce Deep)     | `#F7F5EF` (Paper Cream)     | Headlines, important content     |
+| `text-secondary` | `#35534a` (Spruce Deep 700) | `#9bbcb0` (Spruce Deep 300) | Body text, descriptions          |
+| `text-tertiary`  | `#6f9b8c` (Spruce Deep 400) | `#507f70` (Spruce Deep 500) | Muted text, timestamps, metadata |
+| `text-disabled`  | `#cfc4ab` (Paper Cream 400) | `#3f655a` (Spruce Deep 600) | Disabled states                  |
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `accent-primary` | `#2563EB` | Primary CTAs, active states, links |
-| `accent-hover` | `#1D4ED8` | Hover state for primary accent |
-| `accent-subtle` | `#2563EB/10%` | Selected backgrounds, highlights |
+### 2.4 Accent Color (Nordic Sage)
+
+| Token            | Value                       | Usage                              |
+| ---------------- | --------------------------- | ---------------------------------- |
+| `accent-primary` | `#8FA89B` (Nordic Sage)     | Primary CTAs, active states, links |
+| `accent-hover`   | `#6a8a79` (Nordic Sage 500) | Hover state for primary accent     |
+| `accent-subtle`  | `#e6ebe8` (Nordic Sage 100) | Selected backgrounds, highlights   |
 
 **Usage Rules:**
-- Use sparingly—only for primary calls-to-action
-- Never more than 2-3 accent-colored elements visible at once
-- Accent draws the eye; use it to guide attention intentionally
 
-### 2.4 Semantic Colors
+- Nordic Sage is calming—use it confidently for primary actions
+- Maintain the spa-like aesthetic with muted tones
+- Accent guides attention without demanding it
 
-| Token | Light Mode | Dark Mode | Usage |
-|-------|------------|-----------|-------|
-| `success` | `#059669` | `#10B981` | Success states, confirmations |
-| `success-subtle` | `#059669/10%` | `#10B981/15%` | Success backgrounds |
-| `warning` | `#D97706` | `#F59E0B` | Warnings, pending states |
-| `warning-subtle` | `#D97706/10%` | `#F59E0B/15%` | Warning backgrounds |
-| `danger` | `#DC2626` | `#EF4444` | Errors, destructive actions |
-| `danger-subtle` | `#DC2626/10%` | `#EF4444/15%` | Error backgrounds |
+### 2.5 Semantic Colors
 
-### 2.5 Bucket Colors (Muted, Professional)
+| Token            | Light Mode                  | Dark Mode                   | Usage                                     |
+| ---------------- | --------------------------- | --------------------------- | ----------------------------------------- |
+| `success`        | `#6a8a79` (Nordic Sage 500) | `#8FA89B` (Nordic Sage)     | Success states, confirmations             |
+| `success-subtle` | `#e6ebe8` (Nordic Sage 100) | `#323f39` (Nordic Sage 900) | Success backgrounds                       |
+| `warning`        | `#E68A73` (Ember Coral)     | `#f6b5a6` (Ember Coral 300) | Warnings, pending states ⚠️ USE SPARINGLY |
+| `warning-subtle` | `#fce8e3` (Ember Coral 100) | `#703226` (Ember Coral 900) | Warning backgrounds                       |
+| `danger`         | `#c14d35` (Ember Coral 600) | `#E68A73` (Ember Coral)     | Errors, destructive actions               |
+| `danger-subtle`  | `#fbd4cb` (Ember Coral 200) | `#863627` (Ember Coral 800) | Error backgrounds                         |
+
+### 2.6 Bucket Colors (Muted, Professional)
 
 These colors identify email buckets/categories. They're deliberately muted to avoid visual noise.
 
-| Bucket | Light Mode | Dark Mode | Hex |
-|--------|------------|-----------|-----|
-| `bucket-primary` | Muted Blue | Muted Blue | `#3B82F6` |
-| `bucket-httBrands` | Muted Indigo | Muted Indigo | `#6366F1` |
-| `bucket-frenchies` | Muted Violet | Muted Violet | `#8B5CF6` |
-| `bucket-lashLounge` | Muted Pink | Muted Pink | `#EC4899` |
-| `bucket-bishops` | Muted Amber | Muted Amber | `#D97706` |
-| `bucket-automations` | Muted Cyan | Muted Cyan | `#06B6D4` |
-| `bucket-receipts` | Muted Emerald | Muted Emerald | `#10B981` |
-| `bucket-newsletters` | Muted Slate | Muted Slate | `#64748B` |
-| `bucket-social` | Muted Rose | Muted Rose | `#F43F5E` |
-| `bucket-personal` | Muted Teal | Muted Teal | `#14B8A6` |
-| `bucket-urgent` | Muted Red | Muted Red | `#EF4444` |
-| `bucket-action` | Muted Orange | Muted Orange | `#F97316` |
+| Bucket               | Light Mode    | Dark Mode     | Hex       |
+| -------------------- | ------------- | ------------- | --------- |
+| `bucket-primary`     | Muted Blue    | Muted Blue    | `#3B82F6` |
+| `bucket-httBrands`   | Muted Indigo  | Muted Indigo  | `#6366F1` |
+| `bucket-frenchies`   | Muted Violet  | Muted Violet  | `#8B5CF6` |
+| `bucket-lashLounge`  | Muted Pink    | Muted Pink    | `#EC4899` |
+| `bucket-bishops`     | Muted Amber   | Muted Amber   | `#D97706` |
+| `bucket-automations` | Muted Cyan    | Muted Cyan    | `#06B6D4` |
+| `bucket-receipts`    | Muted Emerald | Muted Emerald | `#10B981` |
+| `bucket-newsletters` | Muted Slate   | Muted Slate   | `#64748B` |
+| `bucket-social`      | Muted Rose    | Muted Rose    | `#F43F5E` |
+| `bucket-personal`    | Muted Teal    | Muted Teal    | `#14B8A6` |
+| `bucket-urgent`      | Muted Red     | Muted Red     | `#EF4444` |
+| `bucket-action`      | Muted Orange  | Muted Orange  | `#F97316` |
 
 **Bucket Color Usage:**
+
 - Use at 10% opacity for backgrounds
 - Full color only for small indicators (dots, thin borders)
 - Never use full saturation bucket colors for large areas
 
-### 2.6 Border Colors
+### 2.7 Border Colors
 
-| Token | Light Mode | Dark Mode | Usage |
-|-------|------------|-----------|-------|
-| `border-primary` | `#E5E7EB` | `#27272A` | Primary borders |
-| `border-secondary` | `#F3F4F6` | `#1F1F23` | Subtle dividers |
-| `border-focus` | `#2563EB` | `#2563EB` | Focus rings |
+| Token              | Light Mode                  | Dark Mode                   | Usage           |
+| ------------------ | --------------------------- | --------------------------- | --------------- |
+| `border-primary`   | `#cfc4ab` (Paper Cream 400) | `#3f655a` (Spruce Deep 600) | Primary borders |
+| `border-secondary` | `#e0d9c8` (Paper Cream 300) | `#35534a` (Spruce Deep 700) | Subtle dividers |
+| `border-focus`     | `#8FA89B` (Nordic Sage)     | `#8FA89B` (Nordic Sage)     | Focus rings     |
 
 ---
 
@@ -161,80 +182,98 @@ These colors identify email buckets/categories. They're deliberately muted to av
 ### Font Stack
 
 ```css
-/* Primary */
-font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+/* Display / Wordmark (serif) */
+font-family: 'DM Serif Display', Georgia, 'Times New Roman', serif;
+
+/* Primary UI (sans-serif) */
+font-family:
+	'Inter',
+	ui-sans-serif,
+	system-ui,
+	-apple-system,
+	sans-serif;
 
 /* Fallback (for Apple devices) */
-font-family: 'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif;
+font-family:
+	'SF Pro Display',
+	'SF Pro Text',
+	-apple-system,
+	BlinkMacSystemFont,
+	sans-serif;
 
 /* Monospace (code) */
 font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
 ```
 
+**Typography Usage:**
+
+- **DM Serif Display**: Use for the Mysa Mail wordmark/logo and large display headings
+- **Inter**: Use for all UI text, body copy, buttons, labels, etc.
+
 ### Type Scale
 
-| Token | Size | Line Height | Letter Spacing | Weight | Usage |
-|-------|------|-------------|----------------|--------|-------|
-| `display` | 36px | 44px (1.22) | -0.025em | 600 (semibold) | Hero headings, empty states |
-| `title` | 24px | 32px (1.33) | -0.02em | 600 (semibold) | Page titles, modal headers |
-| `headline` | 18px | 28px (1.55) | -0.015em | 500 (medium) | Section headers, card titles |
-| `body` | 15px | 24px (1.6) | normal | 400 (regular) | Primary body text |
-| `body-sm` | 14px | 22px (1.57) | normal | 400 (regular) | Secondary body text |
-| `caption` | 13px | 20px (1.54) | 0.01em | 400 (regular) | Timestamps, metadata, help text |
-| `overline` | 11px | 16px (1.45) | 0.05em | 500 (medium) | Labels, category markers (UPPERCASE) |
+| Token      | Size | Line Height | Letter Spacing | Weight         | Usage                                |
+| ---------- | ---- | ----------- | -------------- | -------------- | ------------------------------------ |
+| `display`  | 36px | 44px (1.22) | -0.025em       | 600 (semibold) | Hero headings, empty states          |
+| `title`    | 24px | 32px (1.33) | -0.02em        | 600 (semibold) | Page titles, modal headers           |
+| `headline` | 18px | 28px (1.55) | -0.015em       | 500 (medium)   | Section headers, card titles         |
+| `body`     | 15px | 24px (1.6)  | normal         | 400 (regular)  | Primary body text                    |
+| `body-sm`  | 14px | 22px (1.57) | normal         | 400 (regular)  | Secondary body text                  |
+| `caption`  | 13px | 20px (1.54) | 0.01em         | 400 (regular)  | Timestamps, metadata, help text      |
+| `overline` | 11px | 16px (1.45) | 0.05em         | 500 (medium)   | Labels, category markers (UPPERCASE) |
 
 ### CSS Implementation
 
 ```css
 /* Typography tokens */
 .text-display {
-  font-size: 36px;
-  line-height: 44px;
-  letter-spacing: -0.025em;
-  font-weight: 600;
+	font-size: 36px;
+	line-height: 44px;
+	letter-spacing: -0.025em;
+	font-weight: 600;
 }
 
 .text-title {
-  font-size: 24px;
-  line-height: 32px;
-  letter-spacing: -0.02em;
-  font-weight: 600;
+	font-size: 24px;
+	line-height: 32px;
+	letter-spacing: -0.02em;
+	font-weight: 600;
 }
 
 .text-headline {
-  font-size: 18px;
-  line-height: 28px;
-  letter-spacing: -0.015em;
-  font-weight: 500;
+	font-size: 18px;
+	line-height: 28px;
+	letter-spacing: -0.015em;
+	font-weight: 500;
 }
 
 .text-body {
-  font-size: 15px;
-  line-height: 24px;
-  letter-spacing: normal;
-  font-weight: 400;
+	font-size: 15px;
+	line-height: 24px;
+	letter-spacing: normal;
+	font-weight: 400;
 }
 
 .text-body-sm {
-  font-size: 14px;
-  line-height: 22px;
-  letter-spacing: normal;
-  font-weight: 400;
+	font-size: 14px;
+	line-height: 22px;
+	letter-spacing: normal;
+	font-weight: 400;
 }
 
 .text-caption {
-  font-size: 13px;
-  line-height: 20px;
-  letter-spacing: 0.01em;
-  font-weight: 400;
+	font-size: 13px;
+	line-height: 20px;
+	letter-spacing: 0.01em;
+	font-weight: 400;
 }
 
 .text-overline {
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.05em;
-  font-weight: 500;
-  text-transform: uppercase;
+	font-size: 11px;
+	line-height: 16px;
+	letter-spacing: 0.05em;
+	font-weight: 500;
+	text-transform: uppercase;
 }
 ```
 
@@ -253,20 +292,20 @@ Our spacing system uses a 4px base unit for precise control and mathematical har
 
 ### Spacing Scale
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `space-0` | 0px | Reset |
-| `space-1` | 4px | Tight: icon padding, inline spacing |
-| `space-2` | 8px | Compact: button padding, list gaps |
-| `space-3` | 12px | Default: input padding, card content gap |
-| `space-4` | 16px | Standard: section gaps, card padding |
-| `space-5` | 20px | - |
-| `space-6` | 24px | Comfortable: larger gaps |
-| `space-8` | 32px | Generous: section separations |
-| `space-10` | 40px | - |
-| `space-12` | 48px | Spacious: major sections |
-| `space-16` | 64px | Page-level spacing |
-| `space-24` | 96px | Hero sections, large empty states |
+| Token      | Value | Usage                                    |
+| ---------- | ----- | ---------------------------------------- |
+| `space-0`  | 0px   | Reset                                    |
+| `space-1`  | 4px   | Tight: icon padding, inline spacing      |
+| `space-2`  | 8px   | Compact: button padding, list gaps       |
+| `space-3`  | 12px  | Default: input padding, card content gap |
+| `space-4`  | 16px  | Standard: section gaps, card padding     |
+| `space-5`  | 20px  | -                                        |
+| `space-6`  | 24px  | Comfortable: larger gaps                 |
+| `space-8`  | 32px  | Generous: section separations            |
+| `space-10` | 40px  | -                                        |
+| `space-12` | 48px  | Spacious: major sections                 |
+| `space-16` | 64px  | Page-level spacing                       |
+| `space-24` | 96px  | Hero sections, large empty states        |
 
 ### Spacing Principles
 
@@ -291,36 +330,44 @@ Icon-to-text gap:       space-2 (8px)
 
 ## 5. Border Radius
 
-Our approach to roundness is restrained and intentional. We avoid the "bubble" aesthetic.
+Our approach to roundness follows the **Official Mysa Mail Brand Guide**: softer, spa-like corners that feel warm and inviting.
 
-### Radius Scale
+### Radius Scale (Per Brand Guide)
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `radius-none` | 0px | Sharp edges where intentional |
-| `radius-sm` | 4px | Small elements, tags, pills |
-| `radius-md` | 6px | Cards, containers, inputs |
-| `radius-lg` | 8px | Buttons, badges, larger interactive elements |
-| `radius-full` | 9999px | Avatars, circular buttons, pills (use sparingly) |
+| Token            | Value  | Usage                                     |
+| ---------------- | ------ | ----------------------------------------- |
+| `radius-none`    | 0px    | Sharp edges where intentional             |
+| `radius-sm`      | 10px   | Small UI elements: badges, tags, tooltips |
+| `radius-DEFAULT` | 12px   | Standard UI: inputs, buttons, dropdowns   |
+| `radius-lg`      | 16px   | Cards, containers                         |
+| `radius-xl`      | 20px   | Large cards, modals                       |
+| `radius-2xl`     | 24px   | Hero sections (rare)                      |
+| `radius-full`    | 9999px | Avatars, circular buttons                 |
 
 ### Radius Rules
 
-1. **Default to 6px** — our standard radius for most components
-2. **No rounded-xl or rounded-2xl** — these feel too playful for our aesthetic
-3. **Use 0px (sharp corners) intentionally** — for tables, certain cards, full-bleed elements
+1. **Default to 12px** — our standard radius for most components
+2. **10-12px for small UI** — inputs, buttons, badges per brand guide
+3. **16-20px for cards** — softer, warmer containers per brand guide
 4. **Full radius only for circles** — avatars, round icon buttons
 
 ### Component Radius Reference
 
 ```
-Cards:                  radius-md (6px)
-Buttons:                radius-lg (8px)
-Inputs:                 radius-md (6px)
-Badges/Tags:            radius-lg (8px)
-Avatars:                radius-full
-Modals:                 radius-md (6px) to radius-lg (8px)
-Dropdowns:              radius-md (6px)
-Tooltips:               radius-sm (4px)
+Small UI (10-12px):
+  Badges/Tags:            radius-sm (10px)
+  Inputs:                 radius-DEFAULT (12px)
+  Buttons:                radius-DEFAULT (12px)
+  Dropdowns:              radius-DEFAULT (12px)
+  Tooltips:               radius-sm (10px)
+
+Cards (16-20px):
+  Cards:                  radius-lg (16px)
+  Modals:                 radius-xl (20px)
+  Large containers:       radius-lg (16px) to radius-xl (20px)
+
+Circular:
+  Avatars:                radius-full
 ```
 
 ---
@@ -331,14 +378,14 @@ Our shadows are almost imperceptible — they suggest depth without drawing atte
 
 ### Shadow Scale
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `shadow-none` | none | Flat elements, dark mode defaults |
-| `shadow-xs` | `0 1px 2px rgba(0,0,0,0.04)` | Subtle lift |
-| `shadow-sm` | `0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)` | Cards, buttons |
-| `shadow-md` | `0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.03)` | Dropdowns, elevated cards |
-| `shadow-lg` | `0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.03)` | Modals, popovers |
-| `shadow-xl` | `0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.03)` | Floating elements |
+| Token         | Value                                                                 | Usage                             |
+| ------------- | --------------------------------------------------------------------- | --------------------------------- |
+| `shadow-none` | none                                                                  | Flat elements, dark mode defaults |
+| `shadow-xs`   | `0 1px 2px rgba(0,0,0,0.04)`                                          | Subtle lift                       |
+| `shadow-sm`   | `0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)`              | Cards, buttons                    |
+| `shadow-md`   | `0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.03)`    | Dropdowns, elevated cards         |
+| `shadow-lg`   | `0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.03)`  | Modals, popovers                  |
+| `shadow-xl`   | `0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.03)` | Floating elements                 |
 
 ### Dark Mode Shadows
 
@@ -347,9 +394,9 @@ In dark mode, shadows are even more subtle or replaced with borders:
 ```css
 /* Dark mode shadow adjustments */
 .dark {
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.15);
-  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.25), 0 2px 4px -2px rgba(0,0,0,0.2);
-  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.3), 0 4px 6px -4px rgba(0,0,0,0.25);
+	--shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.15);
+	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.25), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.25);
 }
 ```
 
@@ -374,18 +421,18 @@ npm install lucide-svelte
 
 ### Icon Styling
 
-| Property | Value |
-|----------|-------|
+| Property     | Value                          |
+| ------------ | ------------------------------ |
 | Stroke Width | 1.5px (thinner = more elegant) |
-| Default Size | 20px |
-| Size Scale | 16px, 20px, 24px |
+| Default Size | 20px                           |
+| Size Scale   | 16px, 20px, 24px               |
 
 ### Icon Sizes
 
-| Token | Size | Usage |
-|-------|------|-------|
-| `icon-sm` | 16px | Inline icons, badges, compact UI |
-| `icon-md` | 20px | Default, buttons, navigation |
+| Token     | Size | Usage                                     |
+| --------- | ---- | ----------------------------------------- |
+| `icon-sm` | 16px | Inline icons, badges, compact UI          |
+| `icon-md` | 20px | Default, buttons, navigation              |
 | `icon-lg` | 24px | Headers, empty states, feature highlights |
 
 ### Icon Usage Rules
@@ -399,7 +446,7 @@ npm install lucide-svelte
 
 ```svelte
 <script>
-  import { Home, Inbox, Zap, Search } from 'lucide-svelte';
+	import { Home, Inbox, Zap, Search } from 'lucide-svelte';
 </script>
 
 <!-- Standard usage -->
@@ -420,16 +467,17 @@ Cards use minimal chrome, relying on spacing and subtle borders.
 ```svelte
 <!-- Clean Card -->
 <div class="bg-bg-elevated border border-border-primary rounded-md p-4">
-  <!-- Content -->
+	<!-- Content -->
 </div>
 
 <!-- Borderless Card (relies on background contrast) -->
 <div class="bg-bg-secondary rounded-md p-4">
-  <!-- Content -->
+	<!-- Content -->
 </div>
 ```
 
 **Card Rules:**
+
 - Prefer subtle border over shadow
 - Use consistent padding (16px or 24px)
 - No hover effects unless interactive
@@ -439,100 +487,103 @@ Cards use minimal chrome, relying on spacing and subtle borders.
 
 #### Button Hierarchy
 
-| Type | Usage | Style |
-|------|-------|-------|
-| **Primary** | Main CTA (1 per view) | Accent bg, white text |
-| **Secondary** | Secondary actions | Subtle bg, primary text |
-| **Ghost** | Tertiary actions | Transparent, text only |
-| **Destructive** | Dangerous actions | Danger color |
+| Type            | Usage                 | Style                   |
+| --------------- | --------------------- | ----------------------- |
+| **Primary**     | Main CTA (1 per view) | Accent bg, white text   |
+| **Secondary**   | Secondary actions     | Subtle bg, primary text |
+| **Ghost**       | Tertiary actions      | Transparent, text only  |
+| **Destructive** | Dangerous actions     | Danger color            |
 
 #### Button Specifications
 
 ```css
 /* Base button */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 16px;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  border-radius: 8px;
-  transition: all 150ms ease;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 8px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	border-radius: 8px;
+	transition: all 150ms ease;
 }
 
 /* Primary */
 .btn-primary {
-  background: #2563EB;
-  color: white;
+	background: #2563eb;
+	color: white;
 }
 .btn-primary:hover {
-  background: #1D4ED8;
+	background: #1d4ed8;
 }
 
 /* Secondary */
 .btn-secondary {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+	background: var(--bg-tertiary);
+	color: var(--text-primary);
 }
 .btn-secondary:hover {
-  background: var(--bg-secondary);
+	background: var(--bg-secondary);
 }
 
 /* Ghost */
 .btn-ghost {
-  background: transparent;
-  color: var(--text-secondary);
+	background: transparent;
+	color: var(--text-secondary);
 }
 .btn-ghost:hover {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+	background: var(--bg-tertiary);
+	color: var(--text-primary);
 }
 
 /* Destructive */
 .btn-destructive {
-  background: var(--danger);
-  color: white;
+	background: var(--danger);
+	color: white;
 }
 ```
 
 #### Button Sizes
 
-| Size | Padding | Font Size | Height |
-|------|---------|-----------|--------|
-| `sm` | 6px 12px | 13px | 32px |
-| `md` | 8px 16px | 14px | 36px |
-| `lg` | 10px 20px | 15px | 40px |
+| Size | Padding   | Font Size | Height |
+| ---- | --------- | --------- | ------ |
+| `sm` | 6px 12px  | 13px      | 32px   |
+| `md` | 8px 16px  | 14px      | 36px   |
+| `lg` | 10px 20px | 15px      | 40px   |
 
 ### 8.3 Inputs
 
 ```css
 .input {
-  width: 100%;
-  padding: 10px 12px;
-  font-size: 15px;
-  line-height: 24px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-primary);
-  border-radius: 6px;
-  color: var(--text-primary);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+	width: 100%;
+	padding: 10px 12px;
+	font-size: 15px;
+	line-height: 24px;
+	background: var(--bg-tertiary);
+	border: 1px solid var(--border-primary);
+	border-radius: 6px;
+	color: var(--text-primary);
+	transition:
+		border-color 150ms ease,
+		box-shadow 150ms ease;
 }
 
 .input:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px var(--accent-subtle);
+	outline: none;
+	border-color: var(--accent-primary);
+	box-shadow: 0 0 0 3px var(--accent-subtle);
 }
 
 .input::placeholder {
-  color: var(--text-tertiary);
+	color: var(--text-tertiary);
 }
 ```
 
 **Input Rules:**
+
 - Thin borders (1px)
 - Generous padding for easy touch targets
 - Clear focus states with subtle ring
@@ -545,18 +596,17 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 ```svelte
 <!-- No-divider list -->
 <ul class="space-y-2">
-  <li class="p-3 rounded-md hover:bg-bg-secondary transition-colors">
-    Item content
-  </li>
+	<li class="p-3 rounded-md hover:bg-bg-secondary transition-colors">Item content</li>
 </ul>
 
 <!-- Subtle divider list -->
 <ul class="divide-y divide-border-secondary">
-  <li class="py-3">Item content</li>
+	<li class="py-3">Item content</li>
 </ul>
 ```
 
 **List Rules:**
+
 - Prefer spacing over dividers
 - If using dividers, use `border-secondary` (barely visible)
 - Interactive lists get subtle hover states
@@ -567,34 +617,34 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 ```svelte
 <!-- Modal overlay -->
 <div class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50">
-  <!-- Modal container -->
-  <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 
-              w-full max-w-md bg-bg-elevated rounded-lg shadow-lg 
-              border border-border-primary p-6">
-    
-    <!-- Header -->
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-title">Modal Title</h2>
-      <button class="btn-ghost p-2 -m-2">
-        <X size={20} strokeWidth={1.5} />
-      </button>
-    </div>
-    
-    <!-- Content -->
-    <div class="text-body text-text-secondary mb-6">
-      Modal content goes here.
-    </div>
-    
-    <!-- Actions -->
-    <div class="flex justify-end gap-3">
-      <button class="btn-ghost">Cancel</button>
-      <button class="btn-primary">Confirm</button>
-    </div>
-  </div>
+	<!-- Modal container -->
+	<div
+		class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2
+              w-full max-w-md bg-bg-elevated rounded-lg shadow-lg
+              border border-border-primary p-6"
+	>
+		<!-- Header -->
+		<div class="flex items-center justify-between mb-4">
+			<h2 class="text-title">Modal Title</h2>
+			<button class="btn-ghost p-2 -m-2">
+				<X size={20} strokeWidth={1.5} />
+			</button>
+		</div>
+
+		<!-- Content -->
+		<div class="text-body text-text-secondary mb-6">Modal content goes here.</div>
+
+		<!-- Actions -->
+		<div class="flex justify-end gap-3">
+			<button class="btn-ghost">Cancel</button>
+			<button class="btn-primary">Confirm</button>
+		</div>
+	</div>
 </div>
 ```
 
 **Modal Rules:**
+
 - Subtle backdrop blur (not heavy)
 - Clean, minimal header with close button
 - Actions right-aligned, primary action last
@@ -604,21 +654,21 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 
 ```css
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  border-radius: 8px;
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 8px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 18px;
+	border-radius: 8px;
+	background: var(--bg-tertiary);
+	color: var(--text-secondary);
 }
 
 /* Colored badge (bucket) */
 .badge-bucket {
-  background: var(--bucket-color-subtle); /* 10% opacity */
-  color: var(--bucket-color);
+	background: var(--bucket-color-subtle); /* 10% opacity */
+	color: var(--bucket-color);
 }
 ```
 
@@ -626,13 +676,13 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 
 ```svelte
 <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
-  <div class="w-12 h-12 rounded-full bg-bg-tertiary flex items-center justify-center mb-4">
-    <Inbox size={24} strokeWidth={1.5} class="text-text-tertiary" />
-  </div>
-  <h3 class="text-headline text-text-primary mb-2">No emails yet</h3>
-  <p class="text-body text-text-secondary max-w-sm">
-    When you receive emails, they'll appear here.
-  </p>
+	<div class="w-12 h-12 rounded-full bg-bg-tertiary flex items-center justify-center mb-4">
+		<Inbox size={24} strokeWidth={1.5} class="text-text-tertiary" />
+	</div>
+	<h3 class="text-headline text-text-primary mb-2">No emails yet</h3>
+	<p class="text-body text-text-secondary max-w-sm">
+		When you receive emails, they'll appear here.
+	</p>
 </div>
 ```
 
@@ -649,63 +699,67 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 
 ### Duration Scale
 
-| Token | Duration | Usage |
-|-------|----------|-------|
-| `duration-instant` | 0ms | Immediate state changes |
-| `duration-fast` | 100ms | Micro-interactions, ripples |
-| `duration-normal` | 150ms | Hovers, focus states |
-| `duration-moderate` | 200ms | Reveals, small transitions |
-| `duration-slow` | 250ms | Complex transitions, modals |
-| `duration-slower` | 300ms | Page transitions (rare) |
+| Token               | Duration | Usage                       |
+| ------------------- | -------- | --------------------------- |
+| `duration-instant`  | 0ms      | Immediate state changes     |
+| `duration-fast`     | 100ms    | Micro-interactions, ripples |
+| `duration-normal`   | 150ms    | Hovers, focus states        |
+| `duration-moderate` | 200ms    | Reveals, small transitions  |
+| `duration-slow`     | 250ms    | Complex transitions, modals |
+| `duration-slower`   | 300ms    | Page transitions (rare)     |
 
 ### Easing Functions
 
-| Token | Value | Usage |
-|-------|-------|-------|
+| Token          | Value                          | Usage                     |
+| -------------- | ------------------------------ | ------------------------- |
 | `ease-default` | `cubic-bezier(0.4, 0, 0.2, 1)` | Default, most transitions |
-| `ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | Elements exiting |
-| `ease-out` | `cubic-bezier(0, 0, 0.2, 1)` | Elements entering |
-| `ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | Elements moving |
+| `ease-in`      | `cubic-bezier(0.4, 0, 1, 1)`   | Elements exiting          |
+| `ease-out`     | `cubic-bezier(0, 0, 0.2, 1)`   | Elements entering         |
+| `ease-in-out`  | `cubic-bezier(0.4, 0, 0.2, 1)` | Elements moving           |
 
 ### Common Animations
 
 ```css
 /* Fade in */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
 }
 
 /* Slide up (for toasts, modals) */
 @keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 /* Scale in (for modals, popovers) */
 @keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+	from {
+		opacity: 0;
+		transform: scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 /* Subtle hover lift */
 .hover-lift {
-  transition: transform 150ms ease;
+	transition: transform 150ms ease;
 }
 .hover-lift:hover {
-  transform: translateY(-1px);
+	transform: translateY(-1px);
 }
 ```
 
@@ -720,13 +774,13 @@ Lists rely on spacing to create separation, with minimal or no dividers.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
 }
 ```
 
@@ -738,120 +792,113 @@ Replace emojis with Lucide icons for a professional, consistent look.
 
 ### Navigation & System
 
-| Emoji | Lucide Icon | Import Name | Notes |
-|-------|-------------|-------------|-------|
-| 🏠 | Home | `Home` | Home/Dashboard |
-| 📥 | Inbox | `Inbox` | Inbox view |
-| ⚡ | Zap | `Zap` | Quick actions, automation |
-| 🔍 | Search | `Search` | Search functionality |
-| ⚙️ | Settings | `Settings` | Settings/preferences |
-| 📊 | BarChart3 | `BarChart3` | Analytics/stats |
-| 🔔 | Bell | `Bell` | Notifications |
-| 👤 | User | `User` | Profile/account |
-| 🚪 | LogOut | `LogOut` | Sign out |
-| ☀️ | Sun | `Sun` | Light mode |
-| 🌙 | Moon | `Moon` | Dark mode |
+| Emoji | Lucide Icon | Import Name | Notes                     |
+| ----- | ----------- | ----------- | ------------------------- |
+| 🏠    | Home        | `Home`      | Home/Dashboard            |
+| 📥    | Inbox       | `Inbox`     | Inbox view                |
+| ⚡    | Zap         | `Zap`       | Quick actions, automation |
+| 🔍    | Search      | `Search`    | Search functionality      |
+| ⚙️    | Settings    | `Settings`  | Settings/preferences      |
+| 📊    | BarChart3   | `BarChart3` | Analytics/stats           |
+| 🔔    | Bell        | `Bell`      | Notifications             |
+| 👤    | User        | `User`      | Profile/account           |
+| 🚪    | LogOut      | `LogOut`    | Sign out                  |
+| ☀️    | Sun         | `Sun`       | Light mode                |
+| 🌙    | Moon        | `Moon`      | Dark mode                 |
 
 ### Email & Communication
 
-| Emoji | Lucide Icon | Import Name | Notes |
-|-------|-------------|-------------|-------|
-| 📬 | Mail | `Mail` | Generic email |
-| ✉️ | MailOpen | `MailOpen` | Read email |
-| 📧 | Send | `Send` | Send/compose |
-| ↩️ | Reply | `Reply` | Reply |
-| ↪️ | Forward | `Forward` | Forward |
-| 📎 | Paperclip | `Paperclip` | Attachments |
-| ⭐ | Star | `Star` | Starred/favorite |
-| 🗑️ | Trash2 | `Trash2` | Delete |
-| 📁 | Folder | `Folder` | Folders |
-| 🏷️ | Tag | `Tag` | Labels/tags |
+| Emoji | Lucide Icon | Import Name | Notes            |
+| ----- | ----------- | ----------- | ---------------- |
+| 📬    | Mail        | `Mail`      | Generic email    |
+| ✉️    | MailOpen    | `MailOpen`  | Read email       |
+| 📧    | Send        | `Send`      | Send/compose     |
+| ↩️    | Reply       | `Reply`     | Reply            |
+| ↪️    | Forward     | `Forward`   | Forward          |
+| 📎    | Paperclip   | `Paperclip` | Attachments      |
+| ⭐    | Star        | `Star`      | Starred/favorite |
+| 🗑️    | Trash2      | `Trash2`    | Delete           |
+| 📁    | Folder      | `Folder`    | Folders          |
+| 🏷️    | Tag         | `Tag`       | Labels/tags      |
 
 ### Business & Categories
 
-| Emoji | Lucide Icon | Import Name | Notes |
-|-------|-------------|-------------|-------|
-| 🏢 | Building2 | `Building2` | Business/company |
-| 🐕 | Building | `Building` | Generic business (no dog icon) |
-| 📋 | FileText | `FileText` | Documents |
-| 📰 | Newspaper | `Newspaper` | Newsletters |
-| 🤖 | Bot | `Bot` | Automation/AI |
-| 🧾 | Receipt | `Receipt` | Receipts/invoices |
-| 👥 | Users | `Users` | Team/people |
-| 📜 | ScrollText | `ScrollText` | Legal/terms |
-| 💼 | Briefcase | `Briefcase` | Work/professional |
-| 🛒 | ShoppingCart | `ShoppingCart` | Commerce/orders |
+| Emoji | Lucide Icon  | Import Name    | Notes                          |
+| ----- | ------------ | -------------- | ------------------------------ |
+| 🏢    | Building2    | `Building2`    | Business/company               |
+| 🐕    | Building     | `Building`     | Generic business (no dog icon) |
+| 📋    | FileText     | `FileText`     | Documents                      |
+| 📰    | Newspaper    | `Newspaper`    | Newsletters                    |
+| 🤖    | Bot          | `Bot`          | Automation/AI                  |
+| 🧾    | Receipt      | `Receipt`      | Receipts/invoices              |
+| 👥    | Users        | `Users`        | Team/people                    |
+| 📜    | ScrollText   | `ScrollText`   | Legal/terms                    |
+| 💼    | Briefcase    | `Briefcase`    | Work/professional              |
+| 🛒    | ShoppingCart | `ShoppingCart` | Commerce/orders                |
 
 ### Status & Priority
 
-| Emoji | Lucide Icon | Import Name | Notes |
-|-------|-------------|-------------|-------|
-| 🔥 | AlertTriangle | `AlertTriangle` | Urgent/important |
-| 🎯 | Target | `Target` | Focus/priority |
-| ✨ | CheckCircle2 | `CheckCircle2` | Success/done |
-| ⏰ | Clock | `Clock` | Time-sensitive |
-| ⚠️ | AlertCircle | `AlertCircle` | Warning |
-| ❌ | XCircle | `XCircle` | Error/failed |
-| ℹ️ | Info | `Info` | Information |
-| 🔒 | Lock | `Lock` | Security/private |
-| 🔓 | Unlock | `Unlock` | Unlocked/public |
+| Emoji | Lucide Icon   | Import Name     | Notes            |
+| ----- | ------------- | --------------- | ---------------- |
+| 🔥    | AlertTriangle | `AlertTriangle` | Urgent/important |
+| 🎯    | Target        | `Target`        | Focus/priority   |
+| ✨    | CheckCircle2  | `CheckCircle2`  | Success/done     |
+| ⏰    | Clock         | `Clock`         | Time-sensitive   |
+| ⚠️    | AlertCircle   | `AlertCircle`   | Warning          |
+| ❌    | XCircle       | `XCircle`       | Error/failed     |
+| ℹ️    | Info          | `Info`          | Information      |
+| 🔒    | Lock          | `Lock`          | Security/private |
+| 🔓    | Unlock        | `Unlock`        | Unlocked/public  |
 
 ### Actions & UI
 
-| Emoji | Lucide Icon | Import Name | Notes |
-|-------|-------------|-------------|-------|
-| ➕ | Plus | `Plus` | Add/create |
-| ✏️ | Pencil | `Pencil` | Edit |
-| 👁️ | Eye | `Eye` | View/preview |
-| 👁️‍🗨️ | EyeOff | `EyeOff` | Hide |
-| 📋 | Copy | `Copy` | Copy to clipboard |
-| ✓ | Check | `Check` | Confirm/select |
-| ✗ | X | `X` | Close/cancel |
-| ⋯ | MoreHorizontal | `MoreHorizontal` | More options |
-| ⋮ | MoreVertical | `MoreVertical` | More options (vertical) |
-| ↗️ | ExternalLink | `ExternalLink` | Open external |
-| 🔄 | RefreshCw | `RefreshCw` | Refresh/sync |
-| ⬇️ | Download | `Download` | Download |
-| ⬆️ | Upload | `Upload` | Upload |
-| ◀ | ChevronLeft | `ChevronLeft` | Back/previous |
-| ▶ | ChevronRight | `ChevronRight` | Next |
-| ▲ | ChevronUp | `ChevronUp` | Expand up |
-| ▼ | ChevronDown | `ChevronDown` | Collapse/dropdown |
-| ↑ | ArrowUp | `ArrowUp` | Sort ascending |
-| ↓ | ArrowDown | `ArrowDown` | Sort descending |
+| Emoji | Lucide Icon    | Import Name      | Notes                   |
+| ----- | -------------- | ---------------- | ----------------------- |
+| ➕    | Plus           | `Plus`           | Add/create              |
+| ✏️    | Pencil         | `Pencil`         | Edit                    |
+| 👁️    | Eye            | `Eye`            | View/preview            |
+| 👁️‍🗨️    | EyeOff         | `EyeOff`         | Hide                    |
+| 📋    | Copy           | `Copy`           | Copy to clipboard       |
+| ✓     | Check          | `Check`          | Confirm/select          |
+| ✗     | X              | `X`              | Close/cancel            |
+| ⋯     | MoreHorizontal | `MoreHorizontal` | More options            |
+| ⋮     | MoreVertical   | `MoreVertical`   | More options (vertical) |
+| ↗️    | ExternalLink   | `ExternalLink`   | Open external           |
+| 🔄    | RefreshCw      | `RefreshCw`      | Refresh/sync            |
+| ⬇️    | Download       | `Download`       | Download                |
+| ⬆️    | Upload         | `Upload`         | Upload                  |
+| ◀     | ChevronLeft    | `ChevronLeft`    | Back/previous           |
+| ▶     | ChevronRight   | `ChevronRight`   | Next                    |
+| ▲     | ChevronUp      | `ChevronUp`      | Expand up               |
+| ▼     | ChevronDown    | `ChevronDown`    | Collapse/dropdown       |
+| ↑     | ArrowUp        | `ArrowUp`        | Sort ascending          |
+| ↓     | ArrowDown      | `ArrowDown`      | Sort descending         |
 
 ### Usage Example (Svelte)
 
 ```svelte
 <script>
-  import {
-    Home,
-    Inbox,
-    Mail,
-    Settings,
-    Search,
-    Plus,
-    Check,
-    X,
-    ChevronDown
-  } from 'lucide-svelte';
+	import { Home, Inbox, Mail, Settings, Search, Plus, Check, X, ChevronDown } from 'lucide-svelte';
 </script>
 
 <!-- Navigation item -->
-<a href="/inbox" class="flex items-center gap-2 px-3 py-2 text-text-secondary hover:text-text-primary">
-  <Inbox size={20} strokeWidth={1.5} />
-  <span>Inbox</span>
+<a
+	href="/inbox"
+	class="flex items-center gap-2 px-3 py-2 text-text-secondary hover:text-text-primary"
+>
+	<Inbox size={20} strokeWidth={1.5} />
+	<span>Inbox</span>
 </a>
 
 <!-- Button with icon -->
 <button class="btn-primary">
-  <Plus size={20} strokeWidth={1.5} />
-  Compose
+	<Plus size={20} strokeWidth={1.5} />
+	Compose
 </button>
 
 <!-- Icon-only button -->
 <button class="btn-ghost p-2" aria-label="Close">
-  <X size={20} strokeWidth={1.5} />
+	<X size={20} strokeWidth={1.5} />
 </button>
 ```
 
@@ -866,118 +913,120 @@ Add these tokens to your `tailwind.config.js`:
 ```javascript
 // tailwind.config.js
 export default {
-  theme: {
-    extend: {
-      colors: {
-        bg: {
-          primary: 'var(--bg-primary)',
-          secondary: 'var(--bg-secondary)',
-          tertiary: 'var(--bg-tertiary)',
-          elevated: 'var(--bg-elevated)',
-        },
-        text: {
-          primary: 'var(--text-primary)',
-          secondary: 'var(--text-secondary)',
-          tertiary: 'var(--text-tertiary)',
-          disabled: 'var(--text-disabled)',
-        },
-        accent: {
-          primary: '#2563EB',
-          hover: '#1D4ED8',
-          subtle: 'rgba(37, 99, 235, 0.1)',
-        },
-        border: {
-          primary: 'var(--border-primary)',
-          secondary: 'var(--border-secondary)',
-          focus: '#2563EB',
-        },
-        success: {
-          DEFAULT: '#059669',
-          subtle: 'rgba(5, 150, 105, 0.1)',
-        },
-        warning: {
-          DEFAULT: '#D97706',
-          subtle: 'rgba(217, 119, 6, 0.1)',
-        },
-        danger: {
-          DEFAULT: '#DC2626',
-          subtle: 'rgba(220, 38, 38, 0.1)',
-        },
-        // Bucket colors
-        bucket: {
-          primary: '#3B82F6',
-          httBrands: '#6366F1',
-          frenchies: '#8B5CF6',
-          lashLounge: '#EC4899',
-          bishops: '#D97706',
-          automations: '#06B6D4',
-          receipts: '#10B981',
-          newsletters: '#64748B',
-          social: '#F43F5E',
-          personal: '#14B8A6',
-          urgent: '#EF4444',
-          action: '#F97316',
-        },
-      },
-      fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'SF Mono', 'Fira Code', 'ui-monospace', 'monospace'],
-      },
-      fontSize: {
-        display: ['36px', { lineHeight: '44px', letterSpacing: '-0.025em', fontWeight: '600' }],
-        title: ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
-        headline: ['18px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '500' }],
-        body: ['15px', { lineHeight: '24px', fontWeight: '400' }],
-        'body-sm': ['14px', { lineHeight: '22px', fontWeight: '400' }],
-        caption: ['13px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '400' }],
-        overline: ['11px', { lineHeight: '16px', letterSpacing: '0.05em', fontWeight: '500' }],
-      },
-      spacing: {
-        '0': '0px',
-        '1': '4px',
-        '2': '8px',
-        '3': '12px',
-        '4': '16px',
-        '5': '20px',
-        '6': '24px',
-        '8': '32px',
-        '10': '40px',
-        '12': '48px',
-        '16': '64px',
-        '24': '96px',
-      },
-      borderRadius: {
-        none: '0px',
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '6px',
-        lg: '8px',
-        full: '9999px',
-      },
-      boxShadow: {
-        xs: '0 1px 2px rgba(0,0,0,0.04)',
-        sm: '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)',
-        DEFAULT: '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)',
-        md: '0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.03)',
-        lg: '0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.03)',
-        xl: '0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.03)',
-      },
-      transitionDuration: {
-        instant: '0ms',
-        fast: '100ms',
-        normal: '150ms',
-        moderate: '200ms',
-        slow: '250ms',
-        slower: '300ms',
-      },
-      transitionTimingFunction: {
-        DEFAULT: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        in: 'cubic-bezier(0.4, 0, 1, 1)',
-        out: 'cubic-bezier(0, 0, 0.2, 1)',
-        'in-out': 'cubic-bezier(0.4, 0, 0.2, 1)',
-      },
-    },
-  },
+	theme: {
+		extend: {
+			colors: {
+				bg: {
+					primary: 'var(--bg-primary)',
+					secondary: 'var(--bg-secondary)',
+					tertiary: 'var(--bg-tertiary)',
+					elevated: 'var(--bg-elevated)'
+				},
+				text: {
+					primary: 'var(--text-primary)',
+					secondary: 'var(--text-secondary)',
+					tertiary: 'var(--text-tertiary)',
+					disabled: 'var(--text-disabled)'
+				},
+				accent: {
+					primary: '#2563EB',
+					hover: '#1D4ED8',
+					subtle: 'rgba(37, 99, 235, 0.1)'
+				},
+				border: {
+					primary: 'var(--border-primary)',
+					secondary: 'var(--border-secondary)',
+					focus: '#2563EB'
+				},
+				success: {
+					DEFAULT: '#059669',
+					subtle: 'rgba(5, 150, 105, 0.1)'
+				},
+				warning: {
+					DEFAULT: '#D97706',
+					subtle: 'rgba(217, 119, 6, 0.1)'
+				},
+				danger: {
+					DEFAULT: '#DC2626',
+					subtle: 'rgba(220, 38, 38, 0.1)'
+				},
+				// Bucket colors
+				bucket: {
+					primary: '#3B82F6',
+					httBrands: '#6366F1',
+					frenchies: '#8B5CF6',
+					lashLounge: '#EC4899',
+					bishops: '#D97706',
+					automations: '#06B6D4',
+					receipts: '#10B981',
+					newsletters: '#64748B',
+					social: '#F43F5E',
+					personal: '#14B8A6',
+					urgent: '#EF4444',
+					action: '#F97316'
+				}
+			},
+			fontFamily: {
+				sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+				mono: ['JetBrains Mono', 'SF Mono', 'Fira Code', 'ui-monospace', 'monospace']
+			},
+			fontSize: {
+				display: ['36px', { lineHeight: '44px', letterSpacing: '-0.025em', fontWeight: '600' }],
+				title: ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+				headline: ['18px', { lineHeight: '28px', letterSpacing: '-0.015em', fontWeight: '500' }],
+				body: ['15px', { lineHeight: '24px', fontWeight: '400' }],
+				'body-sm': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+				caption: ['13px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '400' }],
+				overline: ['11px', { lineHeight: '16px', letterSpacing: '0.05em', fontWeight: '500' }]
+			},
+			spacing: {
+				0: '0px',
+				1: '4px',
+				2: '8px',
+				3: '12px',
+				4: '16px',
+				5: '20px',
+				6: '24px',
+				8: '32px',
+				10: '40px',
+				12: '48px',
+				16: '64px',
+				24: '96px'
+			},
+			borderRadius: {
+				none: '0px',
+				sm: '10px', // Small UI elements (brand guide: 10-12px)
+				DEFAULT: '12px', // Standard UI
+				md: '12px',
+				lg: '16px', // Cards (brand guide: 16-20px)
+				xl: '20px', // Large cards, modals
+				'2xl': '24px',
+				full: '9999px'
+			},
+			boxShadow: {
+				xs: '0 1px 2px rgba(0,0,0,0.04)',
+				sm: '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)',
+				DEFAULT: '0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03)',
+				md: '0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.03)',
+				lg: '0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -4px rgba(0,0,0,0.03)',
+				xl: '0 20px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.03)'
+			},
+			transitionDuration: {
+				instant: '0ms',
+				fast: '100ms',
+				normal: '150ms',
+				moderate: '200ms',
+				slow: '250ms',
+				slower: '300ms'
+			},
+			transitionTimingFunction: {
+				DEFAULT: 'cubic-bezier(0.4, 0, 0.2, 1)',
+				in: 'cubic-bezier(0.4, 0, 1, 1)',
+				out: 'cubic-bezier(0, 0, 0.2, 1)',
+				'in-out': 'cubic-bezier(0.4, 0, 0.2, 1)'
+			}
+		}
+	}
 };
 ```
 
@@ -985,39 +1034,39 @@ export default {
 
 ```css
 :root {
-  /* Backgrounds */
-  --bg-primary: #FFFFFF;
-  --bg-secondary: #FAFBFC;
-  --bg-tertiary: #F4F5F7;
-  --bg-elevated: #FFFFFF;
-  
-  /* Text */
-  --text-primary: #111827;
-  --text-secondary: #6B7280;
-  --text-tertiary: #9CA3AF;
-  --text-disabled: #D1D5DB;
-  
-  /* Borders */
-  --border-primary: #E5E7EB;
-  --border-secondary: #F3F4F6;
+	/* Backgrounds */
+	--bg-primary: #ffffff;
+	--bg-secondary: #fafbfc;
+	--bg-tertiary: #f4f5f7;
+	--bg-elevated: #ffffff;
+
+	/* Text */
+	--text-primary: #111827;
+	--text-secondary: #6b7280;
+	--text-tertiary: #9ca3af;
+	--text-disabled: #d1d5db;
+
+	/* Borders */
+	--border-primary: #e5e7eb;
+	--border-secondary: #f3f4f6;
 }
 
 .dark {
-  /* Backgrounds */
-  --bg-primary: #09090B;
-  --bg-secondary: #18181B;
-  --bg-tertiary: #27272A;
-  --bg-elevated: #1F1F23;
-  
-  /* Text */
-  --text-primary: #F9FAFB;
-  --text-secondary: #9CA3AF;
-  --text-tertiary: #6B7280;
-  --text-disabled: #4B5563;
-  
-  /* Borders */
-  --border-primary: #27272A;
-  --border-secondary: #1F1F23;
+	/* Backgrounds */
+	--bg-primary: #09090b;
+	--bg-secondary: #18181b;
+	--bg-tertiary: #27272a;
+	--bg-elevated: #1f1f23;
+
+	/* Text */
+	--text-primary: #f9fafb;
+	--text-secondary: #9ca3af;
+	--text-tertiary: #6b7280;
+	--text-disabled: #4b5563;
+
+	/* Borders */
+	--border-primary: #27272a;
+	--border-secondary: #1f1f23;
 }
 ```
 
@@ -1039,12 +1088,12 @@ export default {
 │                            Caption: 13/20 0.01em 400       │
 │                            Overline: 11/16 0.05em 500 UC   │
 │                                                             │
-│  SPACING                    RADIUS                          │
-│  ───────                    ──────                          │
-│  4, 8, 12, 16, 24,         None: 0px                       │
-│  32, 48, 64, 96            Small: 4px                      │
-│  Base unit: 4px            Medium: 6px (default)           │
-│                            Large: 8px                       │
+│  SPACING                    RADIUS (Brand Guide)            │
+│  ───────                    ──────────────────              │
+│  4, 8, 12, 16, 24,         Small UI: 10-12px               │
+│  32, 48, 64, 96            Cards: 16-20px                  │
+│  Base unit: 4px            sm: 10px, DEFAULT: 12px         │
+│                            lg: 16px, xl: 20px              │
 │                            Full: 9999px                     │
 │                                                             │
 │  ANIMATIONS                 ICONS                           │
@@ -1063,10 +1112,10 @@ export default {
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|--------|
-| 1.0.0 | 2024 | Initial design system document |
+| Version | Date | Changes                        |
+| ------- | ---- | ------------------------------ |
+| 1.0.0   | 2024 | Initial design system document |
 
 ---
 
-*This document is the source of truth for Mysa Mail's visual design. When in doubt, refer back here. When proposing changes, update this document first.*
+_This document is the source of truth for Mysa Mail's visual design. When in doubt, refer back here. When proposing changes, update this document first._

@@ -9,23 +9,23 @@ Modules:
 """
 
 from mysa_mail.storage.database import (
+    AuditLog,
     Base,
     InboxIndex,
+    PendingApprovalDB,
     RuleDB,
     SubscriptionCardDB,
-    PendingApprovalDB,
-    AuditLog,
     get_session,
     init_db,
 )
 from mysa_mail.storage.inbox_index import (
+    DomainStats,
+    InboxAnalytics,
     InboxIndexService,
     SenderStats,
-    DomainStats,
+    SenderType,
     ThreadInfo,
     ThreadState,
-    SenderType,
-    InboxAnalytics,
 )
 
 __all__ = [

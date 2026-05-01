@@ -18,7 +18,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from mysa_mail.api.deps import AuthDep, GraphDep
+from mysa_mail.api.deps import GraphDep
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -161,8 +161,49 @@ async def list_groups(
         logger.error("Failed to list groups", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch groups: {e}",
+            detail="Failed to fetch groups. Please try again.",
+        ) from e
+
+
+# NOTE: /search-all MUST come before /{group_id} to avoid route shadowing!
+@router.get("/search-all", response_model=UnifiedSearchResultResponse)
+async def search_all(
+    graph: GraphDep,
+    q: str = Query(..., min_length=2, description="Search query"),
+    inbox_limit: int = Query(default=25, ge=1, le=100, description="Max inbox results"),
+    group_limit: int = Query(default=10, ge=1, le=50, description="Max results per group"),
+) -> UnifiedSearchResultResponse:
+    """Search across inbox and all M365 Groups.
+
+    Performs a unified search across the user's personal inbox and
+    all group mailboxes they have access to.
+    """
+    try:
+        result = await graph.search_all(
+            query=q,
+            inbox_limit=inbox_limit,
+            group_limit=group_limit,
         )
+
+        return UnifiedSearchResultResponse(
+            query=result.query,
+            total_results=result.total_results,
+            inbox_count=result.inbox_count,
+            group_count=result.group_count,
+            inbox_results=result.inbox_results,
+            group_results=result.group_results,
+            searched_groups=result.searched_groups,
+            search_duration_ms=result.search_duration_ms,
+        )
+
+    except Exception as e:
+        # Log full error details server-side only
+        logger.error("Unified search failed", query=q, error=str(e))
+        # Return generic message to client - don't expose exception details
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Search failed. Please try again later.",
+        ) from e
 
 
 @router.get("/{group_id}", response_model=GroupResponse)
@@ -240,8 +281,8 @@ async def get_group_conversations(
         )
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch conversations: {e}",
-        )
+            detail="Failed to fetch conversations. Please try again.",
+        ) from e
 
 
 @router.get(
@@ -259,9 +300,7 @@ async def get_conversation_threads(
     Returns threads with post counts.
     """
     try:
-        threads = await graph.get_group_threads(
-            group_id, conversation_id, limit=limit
-        )
+        threads = await graph.get_group_threads(group_id, conversation_id, limit=limit)
 
         return ThreadListResponse(
             group_id=group_id,
@@ -282,16 +321,18 @@ async def get_conversation_threads(
         )
 
     except Exception as e:
+        # Log full error details server-side only
         logger.error(
             "Failed to get threads",
             group_id=group_id,
             conversation_id=conversation_id,
             error=str(e),
         )
+        # Return generic message to client - don't expose exception details
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to fetch threads: {e}",
-        )
+            detail="Failed to fetch threads. Please try again later.",
+        ) from e
 
 
 @router.get("/{group_id}/search", response_model=ConversationListResponse)
@@ -333,51 +374,15 @@ async def search_group(
         )
 
     except Exception as e:
+        # Log full error details server-side only
         logger.error(
             "Failed to search group",
             group_id=group_id,
             query=q,
             error=str(e),
         )
+        # Return generic message to client - don't expose exception details
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Search failed: {e}",
-        )
-
-
-@router.get("/search-all", response_model=UnifiedSearchResultResponse)
-async def search_all(
-    graph: GraphDep,
-    q: str = Query(..., min_length=2, description="Search query"),
-    inbox_limit: int = Query(default=25, ge=1, le=100, description="Max inbox results"),
-    group_limit: int = Query(default=10, ge=1, le=50, description="Max results per group"),
-) -> UnifiedSearchResultResponse:
-    """Search across inbox and all M365 Groups.
-
-    Performs a unified search across the user's personal inbox and
-    all group mailboxes they have access to.
-    """
-    try:
-        result = await graph.search_all(
-            query=q,
-            inbox_limit=inbox_limit,
-            group_limit=group_limit,
-        )
-
-        return UnifiedSearchResultResponse(
-            query=result.query,
-            total_results=result.total_results,
-            inbox_count=result.inbox_count,
-            group_count=result.group_count,
-            inbox_results=result.inbox_results,
-            group_results=result.group_results,
-            searched_groups=result.searched_groups,
-            search_duration_ms=result.search_duration_ms,
-        )
-
-    except Exception as e:
-        logger.error("Unified search failed", query=q, error=str(e))
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Search failed: {e}",
-        )
+            detail="Search failed. Please try again later.",
+        ) from e

@@ -4,9 +4,9 @@ This module provides endpoints for searching emails using
 Microsoft Graph's search capabilities.
 """
 
-from typing import Any
+import re
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import GraphDep, OrchestratorDep
@@ -14,6 +14,38 @@ from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/search")
+
+# Safe characters for KQL values - alphanumeric, @, ., -, _, space
+KQL_SAFE_PATTERN = re.compile(r"^[\w@.\-\s]+$")
+
+
+def sanitize_kql_value(value: str) -> str:
+    """Sanitize user input for KQL (Keyword Query Language) queries.
+
+    Removes or escapes characters that could be used for KQL injection.
+    KQL special characters include: *, ?, :, ", <, >, |, \\, (, )
+
+    Args:
+        value: The user input to sanitize.
+
+    Returns:
+        Sanitized string safe for use in KQL queries.
+
+    Raises:
+        HTTPException: If the query is empty or contains only invalid characters.
+    """
+    if not value:
+        raise HTTPException(status_code=400, detail="Search query cannot be empty")
+
+    # For email addresses and simple strings, validate characters
+    if not KQL_SAFE_PATTERN.match(value):
+        # Remove dangerous KQL operators and special characters
+        sanitized = re.sub(r'[*?:"<>|\\\\()]', "", value)
+        if not sanitized.strip():
+            raise HTTPException(status_code=400, detail="Invalid search query characters")
+        return sanitized.strip()
+
+    return value.strip()
 
 
 class SearchResult(BaseModel):
@@ -60,7 +92,8 @@ async def search_emails(
     """
     logger.info("Searching emails", query=q, limit=limit)
 
-    messages = await graph.search_messages(q, limit=limit)
+    safe_query = sanitize_kql_value(q)
+    messages = await graph.search_messages(safe_query, limit=limit)
 
     results: list[SearchResult] = []
     for message in messages:
@@ -110,7 +143,9 @@ async def search_by_sender(
     Returns:
         SearchResponse with emails from sender.
     """
-    query = f"from:{sender}"
+    # Sanitize sender input to prevent KQL injection
+    safe_sender = sanitize_kql_value(sender)
+    query = f'from:"{safe_sender}"'
     messages = await graph.search_messages(query, limit=limit)
 
     results = [
@@ -149,7 +184,9 @@ async def search_by_subject(
     Returns:
         SearchResponse with matching emails.
     """
-    query = f"subject:{subject}"
+    # Sanitize subject to prevent KQL injection
+    safe_subject = sanitize_kql_value(subject)
+    query = f"subject:{safe_subject}"
     messages = await graph.search_messages(query, limit=limit)
 
     results = [

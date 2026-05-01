@@ -2,9 +2,7 @@
 import type { PageLoad } from './$types';
 import { getMessages } from '$lib/api/endpoints/messages';
 import type { ClassifiedMessage, StorageBucket } from '$lib/types/api';
-
-/** Alert keywords to flag emails that need attention */
-const ALERT_KEYWORDS = ['error', 'failed', 'warning', 'alert', 'urgent', 'failure', 'critical'];
+import { countTodayMessages, estimateTimeSaved } from './utils';
 
 export interface AutomationsPageData {
 	needsReviewMessages: ClassifiedMessage[];
@@ -15,28 +13,6 @@ export interface AutomationsPageData {
 		timeSavedMinutes: number;
 	};
 	error?: string;
-}
-
-/** Check if a message contains alert keywords */
-function hasAlertKeywords(message: ClassifiedMessage): boolean {
-	const searchText = `${message.subject} ${message.bodyPreview}`.toLowerCase();
-	return ALERT_KEYWORDS.some(keyword => searchText.includes(keyword));
-}
-
-/** Count messages received today */
-function countTodayMessages(messages: ClassifiedMessage[]): number {
-	const today = new Date();
-	today.setHours(0, 0, 0, 0);
-	
-	return messages.filter(msg => {
-		const msgDate = new Date(msg.receivedDateTime);
-		return msgDate >= today;
-	}).length;
-}
-
-/** Estimate time saved (30 seconds per auto-routed email) */
-function estimateTimeSaved(totalMessages: number): number {
-	return Math.round(totalMessages * 0.5); // 30 seconds = 0.5 minutes per email
 }
 
 export const load: PageLoad = async (): Promise<AutomationsPageData> => {
@@ -75,7 +51,7 @@ export const load: PageLoad = async (): Promise<AutomationsPageData> => {
 		};
 	} catch (error) {
 		console.error('Failed to load automations:', error);
-		
+
 		// Return empty data on error - page will handle empty state
 		return {
 			needsReviewMessages: [],
@@ -89,5 +65,3 @@ export const load: PageLoad = async (): Promise<AutomationsPageData> => {
 		};
 	}
 };
-
-export { hasAlertKeywords };

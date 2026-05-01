@@ -6,14 +6,13 @@ updating, and organizing individual emails.
 ⚠️  SAFETY: No send or permanent delete operations are exposed.
 """
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import GraphDep, OrchestratorDep
-from mysa_mail.models.bucket import ActionBucket, StorageBucket
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -400,10 +399,12 @@ async def delete_message(
             "action": "moved_to_deleted_items",
         }
     except Exception as e:
+        # Log full error details server-side only
         logger.warning("Failed to delete message", message_id=message_id, error=str(e))
+        # Return generic message to client - don't expose exception details
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to delete message: {str(e)}",
+            detail="Failed to delete message. Please try again later.",
         ) from e
 
 
@@ -482,7 +483,7 @@ async def batch_action(
 
         except Exception as e:
             failed += 1
-            errors.append({"message_id": message_id, "error": str(e)})
+            errors.append({"message_id": message_id, "error_code": "PROCESSING_FAILED"})
             logger.warning(
                 "Batch action failed for message",
                 message_id=message_id,
@@ -556,13 +557,15 @@ async def get_message_thread(
 
         # Get all messages in the conversation
         thread_messages = await graph.get_thread_messages(msg.conversation_id)
-        
+
         response_messages: list[MessageResponse] = []
         for thread_msg in thread_messages:
             classification = None
             if classify:
                 classification = await orchestrator.classify(thread_msg)
-            response_messages.append(_message_to_response(thread_msg, classification=classification))
+            response_messages.append(
+                _message_to_response(thread_msg, classification=classification)
+            )
 
         logger.info("Fetched thread", message_id=message_id, thread_count=len(response_messages))
         return response_messages

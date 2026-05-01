@@ -1,10 +1,9 @@
-import { rulesStore } from '$lib/stores/rules';
+// Disable SSR for this page - rules are loaded client-side via the store
+export const ssr = false;
 
-export async function load() {
-	// Load rules on page load
-	// The store handles the actual API call and state management
-	await rulesStore.load();
-
+export function load() {
+	// Rules are loaded client-side in onMount via rulesStore.load()
+	// This just provides metadata for the page
 	return {
 		meta: {
 			title: 'Rules',

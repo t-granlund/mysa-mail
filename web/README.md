@@ -6,37 +6,37 @@ Modern SvelteKit frontend for Mysa Mail - find your calm in the chaos. An intell
 
 ## Tech Stack
 
-| Layer | Technology | Version |
-|-------|------------|--------|
-| **Framework** | SvelteKit | 2.x |
-| **Language** | TypeScript | 5.x |
-| **Styling** | Tailwind CSS | 3.x |
-| **Icons** | Lucide Svelte | 100+ icons |
-| **State** | Svelte Stores | Built-in |
-| **Auth** | MSAL.js | 3.x |
+| Layer         | Technology    | Version    |
+| ------------- | ------------- | ---------- |
+| **Framework** | SvelteKit     | 2.x        |
+| **Language**  | TypeScript    | 5.x        |
+| **Styling**   | Tailwind CSS  | 3.x        |
+| **Icons**     | Lucide Svelte | 100+ icons |
+| **State**     | Svelte Stores | Built-in   |
+| **Auth**      | MSAL.js       | 3.x        |
 
 ---
 
 ## Pages
 
-| Route | Description | Features |
-|-------|-------------|----------|
-| `/` | Dashboard | Widgets, stats, quick actions |
-| `/triage` | Triage Queue | Bulk actions, keyboard nav, undo |
-| `/messages/[id]` | Message Detail | Thread view, reply, attachments |
-| `/automations` | Automated Emails | Tabs, filters, quick actions |
-| `/receipts` | Receipts & Invoices | Merchant detection, amount extraction |
-| `/subscriptions` | Subscription Management | Keep/unsubscribe, bulk actions |
-| `/rules` | Email Routing Rules | Create, edit, toggle, delete |
-| `/search` | Full-text Search | Filters, real-time results |
-| `/groups` | Microsoft 365 Groups | Conversation timeline |
-| `/groups/[id]` | Group Detail | Participants, messages |
-| `/buckets` | Bucket Overview | All bucket cards |
-| `/buckets/[bucket]` | Bucket Detail | Filtered email list |
-| `/changelog` | Change History | Undo center, filters |
-| `/inbox` | Inbox View | All emails |
-| `/login` | Authentication | MSAL login flow |
-| `/components` | Component Showcase | Dev tool |
+| Route               | Description             | Features                              |
+| ------------------- | ----------------------- | ------------------------------------- |
+| `/`                 | Dashboard               | Widgets, stats, quick actions         |
+| `/triage`           | Triage Queue            | Bulk actions, keyboard nav, undo      |
+| `/messages/[id]`    | Message Detail          | Thread view, reply, attachments       |
+| `/automations`      | Automated Emails        | Tabs, filters, quick actions          |
+| `/receipts`         | Receipts & Invoices     | Merchant detection, amount extraction |
+| `/subscriptions`    | Subscription Management | Keep/unsubscribe, bulk actions        |
+| `/rules`            | Email Routing Rules     | Create, edit, toggle, delete          |
+| `/search`           | Full-text Search        | Filters, real-time results            |
+| `/groups`           | Microsoft 365 Groups    | Conversation timeline                 |
+| `/groups/[id]`      | Group Detail            | Participants, messages                |
+| `/buckets`          | Bucket Overview         | All bucket cards                      |
+| `/buckets/[bucket]` | Bucket Detail           | Filtered email list                   |
+| `/changelog`        | Change History          | Undo center, filters                  |
+| `/inbox`            | Inbox View              | All emails                            |
+| `/login`            | Authentication          | MSAL login flow                       |
+| `/components`       | Component Showcase      | Dev tool                              |
 
 ---
 
@@ -45,6 +45,7 @@ Modern SvelteKit frontend for Mysa Mail - find your calm in the chaos. An intell
 ### 🎭 Demo Mode
 
 Automatically activates when the API is unavailable:
+
 - Centralized demo data in `src/lib/api/demoData.ts`
 - ~50 realistic demo messages per category
 - DemoModeBanner component shows status
@@ -53,6 +54,7 @@ Automatically activates when the API is unavailable:
 ### 🌙 Dark Mode
 
 Full dark mode support with design system tokens:
+
 - Toggle in header (sun/moon icon)
 - Persists to localStorage
 - Respects system preference when set to "system"
@@ -60,19 +62,20 @@ Full dark mode support with design system tokens:
 
 ### ⌨️ Keyboard Navigation
 
-| Category | Shortcuts |
-|----------|-----------|
-| **Navigation** | `g d` (dashboard), `g t` (triage), `g r` (rules), etc. |
-| **Lists** | `j`/`k` (up/down), `x` (select), `Enter` (open) |
-| **Triage** | `a` (accept), `s` (skip), `c` (reclassify), `u` (undo) |
-| **Message** | `r` (reply), `f` (forward), `e` (archive), `#` (delete) |
-| **Global** | `?` (shortcuts), `/` (search), `Cmd+K` (command palette) |
+| Category       | Shortcuts                                                |
+| -------------- | -------------------------------------------------------- |
+| **Navigation** | `g d` (dashboard), `g t` (triage), `g r` (rules), etc.   |
+| **Lists**      | `j`/`k` (up/down), `x` (select), `Enter` (open)          |
+| **Triage**     | `a` (accept), `s` (skip), `c` (reclassify), `u` (undo)   |
+| **Message**    | `r` (reply), `f` (forward), `e` (archive), `#` (delete)  |
+| **Global**     | `?` (shortcuts), `/` (search), `Cmd+K` (command palette) |
 
 Press `?` on any page to see all shortcuts.
 
 ### ♿ Accessibility
 
 WCAG 2.1 AA compliant:
+
 - 44px minimum touch targets
 - ARIA labels on all icon-only buttons
 - Focus management in modals
@@ -108,14 +111,14 @@ The app will be available at [http://localhost:5173](http://localhost:5173)
 
 ### Available Scripts
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with HMR |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build locally |
-| `npm run check` | Run SvelteKit sync + TypeScript checks |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format code with Prettier |
+| Command           | Description                            |
+| ----------------- | -------------------------------------- |
+| `npm run dev`     | Start development server with HMR      |
+| `npm run build`   | Build for production                   |
+| `npm run preview` | Preview production build locally       |
+| `npm run check`   | Run SvelteKit sync + TypeScript checks |
+| `npm run lint`    | Run ESLint                             |
+| `npm run format`  | Format code with Prettier              |
 
 ### TypeScript
 
@@ -139,6 +142,7 @@ npx ts-node scripts/qa-checklist.ts
 ```
 
 Checks for:
+
 - Route accessibility
 - Component existence
 - TypeScript compilation
@@ -147,6 +151,7 @@ Checks for:
 ### Manual Testing
 
 See `QA_CHECKLIST.md` for comprehensive manual testing procedures including:
+
 - Page-by-page testing
 - Keyboard shortcut verification
 - Dark mode testing
@@ -229,6 +234,7 @@ Icons:      Lucide @ 20px, 1.5px stroke
 ### UI Components (`lib/components/ui/`)
 
 Base primitives used throughout the app:
+
 - `Button.svelte` - Primary, secondary, ghost, destructive variants
 - `Badge.svelte` - Tags and status indicators
 - `Card.svelte` - Container component
@@ -241,6 +247,7 @@ Base primitives used throughout the app:
 ### Feature Components
 
 Domain-specific components organized by feature:
+
 - `triage/` - TriageRow, TriageList, BucketPickerModal
 - `message/` - MessageHeader, ThreadView, AttachmentList
 - `rules/` - RuleCard, RuleModal, RuleCriteriaBuilder
@@ -250,6 +257,7 @@ Domain-specific components organized by feature:
 ### Store Pattern
 
 Svelte stores for state management:
+
 ```typescript
 // Example: triage store
 import { writable, derived } from 'svelte/store';
@@ -257,8 +265,8 @@ import { writable, derived } from 'svelte/store';
 export const triageItems = writable<TriageItem[]>([]);
 export const selectedIds = writable<Set<string>>(new Set());
 export const triageStats = derived(triageItems, ($items) => ({
-  total: $items.length,
-  pending: $items.filter(i => !i.processed).length
+	total: $items.length,
+	pending: $items.filter((i) => !i.processed).length
 }));
 ```
 
@@ -279,6 +287,7 @@ PUBLIC_MSAL_REDIRECT_URI=http://localhost:5173
 ## Deployment
 
 See `DEPLOYMENT.md` for full deployment guide including:
+
 - Docker setup
 - Vercel deployment
 - Environment configuration

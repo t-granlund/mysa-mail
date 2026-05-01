@@ -14,7 +14,7 @@ Example:
 """
 
 from datetime import UTC, datetime
-from enum import StrEnum, auto
+from enum import StrEnum
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -123,16 +123,12 @@ class M365Group(BaseModel):
         # Parse timestamps
         created_str = data.get("createdDateTime")
         created_at = (
-            datetime.fromisoformat(str(created_str).replace("Z", "+00:00"))
-            if created_str
-            else None
+            datetime.fromisoformat(str(created_str).replace("Z", "+00:00")) if created_str else None
         )
 
         renewed_str = data.get("renewedDateTime")
         renewed_at = (
-            datetime.fromisoformat(str(renewed_str).replace("Z", "+00:00"))
-            if renewed_str
-            else None
+            datetime.fromisoformat(str(renewed_str).replace("Z", "+00:00")) if renewed_str else None
         )
 
         # Parse visibility

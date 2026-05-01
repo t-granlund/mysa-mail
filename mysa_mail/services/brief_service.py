@@ -11,10 +11,8 @@ Example:
     >>> print(f"Action required: {len(brief.action_required)} items")
 """
 
-from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
-from uuid import UUID
 
 from pydantic import BaseModel, Field
 
@@ -22,12 +20,12 @@ from mysa_mail.models.bucket import ActionBucket, StorageBucket
 from mysa_mail.models.classification import ClassificationResult
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.models.subscription import SubscriptionCard, SubscriptionStatus
-from mysa_mail.rules.change_set import ChangeSet
 from mysa_mail.utils.logging import get_logger
 
 if TYPE_CHECKING:
     from mysa_mail.classifiers.orchestrator import ClassificationOrchestrator
     from mysa_mail.services.graph_client import GraphClient
+    from mysa_mail.services.output_formatter import ActionPriority, MysaMailOutput
     from mysa_mail.workflows.approval import ApprovalWorkflow
     from mysa_mail.workflows.subscription_manager import SubscriptionManager
 
@@ -103,7 +101,9 @@ class EmailSummary(BaseModel):
             storage_bucket=classification.storage_bucket.value,
             action_buckets=[ab.value for ab in classification.action_buckets],
             confidence=classification.confidence,
-            reason=classification.primary_reason.display_name if classification.primary_reason else "",
+            reason=(
+                classification.primary_reason.display_name if classification.primary_reason else ""
+            ),
             is_read=message.is_read,
             has_attachments=message.has_attachments,
             importance=message.importance,
@@ -205,11 +205,7 @@ class DailyBrief(BaseModel):
     @property
     def total_needs_attention(self) -> int:
         """Total items needing attention."""
-        return (
-            len(self.action_required)
-            + len(self.urgent)
-            + len(self.pending_approvals)
-        )
+        return len(self.action_required) + len(self.urgent) + len(self.pending_approvals)
 
     @property
     def has_urgent_items(self) -> bool:
@@ -436,7 +432,9 @@ class BriefService:
             reason = f"Moderate engagement - {card.read_rate:.0f}% read rate"
         elif card.message_count >= 5 and card.read_rate < 20:
             recommendation = "unsubscribe"
-            reason = f"Low engagement - only {card.read_rate:.0f}% read over {card.message_count} emails"
+            reason = (
+                f"Low engagement - only {card.read_rate:.0f}% read over {card.message_count} emails"
+            )
         else:
             recommendation = "review"
             reason = "Not enough data yet - needs more emails to assess"
@@ -472,9 +470,7 @@ class BriefService:
                 ActionBucket.URGENT in classification.action_buckets
                 or ActionBucket.ACTION_REQUIRED in classification.action_buckets
             ):
-                summary = EmailSummary.from_message_and_classification(
-                    message, classification
-                )
+                summary = EmailSummary.from_message_and_classification(message, classification)
                 action_items.append(summary)
 
                 if len(action_items) >= limit:
@@ -536,19 +532,22 @@ class BriefService:
         Returns:
             Complete MysaMailOutput with all sections populated.
         """
+        from collections import defaultdict
+
+        from mysa_mail.rules.change_set import MatchingCriteria, RuleProposal
         from mysa_mail.services.output_formatter import (
-            MysaMailOutput,
-            OutputFormatter,
             ActionItem,
             ActionPriority,
-            Summary,
-            SubscriptionRecommendation as SubRec,
-            AutomationSummary,
             ApprovalItem,
+            AutomationSummary,
+            MysaMailOutput,
+            OutputFormatter,
+            Summary,
+        )
+        from mysa_mail.services.output_formatter import (
+            SubscriptionRecommendation as SubRec,
         )
         from mysa_mail.storage.inbox_index import InboxIndexService
-        from mysa_mail.rules.change_set import RuleProposal, MatchingCriteria
-        from collections import defaultdict
 
         formatter = OutputFormatter()
         formatter.start_timing()
@@ -570,18 +569,18 @@ class BriefService:
                 groups = await self.graph_client.get_my_groups(limit=10)
                 for group in groups[:5]:  # Limit to top 5 groups
                     try:
-                        convos = await self.graph_client.get_group_conversations(
-                            group.id, limit=10
-                        )
+                        convos = await self.graph_client.get_group_conversations(group.id, limit=10)
                         for conv in convos:
-                            group_messages.append({
-                                "group_id": group.id,
-                                "group_name": group.display_name,
-                                "topic": conv.topic,
-                                "preview": conv.preview,
-                                "last_delivered": conv.last_delivered_at,
-                                "senders": conv.unique_senders,
-                            })
+                            group_messages.append(
+                                {
+                                    "group_id": group.id,
+                                    "group_name": group.display_name,
+                                    "topic": conv.topic,
+                                    "preview": conv.preview,
+                                    "last_delivered": conv.last_delivered_at,
+                                    "senders": conv.unique_senders,
+                                }
+                            )
                     except Exception as e:
                         logger.warning(
                             "Failed to fetch group conversations",
@@ -677,9 +676,7 @@ class BriefService:
                 )
 
         # Sort action items by priority
-        action_items.sort(
-            key=lambda a: (list(ActionPriority).index(a.priority), -a.age_hours)
-        )
+        action_items.sort(key=lambda a: (list(ActionPriority).index(a.priority), -a.age_hours))
 
         # Get owed replies and waiting on from inbox index
         owed_replies = await inbox_index.get_owed_replies()
@@ -778,13 +775,9 @@ class BriefService:
             subscription_summary={
                 "total": len(subscription_recs),
                 "to_unsubscribe": sum(
-                    1 for s in subscription_recs
-                    if s.suggested_action.value == "unsubscribe"
+                    1 for s in subscription_recs if s.suggested_action.value == "unsubscribe"
                 ),
-                "to_keep": sum(
-                    1 for s in subscription_recs
-                    if s.suggested_action.value == "keep"
-                ),
+                "to_keep": sum(1 for s in subscription_recs if s.suggested_action.value == "keep"),
             },
             automations=automation_summary,
             proposed_changes=proposed_changes,

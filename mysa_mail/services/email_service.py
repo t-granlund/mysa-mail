@@ -16,13 +16,13 @@ Example:
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
-from enum import StrEnum, auto
+from datetime import datetime
+from enum import StrEnum
 from typing import Any
 
 import httpx
 
-from mysa_mail.models.email import EmailAddress, EmailMessage
+from mysa_mail.models.email import EmailMessage
 from mysa_mail.services.auth import AuthService
 from mysa_mail.utils.logging import get_logger
 
@@ -532,14 +532,8 @@ class EmailService:
             Created draft EmailMessage.
         """
         # Build recipients
-        to_list = [
-            {"emailAddress": {"address": email}}
-            for email in to_recipients
-        ]
-        cc_list = [
-            {"emailAddress": {"address": email}}
-            for email in (cc_recipients or [])
-        ]
+        to_list = [{"emailAddress": {"address": email}} for email in to_recipients]
+        cc_list = [{"emailAddress": {"address": email}} for email in (cc_recipients or [])]
 
         message_data: dict[str, Any] = {
             "subject": subject,

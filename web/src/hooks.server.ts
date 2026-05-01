@@ -26,15 +26,15 @@ const securityHeaders = {
 	'Content-Security-Policy': [
 		"default-src 'self'",
 		"script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-eval needed for some Svelte features in dev
-		"style-src 'self' 'unsafe-inline'",
+		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
 		"img-src 'self' data: https: blob:",
-		"font-src 'self' data:",
-		"connect-src 'self' https: wss:",
+		"font-src 'self' data: https://fonts.gstatic.com",
+		"connect-src 'self' https: wss: http://localhost:* ws://localhost:*",
 		"frame-ancestors 'none'",
 		"base-uri 'self'",
 		"form-action 'self'",
 		"object-src 'none'", // Prevent Flash/Java plugins
-		"upgrade-insecure-requests" // Force HTTPS for subresources
+		'upgrade-insecure-requests' // Force HTTPS for subresources
 	].join('; '),
 
 	/**

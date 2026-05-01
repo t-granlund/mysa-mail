@@ -18,15 +18,15 @@ Or use dependency injection:
 """
 
 from mysa_mail.api.deps import (
+    AuthDep,
+    BriefServiceDep,
+    EmailServiceDep,
     GraphDep,
     OrchestratorDep,
+    RuleEngineDep,
     SessionDep,
     SettingsDep,
-    AuthDep,
-    RuleEngineDep,
     SubscriptionManagerDep,
-    EmailServiceDep,
-    BriefServiceDep,
 )
 
 __all__ = [
@@ -45,11 +45,12 @@ __all__ = [
 
 def get_app():
     """Get the FastAPI application instance.
-    
+
     This is a function to avoid circular imports.
-    
+
     Returns:
         FastAPI application instance.
     """
     from mysa_mail.main import app
+
     return app

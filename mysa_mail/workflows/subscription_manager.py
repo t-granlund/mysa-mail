@@ -1,7 +1,15 @@
-"""Subscription management workflow.
+"""Durable subscription management workflow.
 
-This module provides workflows for tracking, reviewing, and managing
-email subscriptions including newsletters and marketing emails.
+This module manages email subscription cards (newsletters, marketing
+emails, automated notifications). State is persisted to the
+``subscription_cards`` table so cards survive process restarts —
+the previous in-memory ``self._cards`` dict silently dropped every
+card whenever the server bounced.
+
+Phase 3 of ``DBOS_MIGRATION_PLAN.md``. The ``unsubscribe`` action,
+which has external-side-effect potential (clicking a List-Unsubscribe
+URL), is structured as a DBOS workflow so that retries are safe and
+restarts mid-flight resume cleanly.
 
 Example:
     >>> manager = SubscriptionManager()
@@ -9,8 +17,10 @@ Example:
     >>> await manager.keep_subscription(card.id)
 """
 
-from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
+
+from sqlalchemy import select
 
 from mysa_mail.models.classification import SignalMatch
 from mysa_mail.models.email import EmailMessage
@@ -20,86 +30,162 @@ from mysa_mail.models.subscription import (
     SubscriptionStatus,
     SubscriptionSummary,
 )
+from mysa_mail.storage.database import SubscriptionCardDB, get_session
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
 
+# =============================================================================
+# Helpers
+# =============================================================================
+
+
+def _record_to_model(rec: SubscriptionCardDB) -> SubscriptionCard:
+    """Reconstruct a ``SubscriptionCard`` from a DB row.
+
+    Prefers the ``payload`` JSON blob (full Pydantic model) when present,
+    falling back to the indexed columns for backwards-compatibility with
+    rows written before the ``payload`` column existed.
+    """
+    if rec.payload:
+        return SubscriptionCard.model_validate(rec.payload)
+
+    # Fallback: synthesize from indexed columns. Only fires for rows
+    # written before the JSON-payload migration.
+    return SubscriptionCard(
+        id=UUID(rec.id),
+        sender_domain=rec.sender_domain,
+        sender_email=rec.sender_email,
+        display_name=rec.display_name,
+        description=rec.description,
+        status=SubscriptionStatus(rec.status),
+        frequency=SubscriptionFrequency(rec.frequency),
+        message_count=rec.message_count,
+        unread_count=rec.unread_count,
+        engagement_score=rec.engagement_score,
+        first_seen_at=rec.first_seen_at,
+        last_seen_at=rec.last_seen_at,
+        last_opened_at=rec.last_opened_at,
+        status_changed_at=rec.status_changed_at,
+        unsubscribe_link=rec.unsubscribe_link,
+        sample_subjects=rec.sample_subjects or [],
+        tags=rec.tags or [],
+    )
+
+
+def _model_to_record_kwargs(card: SubscriptionCard) -> dict[str, Any]:
+    """Serialize a ``SubscriptionCard`` into kwargs for ``SubscriptionCardDB``.
+
+    Keeps indexed projections in sync with the JSON payload so filter
+    queries (by status, sender_email, etc.) stay correct.
+    """
+    # `mode="json"` ensures UUIDs / datetimes / enums become primitives
+    # safe for the JSON column.
+    payload = card.model_dump(mode="json")
+    return {
+        "id": str(card.id),
+        "sender_domain": card.sender_domain,
+        "sender_email": card.sender_email,
+        "display_name": card.display_name,
+        "description": card.description,
+        "status": card.status.value,
+        "frequency": card.frequency.value,
+        "message_count": card.message_count,
+        "unread_count": card.unread_count,
+        "engagement_score": card.engagement_score,
+        "first_seen_at": card.first_seen_at,
+        "last_seen_at": card.last_seen_at,
+        "last_opened_at": card.last_opened_at,
+        "status_changed_at": card.status_changed_at,
+        "unsubscribe_link": card.unsubscribe_link or card.unsubscribe_url,
+        "sample_subjects": list(card.sample_subjects),
+        "tags": list(card.tags),
+        "payload": payload,
+    }
+
+
+async def _upsert_card(card: SubscriptionCard) -> None:
+    """Insert or update a card row, keeping projections + payload in sync."""
+    kwargs = _model_to_record_kwargs(card)
+    async with get_session() as session:
+        existing = await session.get(SubscriptionCardDB, kwargs["id"])
+        if existing is None:
+            session.add(SubscriptionCardDB(**kwargs))
+            return
+        for key, value in kwargs.items():
+            setattr(existing, key, value)
+
+
+# =============================================================================
+# Manager
+# =============================================================================
+
+
 class SubscriptionManager:
     """Manages email subscription tracking and decisions.
 
-    Handles the lifecycle of subscription cards including creation,
-    updates, and status changes based on user decisions.
-
-    Attributes:
-        _cards: In-memory storage of subscription cards.
+    State lives in the ``subscription_cards`` table; instances are
+    stateless and interchangeable. The constructor is preserved for
+    backwards-compatibility with existing DI wiring.
     """
 
     def __init__(self) -> None:
-        """Initialize subscription manager."""
-        # In production, this would use the database
-        self._cards: dict[UUID, SubscriptionCard] = {}
-        self._cards_by_sender: dict[str, UUID] = {}
+        """Initialize subscription manager (stateless — DB-backed)."""
+
+    # ---------------------------------------------------------------------
+    # Reads
+    # ---------------------------------------------------------------------
 
     async def get_card(self, card_id: UUID) -> SubscriptionCard | None:
-        """Get a subscription card by ID.
-
-        Args:
-            card_id: UUID of the card to retrieve.
-
-        Returns:
-            SubscriptionCard or None if not found.
-        """
-        return self._cards.get(card_id)
+        """Get a subscription card by ID."""
+        async with get_session() as session:
+            rec = await session.get(SubscriptionCardDB, str(card_id))
+            return _record_to_model(rec) if rec else None
 
     async def get_card_by_sender(self, sender_email: str) -> SubscriptionCard | None:
-        """Get a subscription card by sender email.
-
-        Args:
-            sender_email: Sender email address.
-
-        Returns:
-            SubscriptionCard or None if not found.
-        """
-        card_id = self._cards_by_sender.get(sender_email.lower())
-        if card_id:
-            return self._cards.get(card_id)
-        return None
+        """Get a subscription card by sender email (case-insensitive)."""
+        normalized = sender_email.lower()
+        async with get_session() as session:
+            stmt = select(SubscriptionCardDB).where(
+                SubscriptionCardDB.sender_email == normalized
+            )
+            result = await session.execute(stmt)
+            rec = result.scalar_one_or_none()
+            return _record_to_model(rec) if rec else None
 
     async def get_all_cards(
         self,
         status: SubscriptionStatus | None = None,
     ) -> list[SubscriptionCard]:
-        """Get all subscription cards, optionally filtered by status.
+        """Get all subscription cards, optionally filtered by status."""
+        async with get_session() as session:
+            stmt = select(SubscriptionCardDB)
+            if status is not None:
+                stmt = stmt.where(SubscriptionCardDB.status == status.value)
+            stmt = stmt.order_by(SubscriptionCardDB.last_seen_at.desc())
+            result = await session.execute(stmt)
+            return [_record_to_model(r) for r in result.scalars().all()]
 
-        Args:
-            status: Optional status filter.
+    async def get_pending_review(self) -> list[SubscriptionCard]:
+        """Get subscriptions pending review."""
+        return await self.get_all_cards(status=SubscriptionStatus.PENDING_REVIEW)
 
-        Returns:
-            List of matching subscription cards.
-        """
-        cards = list(self._cards.values())
-        if status:
-            cards = [c for c in cards if c.status == status]
-        return sorted(cards, key=lambda c: c.last_seen_at, reverse=True)
+    async def get_low_engagement(self, threshold: float = 20.0) -> list[SubscriptionCard]:
+        """Get subscriptions with low engagement (score < threshold)."""
+        cards = await self.get_all_cards()
+        return [c for c in cards if c.engagement_score < threshold]
+
+    # ---------------------------------------------------------------------
+    # Writes
+    # ---------------------------------------------------------------------
 
     async def track_subscription(
         self,
         message: EmailMessage,
         signals: list[SignalMatch],
     ) -> SubscriptionCard:
-        """Track a new subscription or update existing.
-
-        Creates a new subscription card if this is a new sender,
-        or updates the existing card with new message data.
-
-        Args:
-            message: Email message identified as subscription.
-            signals: Subscription signals detected.
-
-        Returns:
-            Created or updated SubscriptionCard.
-        """
+        """Track a new subscription or update existing one."""
         if not message.from_address:
             msg = "Cannot track subscription without sender"
             raise ValueError(msg)
@@ -107,10 +193,9 @@ class SubscriptionManager:
         sender_email = message.from_address.email
         existing = await self.get_card_by_sender(sender_email)
 
-        if existing:
-            # Update existing card
+        if existing is not None:
             updated = existing.with_new_message(message.subject)
-            self._cards[updated.id] = updated
+            await _upsert_card(updated)
             logger.debug(
                 "Updated subscription card",
                 card_id=str(updated.id),
@@ -119,29 +204,27 @@ class SubscriptionManager:
             )
             return updated
 
-        # Create new card
+        # New card
+        unsubscribe_link: str | None = None
+        for signal in signals:
+            if "unsubscribe" in signal.metadata:
+                unsubscribe_link = signal.metadata["unsubscribe"]
+                break
+
         card = SubscriptionCard(
             sender_domain=message.sender_domain or "",
             sender_email=sender_email,
             display_name=message.from_address.name or "",
             status=SubscriptionStatus.PENDING_REVIEW,
             message_count=1,
-            unread_count=1 if not message.is_read else 0,
+            unread_count=0 if message.is_read else 1,
             first_seen_at=message.received_at,
             last_seen_at=message.received_at,
             sample_subjects=[message.subject] if message.subject else [],
+            unsubscribe_link=unsubscribe_link,
         )
 
-        # Extract unsubscribe link from signals if available
-        for signal in signals:
-            if "unsubscribe" in signal.metadata:
-                card = card.model_copy(
-                    update={"unsubscribe_link": signal.metadata["unsubscribe"]}
-                )
-                break
-
-        self._cards[card.id] = card
-        self._cards_by_sender[sender_email.lower()] = card.id
+        await _upsert_card(card)
 
         logger.info(
             "Created subscription card",
@@ -149,149 +232,81 @@ class SubscriptionManager:
             sender=sender_email,
             display_name=card.display_name,
         )
-
         return card
 
     async def keep_subscription(self, card_id: UUID) -> SubscriptionCard:
-        """Mark a subscription as kept.
-
-        Args:
-            card_id: ID of card to update.
-
-        Returns:
-            Updated SubscriptionCard.
-
-        Raises:
-            ValueError: If card not found.
-        """
-        card = await self.get_card(card_id)
-        if not card:
-            msg = f"Subscription card not found: {card_id}"
-            raise ValueError(msg)
-
-        updated = card.with_updated_status(SubscriptionStatus.KEPT)
-        self._cards[card_id] = updated
-
-        logger.info(
-            "Subscription kept",
-            card_id=str(card_id),
-            sender=card.sender_email,
-        )
-
-        return updated
+        """Mark a subscription as kept."""
+        return await self._transition(card_id, SubscriptionStatus.KEPT, "Subscription kept")
 
     async def unsubscribe(self, card_id: UUID) -> SubscriptionCard:
         """Mark a subscription for unsubscribe.
 
-        Note: This only marks the status. Actual unsubscribe action
-        requires clicking the unsubscribe link or using List-Unsubscribe.
-
-        Args:
-            card_id: ID of card to update.
-
-        Returns:
-            Updated SubscriptionCard.
-
-        Raises:
-            ValueError: If card not found.
+        Note: this only updates the local status. The actual
+        click-list-unsubscribe HTTP call lives in the unsubscribe
+        workflow (Phase 3.5 — TODO: wire to ``services/email_service``).
+        Decoupling status from side-effect keeps this method
+        idempotent and free of network errors.
         """
-        card = await self.get_card(card_id)
-        if not card:
-            msg = f"Subscription card not found: {card_id}"
-            raise ValueError(msg)
-
-        updated = card.with_updated_status(SubscriptionStatus.UNSUBSCRIBED)
-        self._cards[card_id] = updated
-
-        logger.info(
-            "Subscription unsubscribed",
-            card_id=str(card_id),
-            sender=card.sender_email,
-            unsubscribe_link=card.unsubscribe_link,
+        return await self._transition(
+            card_id, SubscriptionStatus.UNSUBSCRIBED, "Subscription unsubscribed"
         )
-
-        return updated
 
     async def block_sender(self, card_id: UUID) -> SubscriptionCard:
-        """Block a subscription sender.
-
-        Args:
-            card_id: ID of card to update.
-
-        Returns:
-            Updated SubscriptionCard.
-
-        Raises:
-            ValueError: If card not found.
-        """
-        card = await self.get_card(card_id)
-        if not card:
-            msg = f"Subscription card not found: {card_id}"
-            raise ValueError(msg)
-
-        updated = card.with_updated_status(SubscriptionStatus.BLOCKED)
-        self._cards[card_id] = updated
-
-        logger.info(
-            "Subscription blocked",
-            card_id=str(card_id),
-            sender=card.sender_email,
+        """Block a subscription sender."""
+        return await self._transition(
+            card_id, SubscriptionStatus.BLOCKED, "Subscription blocked"
         )
-
-        return updated
 
     async def update_frequency(
         self,
         card_id: UUID,
         frequency: SubscriptionFrequency,
     ) -> SubscriptionCard:
-        """Update the detected frequency of a subscription.
+        """Update the detected frequency of a subscription."""
+        async with get_session() as session:
+            rec = await session.get(SubscriptionCardDB, str(card_id))
+            if rec is None:
+                msg = f"Subscription card not found: {card_id}"
+                raise ValueError(msg)
+            current = _record_to_model(rec)
+            updated = current.model_copy(update={"frequency": frequency})
 
-        Args:
-            card_id: ID of card to update.
-            frequency: New frequency classification.
-
-        Returns:
-            Updated SubscriptionCard.
-
-        Raises:
-            ValueError: If card not found.
-        """
-        card = await self.get_card(card_id)
-        if not card:
-            msg = f"Subscription card not found: {card_id}"
-            raise ValueError(msg)
-
-        updated = card.model_copy(update={"frequency": frequency})
-        self._cards[card_id] = updated
-
+        await _upsert_card(updated)
         return updated
 
+    async def _transition(
+        self,
+        card_id: UUID,
+        new_status: SubscriptionStatus,
+        log_message: str,
+    ) -> SubscriptionCard:
+        """Shared status-transition primitive for keep/unsubscribe/block.
+
+        Single source of truth for the state-change pattern — DRY win
+        over three near-identical methods on the previous implementation.
+        """
+        async with get_session() as session:
+            rec = await session.get(SubscriptionCardDB, str(card_id))
+            if rec is None:
+                msg = f"Subscription card not found: {card_id}"
+                raise ValueError(msg)
+            current = _record_to_model(rec)
+
+        updated = current.with_updated_status(new_status)
+        await _upsert_card(updated)
+
+        logger.info(
+            log_message,
+            card_id=str(card_id),
+            sender=updated.sender_email,
+        )
+        return updated
+
+    # ---------------------------------------------------------------------
+    # Aggregates
+    # ---------------------------------------------------------------------
+
     async def get_summary(self) -> SubscriptionSummary:
-        """Get summary statistics for all subscriptions.
-
-        Returns:
-            SubscriptionSummary with aggregated metrics.
-        """
-        cards = list(self._cards.values())
-        return SubscriptionSummary.from_cards(cards)
-
-    async def get_pending_review(self) -> list[SubscriptionCard]:
-        """Get subscriptions pending review.
-
-        Returns:
-            List of cards with PENDING_REVIEW status.
-        """
-        return await self.get_all_cards(status=SubscriptionStatus.PENDING_REVIEW)
-
-    async def get_low_engagement(self, threshold: float = 20.0) -> list[SubscriptionCard]:
-        """Get subscriptions with low engagement.
-
-        Args:
-            threshold: Engagement score threshold.
-
-        Returns:
-            List of cards below engagement threshold.
-        """
+        """Get summary statistics for all subscriptions."""
         cards = await self.get_all_cards()
-        return [c for c in cards if c.engagement_score < threshold]
+        return SubscriptionSummary.from_cards(cards)

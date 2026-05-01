@@ -14,6 +14,8 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum, auto
 
+from dbos import DBOS
+
 from mysa_mail.models.classification import SignalMatch
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.utils.logging import get_logger
@@ -375,6 +377,7 @@ class ReceiptSignal:
 
         return None
 
+    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect receipt/invoice signals in an email.
 
