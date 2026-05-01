@@ -19,13 +19,20 @@
 	// Get Lucide icon name based on file type
 	function getFileIconName(contentType: string, name: string): string {
 		const ext = name.split('.').pop()?.toLowerCase();
-		
+
 		if (contentType.startsWith('image/')) return 'Image';
 		if (contentType.includes('pdf') || ext === 'pdf') return 'FileText';
 		if (contentType.includes('word') || ext === 'doc' || ext === 'docx') return 'FileEdit';
 		if (contentType.includes('excel') || ext === 'xls' || ext === 'xlsx') return 'BarChart2';
-		if (contentType.includes('powerpoint') || ext === 'ppt' || ext === 'pptx') return 'Presentation';
-		if (contentType.includes('zip') || contentType.includes('compressed') || ext === 'zip' || ext === 'rar') return 'Package';
+		if (contentType.includes('powerpoint') || ext === 'ppt' || ext === 'pptx')
+			return 'Presentation';
+		if (
+			contentType.includes('zip') ||
+			contentType.includes('compressed') ||
+			ext === 'zip' ||
+			ext === 'rar'
+		)
+			return 'Package';
 		if (contentType.startsWith('video/')) return 'Video';
 		if (contentType.startsWith('audio/')) return 'Music';
 		if (contentType.includes('text') || ext === 'txt' || ext === 'csv') return 'FileText';
@@ -61,7 +68,7 @@
 		try {
 			const url = getAttachmentUrl(attachment.id);
 			const response = await fetch(url);
-			
+
 			if (!response.ok) {
 				// If API isn't available, show demo mode message
 				if (response.status === 404) {
@@ -72,10 +79,10 @@
 				}
 				throw new Error(`Download failed: ${response.statusText}`);
 			}
-			
+
 			const blob = await response.blob();
 			const blobUrl = URL.createObjectURL(blob);
-			
+
 			// Create temporary link and trigger download
 			const link = document.createElement('a');
 			link.href = blobUrl;
@@ -83,10 +90,10 @@
 			document.body.appendChild(link);
 			link.click();
 			document.body.removeChild(link);
-			
+
 			// Clean up blob URL
 			setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
-			
+
 			toast.success(`Downloaded: ${attachment.name}`);
 		} catch (error) {
 			console.error('Download error:', error);
@@ -117,7 +124,7 @@
 		try {
 			const url = getAttachmentUrl(attachment.id);
 			const response = await fetch(url);
-			
+
 			if (!response.ok) {
 				// Demo mode fallback
 				if (response.status === 404) {
@@ -126,7 +133,7 @@
 				}
 				throw new Error(`Preview failed: ${response.statusText}`);
 			}
-			
+
 			const blob = await response.blob();
 			previewUrl = URL.createObjectURL(blob);
 			previewLoading = false;
@@ -149,7 +156,7 @@
 	// Download all attachments sequentially
 	async function handleDownloadAll() {
 		if (!messageId || attachments.length === 0) return;
-		
+
 		downloadingAll = true;
 		let successCount = 0;
 		let failCount = 0;
@@ -158,7 +165,7 @@
 			try {
 				const url = getAttachmentUrl(attachment.id);
 				const response = await fetch(url);
-				
+
 				if (!response.ok) {
 					if (response.status === 404) {
 						// Demo mode - just count as "downloaded"
@@ -167,22 +174,22 @@
 					}
 					throw new Error(`Download failed`);
 				}
-				
+
 				const blob = await response.blob();
 				const blobUrl = URL.createObjectURL(blob);
-				
+
 				const link = document.createElement('a');
 				link.href = blobUrl;
 				link.download = attachment.name;
 				document.body.appendChild(link);
 				link.click();
 				document.body.removeChild(link);
-				
+
 				setTimeout(() => URL.revokeObjectURL(blobUrl), 100);
 				successCount++;
-				
+
 				// Small delay between downloads to prevent overwhelming the browser
-				await new Promise(resolve => setTimeout(resolve, 300));
+				await new Promise((resolve) => setTimeout(resolve, 300));
 			} catch (error) {
 				console.error(`Failed to download ${attachment.name}:`, error);
 				failCount++;
@@ -207,24 +214,32 @@
 </script>
 
 {#if attachments.length > 0}
-	<section 
-		class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4 mt-4" 
+	<section
+		class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4 mt-4"
 		aria-labelledby="attachments-heading"
 	>
-		<h3 id="attachments-heading" class="text-sm font-medium text-text-muted mb-3 flex items-center gap-2">
+		<h3
+			id="attachments-heading"
+			class="text-sm font-medium text-text-muted mb-3 flex items-center gap-2"
+		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+				/>
 			</svg>
 			Attachments ({attachments.length})
 		</h3>
 
 		<ul class="space-y-2" role="list">
 			{#each attachments as attachment (attachment.id)}
-				<li 
+				<li
 					class="flex items-center gap-3 p-3 rounded-lg bg-bg-secondary hover:bg-bg-tertiary transition-colors group"
 				>
 					<!-- File icon -->
-					<div 
+					<div
 						class="w-10 h-10 flex items-center justify-center rounded-lg bg-white text-text-secondary"
 						aria-hidden="true"
 					>
@@ -255,9 +270,25 @@
 								aria-label="Preview {attachment.name}"
 								on:click={() => openPreview(attachment)}
 							>
-								<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+								<svg
+									class="w-4 h-4"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+									/>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+									/>
 								</svg>
 							</button>
 						{/if}
@@ -268,8 +299,19 @@
 							aria-label="Download {attachment.name}"
 							on:click={() => handleDownload(attachment)}
 						>
-							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+							<svg
+								class="w-4 h-4"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+								/>
 							</svg>
 						</button>
 					</div>
@@ -289,13 +331,35 @@
 				>
 					{#if downloadingAll}
 						<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-							<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+							<circle
+								class="opacity-25"
+								cx="12"
+								cy="12"
+								r="10"
+								stroke="currentColor"
+								stroke-width="4"
+							></circle>
+							<path
+								class="opacity-75"
+								fill="currentColor"
+								d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+							></path>
 						</svg>
 						Downloading...
 					{:else}
-						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+						<svg
+							class="w-4 h-4"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+							/>
 						</svg>
 						Download all ({attachments.length} files)
 					{/if}
@@ -311,30 +375,38 @@
 		{#if previewLoading}
 			<div class="flex flex-col items-center gap-3 py-8">
 				<svg class="w-8 h-8 animate-spin text-accent-blue" fill="none" viewBox="0 0 24 24">
-					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"
+					></circle>
+					<path
+						class="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+					></path>
 				</svg>
 				<span class="text-text-muted text-sm">Loading preview...</span>
 			</div>
 		{:else if previewUrl && previewAttachment}
 			{#if previewAttachment.contentType.startsWith('image/')}
-				<img 
-					src={previewUrl} 
+				<img
+					src={previewUrl}
 					alt={previewAttachment.name}
 					class="max-w-full max-h-[60vh] object-contain"
 				/>
 			{:else if previewAttachment.contentType.includes('pdf')}
-				<iframe
-					src={previewUrl}
-					title={previewAttachment.name}
-					class="w-full h-[60vh] border-0"
+				<iframe src={previewUrl} title={previewAttachment.name} class="w-full h-[60vh] border-0"
 				></iframe>
 			{/if}
 		{:else}
 			<!-- Demo mode / API not available -->
 			<div class="flex flex-col items-center gap-3 py-8 text-center">
 				<div class="w-16 h-16 rounded-full bg-bg-secondary flex items-center justify-center">
-					<Icon name={previewAttachment ? getFileIconName(previewAttachment.contentType, previewAttachment.name) : 'File'} size={32} class="text-text-muted" />
+					<Icon
+						name={previewAttachment
+							? getFileIconName(previewAttachment.contentType, previewAttachment.name)
+							: 'File'}
+						size={32}
+						class="text-text-muted"
+					/>
 				</div>
 				<p class="text-text-primary font-medium">{previewAttachment?.name || 'File'}</p>
 				<p class="text-text-muted text-sm">Preview available when connected to API</p>
@@ -347,7 +419,7 @@
 			</div>
 		{/if}
 	</div>
-	
+
 	<svelte:fragment slot="footer">
 		<button
 			class="px-4 py-2 text-sm font-medium text-text-secondary hover:text-text-primary transition-colors"

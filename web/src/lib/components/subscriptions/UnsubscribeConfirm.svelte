@@ -13,7 +13,11 @@
 	}>();
 
 	// Determine unsubscribe method
-	function getUnsubscribeMethod(sub: SubscriptionCard | null): { method: string; description: string; icon: string } {
+	function getUnsubscribeMethod(sub: SubscriptionCard | null): {
+		method: string;
+		description: string;
+		icon: string;
+	} {
 		if (!sub) {
 			return { method: 'unknown', description: 'Unknown method', icon: '❓' };
 		}
@@ -21,7 +25,7 @@
 		if (sub.unsubscribeLink) {
 			return {
 				method: 'link',
-				description: 'We\'ll click the unsubscribe link in the email',
+				description: "We'll click the unsubscribe link in the email",
 				icon: 'Link'
 			};
 		}
@@ -109,18 +113,14 @@
 
 			<!-- Confirmation text -->
 			<p class="text-sm text-text-secondary">
-				Are you sure you want to unsubscribe from <strong>{subscription.sender}</strong>?
-				This action cannot be easily undone.
+				Are you sure you want to unsubscribe from <strong>{subscription.sender}</strong>? This
+				action cannot be easily undone.
 			</p>
 		</div>
 	{/if}
 
 	<svelte:fragment slot="footer">
-		<Button variant="ghost" on:click={handleCancel} disabled={loading}>
-			Cancel
-		</Button>
-		<Button variant="danger" on:click={handleConfirm} {loading}>
-			Unsubscribe
-		</Button>
+		<Button variant="ghost" on:click={handleCancel} disabled={loading}>Cancel</Button>
+		<Button variant="danger" on:click={handleConfirm} {loading}>Unsubscribe</Button>
 	</svelte:fragment>
 </Modal>

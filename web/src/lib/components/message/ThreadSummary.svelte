@@ -46,9 +46,7 @@
 		}
 
 		// Sort by message count descending
-		return Array.from(participantMap.values()).sort(
-			(a, b) => b.messageCount - a.messageCount
-		);
+		return Array.from(participantMap.values()).sort((a, b) => b.messageCount - a.messageCount);
 	}
 
 	/**
@@ -68,8 +66,7 @@
 	 * Format date range for display
 	 */
 	function formatDateRange(oldest: Date, newest: Date): string {
-		const sameDay =
-			oldest.toDateString() === newest.toDateString();
+		const sameDay = oldest.toDateString() === newest.toDateString();
 
 		if (sameDay) {
 			return oldest.toLocaleDateString(undefined, {
@@ -174,7 +171,8 @@
 			<div class="flex items-center gap-1.5">
 				<Icon name="Paperclip" size={14} class="text-text-muted dark:text-dark-text-muted" />
 				<span class="text-sm text-text-secondary dark:text-dark-text-secondary">
-					{attachmentCount} {attachmentCount === 1 ? 'attachment' : 'attachments'}
+					{attachmentCount}
+					{attachmentCount === 1 ? 'attachment' : 'attachments'}
 				</span>
 			</div>
 		{/if}
@@ -205,7 +203,8 @@
 	<!-- Participants -->
 	<div>
 		<div class="text-xs text-text-muted dark:text-dark-text-muted mb-2">
-			{participants.length} {participants.length === 1 ? 'participant' : 'participants'}
+			{participants.length}
+			{participants.length === 1 ? 'participant' : 'participants'}
 		</div>
 		<div class="flex flex-wrap gap-2">
 			{#each participants.slice(0, 6) as participant, i}

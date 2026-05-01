@@ -209,7 +209,9 @@
 			<!-- Loading more indicator -->
 			{#if isLoading}
 				<div class="flex items-center justify-center py-4">
-					<div class="w-6 h-6 border-2 border-accent-blue border-t-transparent rounded-full animate-spin"></div>
+					<div
+						class="w-6 h-6 border-2 border-accent-blue border-t-transparent rounded-full animate-spin"
+					></div>
 					<span class="ml-2 text-sm text-text-muted">Loading more...</span>
 				</div>
 			{/if}
@@ -250,7 +252,9 @@
 	<!-- Loading more indicator for virtual list -->
 	{#if isLoading && messages.length > 0}
 		<div class="flex items-center justify-center py-4 border-t border-bg-tertiary">
-			<div class="w-6 h-6 border-2 border-accent-blue border-t-transparent rounded-full animate-spin"></div>
+			<div
+				class="w-6 h-6 border-2 border-accent-blue border-t-transparent rounded-full animate-spin"
+			></div>
 			<span class="ml-2 text-sm text-text-muted">Loading more...</span>
 		</div>
 	{/if}
@@ -259,9 +263,29 @@
 <!-- Keyboard hints -->
 <div class="bg-bg-secondary border-t border-bg-tertiary px-4 py-2">
 	<div class="flex items-center justify-center gap-4 text-xs text-text-muted">
-		<span><kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">j</kbd> / <kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">k</kbd> navigate</span>
-		<span><kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">Enter</kbd> open</span>
-		<span><kbd class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono">e</kbd> archive</span>
+		<span
+			><kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>j</kbd
+			>
+			/
+			<kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>k</kbd
+			> navigate</span
+		>
+		<span
+			><kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>Enter</kbd
+			> open</span
+		>
+		<span
+			><kbd
+				class="px-1.5 py-0.5 bg-white dark:bg-dark-surface-tertiary rounded border border-bg-tertiary dark:border-dark-border font-mono"
+				>e</kbd
+			> archive</span
+		>
 		{#if useVirtualScrolling}
 			<span class="text-accent-blue">(virtual scroll)</span>
 		{/if}

@@ -8,15 +8,20 @@
 	// Determine the primary rule type based on criteria
 	$: ruleType = getRuleType(criteria);
 
-	function getRuleType(c: RuleMatchingCriteria): 'domain' | 'header' | 'subject' | 'body' | 'attachment' | 'from' | 'mixed' {
+	function getRuleType(
+		c: RuleMatchingCriteria
+	): 'domain' | 'header' | 'subject' | 'body' | 'attachment' | 'from' | 'mixed' {
 		const hasDomain = c.senderDomain && c.senderDomain.length > 0;
-		const hasFrom = (c.isFrom && c.isFrom.length > 0) || (c.senderContains && c.senderContains.length > 0);
+		const hasFrom =
+			(c.isFrom && c.isFrom.length > 0) || (c.senderContains && c.senderContains.length > 0);
 		const hasSubject = c.subjectContains && c.subjectContains.length > 0;
 		const hasBody = c.bodyContains && c.bodyContains.length > 0;
 		const hasAttachment = c.hasAttachment !== undefined;
 
 		// Count how many criteria types are set
-		const criteriaCount = [hasDomain, hasFrom, hasSubject, hasBody, hasAttachment].filter(Boolean).length;
+		const criteriaCount = [hasDomain, hasFrom, hasSubject, hasBody, hasAttachment].filter(
+			Boolean
+		).length;
 
 		if (criteriaCount > 1) return 'mixed';
 		if (hasDomain) return 'domain';

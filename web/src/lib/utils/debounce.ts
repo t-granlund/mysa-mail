@@ -6,7 +6,7 @@ type AnyFunction = (...args: any[]) => any;
 /**
  * Creates a debounced version of a function that delays invocation
  * until after `delay` milliseconds have elapsed since the last call.
- * 
+ *
  * @example
  * const debouncedSearch = debounce((query: string) => search(query), 300);
  */
@@ -54,7 +54,7 @@ export function debounce<T extends AnyFunction>(
 /**
  * Creates a throttled version of a function that only invokes `fn`
  * at most once per `delay` milliseconds.
- * 
+ *
  * @example
  * const throttledScroll = throttle(() => updatePosition(), 100);
  */
@@ -122,7 +122,7 @@ export function throttle<T extends AnyFunction>(
 /**
  * Creates a debounced function that immediately invokes on the first call (leading edge)
  * and then debounces subsequent calls.
- * 
+ *
  * @example
  * const debouncedClick = debounceLeading(() => handleClick(), 300);
  */
@@ -153,7 +153,7 @@ export function debounceLeading<T extends AnyFunction>(
 /**
  * Creates a function that only executes after it has stopped being called
  * for `delay` milliseconds, but also guarantees execution at least every `maxWait` milliseconds.
- * 
+ *
  * @example
  * const debouncedResize = debounceWithMaxWait(() => recalculate(), 100, 1000);
  */
@@ -199,7 +199,7 @@ export function debounceWithMaxWait<T extends AnyFunction>(
 /**
  * Creates an async debounced function that returns a promise resolving
  * to the result of the debounced function call.
- * 
+ *
  * @example
  * const debouncedFetch = debounceAsync(async (query) => await fetchResults(query), 300);
  */

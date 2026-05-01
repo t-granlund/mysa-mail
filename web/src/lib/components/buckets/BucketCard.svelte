@@ -28,7 +28,7 @@
 	$: href = bucketRoutes[bucket] || `/buckets/${bucket}`;
 </script>
 
-<a href={href} class="block group">
+<a {href} class="block group">
 	<Card hoverable padding="md">
 		<div class="flex items-start gap-4">
 			<!-- Color accent bar -->
@@ -42,7 +42,9 @@
 			<!-- Content -->
 			<div class="flex-1 min-w-0">
 				<div class="flex items-center gap-2">
-					<h3 class="font-semibold text-text-primary group-hover:text-accent-blue transition-colors truncate">
+					<h3
+						class="font-semibold text-text-primary group-hover:text-accent-blue transition-colors truncate"
+					>
 						{name}
 					</h3>
 					{#if unreadCount > 0}
@@ -57,7 +59,8 @@
 				{/if}
 
 				<p class="text-sm text-text-secondary mt-1">
-					{count.toLocaleString()} {count === 1 ? 'message' : 'messages'}
+					{count.toLocaleString()}
+					{count === 1 ? 'message' : 'messages'}
 				</p>
 			</div>
 

@@ -1,6 +1,6 @@
 /**
  * Calendar Types for Mysa Mail
- * 
+ *
  * Type definitions for calendar events and related structures.
  */
 
@@ -112,10 +112,10 @@ export function formatEventTime(event: CalendarEvent): string {
 	if (event.is_all_day) {
 		return 'All day';
 	}
-	
+
 	const start = new Date(event.start_time);
 	const end = new Date(event.end_time);
-	
+
 	const formatTime = (date: Date) => {
 		return date.toLocaleTimeString('en-US', {
 			hour: 'numeric',
@@ -123,7 +123,7 @@ export function formatEventTime(event: CalendarEvent): string {
 			hour12: true
 		});
 	};
-	
+
 	return `${formatTime(start)} - ${formatTime(end)}`;
 }
 

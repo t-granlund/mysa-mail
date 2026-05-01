@@ -31,7 +31,9 @@
 			in:fly={{ y: 20, duration: 200 }}
 			out:fade={{ duration: 150 }}
 		>
-			<div class="{bgClass} text-white rounded-xl shadow-hard px-4 py-3 flex items-center gap-3 md:gap-4 flex-wrap md:flex-nowrap">
+			<div
+				class="{bgClass} text-white rounded-xl shadow-hard px-4 py-3 flex items-center gap-3 md:gap-4 flex-wrap md:flex-nowrap"
+			>
 				<!-- Selection count -->
 				<div class="flex items-center gap-2 shrink-0">
 					<span class="text-lg md:text-2xl">☑</span>
@@ -78,10 +80,16 @@
 					class="flex items-center gap-1.5 text-white/70 hover:text-white transition-colors shrink-0"
 					disabled={isProcessing}
 				>
-					<kbd class="text-xs font-mono bg-white/20 px-1.5 py-0.5 rounded hidden md:inline">Esc</kbd>
+					<kbd class="text-xs font-mono bg-white/20 px-1.5 py-0.5 rounded hidden md:inline">Esc</kbd
+					>
 					<span class="text-xs md:text-sm">clear</span>
 					<svg class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 18L18 6M6 6l12 12"
+						/>
 					</svg>
 				</button>
 			</div>
@@ -129,7 +137,12 @@
 				disabled={isProcessing}
 			>
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		</div>

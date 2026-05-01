@@ -70,17 +70,13 @@
 		<div transition:fade={{ duration: 200 }} class="text-center py-2">
 			<Icon name="ThumbsUp" size={28} />
 			<p class="text-sm text-text-primary font-medium mt-1">Thanks for your feedback!</p>
-			<p class="text-xs text-text-muted mt-1">
-				This helps improve future classifications.
-			</p>
+			<p class="text-xs text-text-muted mt-1">This helps improve future classifications.</p>
 		</div>
 	{:else if feedbackGiven !== 'negative'}
 		<!-- Initial state: ask for feedback -->
 		<div class="text-center">
 			<p class="text-sm text-text-primary font-medium">Was this classification correct?</p>
-			<p class="text-xs text-text-muted mt-1 mb-3">
-				Your feedback helps improve the AI.
-			</p>
+			<p class="text-xs text-text-muted mt-1 mb-3">Your feedback helps improve the AI.</p>
 
 			<div class="flex items-center justify-center gap-4">
 				<!-- Thumbs Up -->

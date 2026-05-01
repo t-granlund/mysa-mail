@@ -15,7 +15,12 @@
 	import AlternativesSection from './AlternativesSection.svelte';
 	import FeedbackSection from './FeedbackSection.svelte';
 
-	import type { Classification, AlternativeBucket, StorageBucket, OverlayTag } from '$lib/types/api';
+	import type {
+		Classification,
+		AlternativeBucket,
+		StorageBucket,
+		OverlayTag
+	} from '$lib/types/api';
 
 	// Props
 	export let classification: Classification;
@@ -89,7 +94,9 @@
 			{#if showHeader}
 				<header class="p-4 border-b border-bg-tertiary flex items-center justify-between">
 					<div class="flex items-center gap-2">
-						<span class="text-xl text-ink-secondary"><Icon name="Brain" size={22} strokeWidth={1.5} /></span>
+						<span class="text-xl text-ink-secondary"
+							><Icon name="Brain" size={22} strokeWidth={1.5} /></span
+						>
 						<h2 class="text-sm font-semibold text-text-primary">Why this classification?</h2>
 					</div>
 

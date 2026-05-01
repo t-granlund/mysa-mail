@@ -19,8 +19,7 @@ function shouldShowSmartReplyForMessage(message: ClassifiedMessage | null): bool
 	if (!message?.classification?.overlayTags) return false;
 	const tags = message.classification.overlayTags;
 	// Show smart reply for action-required messages or explicitly tagged
-	return tags.includes('action-required') || 
-	       tags.includes('action_required');
+	return tags.includes('action-required') || tags.includes('action_required');
 }
 
 export const load: PageLoad = async ({ params, parent, fetch }): Promise<MessagePageData> => {
@@ -32,7 +31,7 @@ export const load: PageLoad = async ({ params, parent, fetch }): Promise<Message
 		// Attempt to fetch message data during SSR/load
 		// This will be caught and handled gracefully if API isn't available
 		const message = await messagesApi.getMessage(messageId);
-		
+
 		// Check AI availability via server-side header detection
 		// The server can detect GPC from headers and return status
 		let aiStatus: AIFeatureStatus = { available: true, blockedByGPC: false };
@@ -47,7 +46,7 @@ export const load: PageLoad = async ({ params, parent, fetch }): Promise<Message
 			// Fallback: assume AI is available, client-side will re-check
 			aiStatus = { available: true, blockedByGPC: false };
 		}
-		
+
 		return {
 			messageId,
 			title: message?.subject || 'Message',

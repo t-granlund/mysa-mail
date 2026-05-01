@@ -15,7 +15,7 @@
 	 * Useful for skip links and similar patterns.
 	 */
 	export let focusable = false;
-	
+
 	/**
 	 * HTML tag to render. Defaults to span for inline usage.
 	 */
@@ -23,24 +23,15 @@
 </script>
 
 {#if as === 'span'}
-	<span
-		class="sr-only"
-		class:sr-only-focusable={focusable}
-	>
+	<span class="sr-only" class:sr-only-focusable={focusable}>
 		<slot />
 	</span>
 {:else if as === 'div'}
-	<div
-		class="sr-only"
-		class:sr-only-focusable={focusable}
-	>
+	<div class="sr-only" class:sr-only-focusable={focusable}>
 		<slot />
 	</div>
 {:else if as === 'p'}
-	<p
-		class="sr-only"
-		class:sr-only-focusable={focusable}
-	>
+	<p class="sr-only" class:sr-only-focusable={focusable}>
 		<slot />
 	</p>
 {/if}
@@ -58,7 +49,7 @@
 		white-space: nowrap;
 		border: 0;
 	}
-	
+
 	/* Focusable variant: becomes visible on focus */
 	.sr-only-focusable:focus,
 	.sr-only-focusable:focus-within {

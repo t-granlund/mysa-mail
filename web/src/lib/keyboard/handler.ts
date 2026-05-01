@@ -152,7 +152,7 @@ export function handleKeyboardEvent(event: KeyboardEvent): boolean {
 	// Check for sequence completion
 	if (pendingKey) {
 		const fullSequence = `${pendingKey} ${keyString}`;
-		const def = shortcuts.find(s => s.key === fullSequence);
+		const def = shortcuts.find((s) => s.key === fullSequence);
 
 		if (def && isShortcutActiveInContext(def, currentContext)) {
 			clearPending();
@@ -165,7 +165,7 @@ export function handleKeyboardEvent(event: KeyboardEvent): boolean {
 	}
 
 	// Check for direct shortcut match
-	const directDef = shortcuts.find(s => s.key === keyString);
+	const directDef = shortcuts.find((s) => s.key === keyString);
 	if (directDef && isShortcutActiveInContext(directDef, currentContext)) {
 		fireAction(directDef.action, event, directDef);
 		return true;
@@ -228,9 +228,7 @@ export function onAnyKeyboardShortcut(callback: ShortcutCallback): () => void {
 /**
  * Register multiple handlers at once
  */
-export function registerShortcutHandlers(
-	handlerMap: Record<string, ShortcutCallback>
-): () => void {
+export function registerShortcutHandlers(handlerMap: Record<string, ShortcutCallback>): () => void {
 	const unsubscribers: Array<() => void> = [];
 
 	for (const [action, callback] of Object.entries(handlerMap)) {

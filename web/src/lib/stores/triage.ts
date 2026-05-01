@@ -284,7 +284,13 @@ function createTriageStore() {
 						selectedIndex: Math.min(s.selectedIndex, newQueue.length - 1),
 						isSubmitting: false,
 						actionHistory: [
-							{ type: 'reclassify', item: currentItem, index: itemIndex, newBucket, timestamp: new Date() },
+							{
+								type: 'reclassify',
+								item: currentItem,
+								index: itemIndex,
+								newBucket,
+								timestamp: new Date()
+							},
 							...s.actionHistory.slice(0, MAX_ACTION_HISTORY - 1)
 						],
 						stats: {
@@ -397,9 +403,14 @@ function createTriageStore() {
 						stats: {
 							...s.stats,
 							totalProcessed: Math.max(0, s.stats.totalProcessed - 1),
-							accepted: lastAction.type === 'accept' ? Math.max(0, s.stats.accepted - 1) : s.stats.accepted,
-							reclassified: lastAction.type === 'reclassify' ? Math.max(0, s.stats.reclassified - 1) : s.stats.reclassified,
-							deferred: lastAction.type === 'defer' ? Math.max(0, s.stats.deferred - 1) : s.stats.deferred
+							accepted:
+								lastAction.type === 'accept' ? Math.max(0, s.stats.accepted - 1) : s.stats.accepted,
+							reclassified:
+								lastAction.type === 'reclassify'
+									? Math.max(0, s.stats.reclassified - 1)
+									: s.stats.reclassified,
+							deferred:
+								lastAction.type === 'defer' ? Math.max(0, s.stats.deferred - 1) : s.stats.deferred
 						}
 					};
 				});
@@ -519,7 +530,12 @@ function createTriageStore() {
 				};
 			});
 
-			return { success: succeededCount > 0, count: succeededCount, failed: failedCount, bucket: targetBucket };
+			return {
+				success: succeededCount > 0,
+				count: succeededCount,
+				failed: failedCount,
+				bucket: targetBucket
+			};
 		},
 
 		/** Bulk archive all checked items */

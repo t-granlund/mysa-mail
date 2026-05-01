@@ -91,31 +91,40 @@
 	<div
 		class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-sm"
 		transition:fade={{ duration: 150 }}
-		on:click={handleBackdropClick}
-		on:keydown={handleKeydown}
 		role="dialog"
+		tabindex="-1"
 		aria-modal="true"
 		aria-labelledby="shortcuts-title"
 	>
+		<button
+			type="button"
+			class="absolute inset-0 cursor-default"
+			on:click={close}
+			aria-label="Close keyboard shortcuts"
+		/>
+
 		<!-- Modal content container -->
 		<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 		<div
 			bind:this={modalElement}
 			role="document"
-			class="bg-white dark:bg-dark-surface-secondary rounded-xl shadow-strong dark:shadow-dark-strong w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col"
+			class="relative bg-white dark:bg-dark-surface-secondary rounded-xl shadow-strong dark:shadow-dark-strong w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col"
 			transition:scale={{ duration: 150, start: 0.95 }}
 			on:click|stopPropagation
 			on:keydown|stopPropagation
 		>
 			<!-- Header -->
-			<div class="flex items-center justify-between px-6 py-4 border-b border-bg-tertiary dark:border-dark-border">
+			<div
+				class="flex items-center justify-between px-6 py-4 border-b border-bg-tertiary dark:border-dark-border"
+			>
 				<div class="flex items-center gap-3">
-					<div
-						class="w-8 h-8 rounded-lg bg-accent-blue/10 flex items-center justify-center"
-					>
+					<div class="w-8 h-8 rounded-lg bg-accent-blue/10 flex items-center justify-center">
 						<span class="text-lg">⌨️</span>
 					</div>
-					<h2 id="shortcuts-title" class="text-lg font-semibold text-text-primary dark:text-dark-text-primary">
+					<h2
+						id="shortcuts-title"
+						class="text-lg font-semibold text-text-primary dark:text-dark-text-primary"
+					>
 						Keyboard Shortcuts
 					</h2>
 				</div>
@@ -170,7 +179,9 @@
 						{@const items = filteredShortcuts[category]}
 						{#if items.length > 0}
 							<div class="space-y-3">
-								<h3 class="text-sm font-semibold text-text-secondary dark:text-dark-text-secondary uppercase tracking-wider">
+								<h3
+									class="text-sm font-semibold text-text-secondary dark:text-dark-text-secondary uppercase tracking-wider"
+								>
 									{categoryNames[category]}
 								</h3>
 								<div class="space-y-2">
@@ -178,9 +189,13 @@
 										{@const active = isActiveInContext(def)}
 										<div
 											class="flex items-center justify-between py-1.5 px-2 rounded-md
-                                       {active ? 'bg-bg-secondary dark:bg-dark-surface-tertiary' : 'opacity-50'}"
+                                       {active
+												? 'bg-bg-secondary dark:bg-dark-surface-tertiary'
+												: 'opacity-50'}"
 										>
-											<span class="text-sm text-text-primary dark:text-dark-text-primary">{def.description}</span>
+											<span class="text-sm text-text-primary dark:text-dark-text-primary"
+												>{def.description}</span
+											>
 											<kbd
 												class="inline-flex items-center gap-1 px-2 py-0.5 rounded
 												       bg-bg-tertiary dark:bg-dark-surface
@@ -209,7 +224,8 @@
 				class="px-6 py-3 border-t border-bg-tertiary dark:border-dark-border bg-bg-primary dark:bg-dark-surface-tertiary text-xs text-text-muted dark:text-dark-text-muted flex items-center justify-between"
 			>
 				<span>
-					Current context: <span class="font-medium text-text-secondary dark:text-dark-text-secondary capitalize"
+					Current context: <span
+						class="font-medium text-text-secondary dark:text-dark-text-secondary capitalize"
 						>{$keyboardContext}</span
 					>
 				</span>

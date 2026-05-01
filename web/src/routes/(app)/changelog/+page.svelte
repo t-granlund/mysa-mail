@@ -79,8 +79,8 @@
 				<Icon name="ClipboardList" size={56} class="text-ink-muted mb-4" />
 				<h3 class="text-lg font-semibold text-text-primary mb-2">Ready to track your actions!</h3>
 				<p class="text-text-secondary max-w-md mx-auto">
-					As you triage emails, create rules, and manage subscriptions, all your actions will
-					appear here. You can always undo if you make a mistake!
+					As you triage emails, create rules, and manage subscriptions, all your actions will appear
+					here. You can always undo if you make a mistake!
 				</p>
 				<div class="mt-6 flex flex-wrap justify-center gap-4 text-sm text-text-muted">
 					<div class="flex items-center gap-1">

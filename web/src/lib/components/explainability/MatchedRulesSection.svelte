@@ -23,7 +23,12 @@
 	};
 
 	// Parse rule string to extract details (mock implementation)
-	function parseRule(rule: string): { name: string; type: string; detail: string; confidence: number } {
+	function parseRule(rule: string): {
+		name: string;
+		type: string;
+		detail: string;
+		confidence: number;
+	} {
 		// Try to infer rule type from the rule name
 		let type = 'default';
 		let detail = rule;
@@ -99,10 +104,14 @@
 							<div class="flex items-start gap-3">
 								<!-- Rule Type Icon -->
 								<span
-									class="flex-shrink-0 {ruleTypeConfig[rule.type]?.color || ruleTypeConfig.default.color}"
+									class="flex-shrink-0 {ruleTypeConfig[rule.type]?.color ||
+										ruleTypeConfig.default.color}"
 									title="{rule.type} rule"
 								>
-									<Icon name={ruleTypeConfig[rule.type]?.icon || ruleTypeConfig.default.icon} size={18} />
+									<Icon
+										name={ruleTypeConfig[rule.type]?.icon || ruleTypeConfig.default.icon}
+										size={18}
+									/>
 								</span>
 
 								<div class="flex-1 min-w-0">
@@ -131,10 +140,7 @@
 								</div>
 
 								<!-- Edit Rule Link -->
-								<a
-									href="/rules"
-									class="text-xs text-accent-blue hover:underline flex-shrink-0"
-								>
+								<a href="/rules" class="text-xs text-accent-blue hover:underline flex-shrink-0">
 									Edit
 								</a>
 							</div>

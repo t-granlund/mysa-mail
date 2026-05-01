@@ -28,7 +28,11 @@
 		subscriptions_review: { label: 'Subscriptions (Review)', variant: 'default', icon: 'Mail' },
 		subscriptions_kept: { label: 'Subscriptions (Kept)', variant: 'default', icon: 'MailCheck' },
 		automations_low_priority: { label: 'Automations (Low)', variant: 'automations', icon: 'Bot' },
-		automations_needs_review: { label: 'Automations (Review)', variant: 'automations', icon: 'RefreshCw' },
+		automations_needs_review: {
+			label: 'Automations (Review)',
+			variant: 'automations',
+			icon: 'RefreshCw'
+		},
 		receipts_invoices: { label: 'Receipts & Invoices', variant: 'receipts', icon: 'Receipt' },
 		reference: { label: 'Reference', variant: 'default', icon: 'BookOpen' },
 		archive: { label: 'Archive', variant: 'default', icon: 'Archive' }
@@ -42,9 +46,7 @@
 	}
 
 	// Only show top 3 alternatives (excluding current bucket)
-	$: filteredAlternatives = alternatives
-		.filter((alt) => alt.bucket !== currentBucket)
-		.slice(0, 3);
+	$: filteredAlternatives = alternatives.filter((alt) => alt.bucket !== currentBucket).slice(0, 3);
 </script>
 
 {#if filteredAlternatives.length > 0}
@@ -84,7 +86,9 @@
 						<li class="p-3">
 							<div class="flex items-center justify-between gap-3">
 								<div class="flex items-center gap-2 min-w-0">
-									<span class="text-lg flex-shrink-0 text-ink-secondary"><Icon name={config.icon} size={20} strokeWidth={1.5} /></span>
+									<span class="text-lg flex-shrink-0 text-ink-secondary"
+										><Icon name={config.icon} size={20} strokeWidth={1.5} /></span
+									>
 									<div class="min-w-0">
 										<div class="flex items-center gap-2">
 											<Badge variant={config.variant} size="sm">
@@ -133,7 +137,8 @@
 				<!-- Footer hint -->
 				<div class="p-3 bg-bg-primary border-t border-bg-tertiary">
 					<p class="text-xs text-text-muted">
-						<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> Click "Apply" to reclassify this email to a different bucket.
+						<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> Click "Apply" to reclassify
+						this email to a different bucket.
 					</p>
 				</div>
 			</div>

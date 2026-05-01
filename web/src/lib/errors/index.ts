@@ -19,12 +19,7 @@ export type {
 	ErrorBoundaryProps
 } from './types';
 
-export {
-	ERROR_MESSAGES,
-	getErrorMessage,
-	getErrorCodeFromStatus,
-	isCodeRetryable
-} from './types';
+export { ERROR_MESSAGES, getErrorMessage, getErrorCodeFromStatus, isCodeRetryable } from './types';
 
 // ============================================================================
 // Error Handler Exports

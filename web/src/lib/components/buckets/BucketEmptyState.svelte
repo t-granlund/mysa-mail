@@ -5,11 +5,14 @@
 	export let bucket: StorageBucket;
 
 	// Empty state messaging per bucket type
-	const emptyStates: Record<StorageBucket, { icon: string; title: string; message: string; showTriageLink: boolean }> = {
+	const emptyStates: Record<
+		StorageBucket,
+		{ icon: string; title: string; message: string; showTriageLink: boolean }
+	> = {
 		htt_brands: {
 			icon: 'Building2',
 			title: 'A peaceful space for HTT Brands',
-			message: 'When HTT Brands emails arrive, they\'ll find their home here.',
+			message: "When HTT Brands emails arrive, they'll find their home here.",
 			showTriageLink: true
 		},
 		frenchies: {
@@ -69,7 +72,7 @@
 		archive: {
 			icon: 'Package',
 			title: 'Archive is peacefully empty',
-			message: 'Archived emails will rest here when you\'re done with them.',
+			message: "Archived emails will rest here when you're done with them.",
 			showTriageLink: false
 		}
 	};
@@ -84,7 +87,9 @@
 
 <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
 	<!-- Icon -->
-	<div class="w-14 h-14 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center mb-4">
+	<div
+		class="w-14 h-14 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center mb-4"
+	>
 		<Icon name={state.icon} size={28} strokeWidth={1.5} class="text-sage-500" />
 	</div>
 
@@ -107,8 +112,6 @@
 			<Icon name="Sparkles" size={16} class="inline-block" />
 			<span>Check Needs Attention</span>
 		</a>
-		<p class="text-sm text-sage-500 mt-2">
-			🌿 Items may be gently waiting for your review
-		</p>
+		<p class="text-sm text-sage-500 mt-2">🌿 Items may be gently waiting for your review</p>
 	{/if}
 </div>

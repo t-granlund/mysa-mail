@@ -38,26 +38,33 @@
 	function getRoundedClass(r: typeof rounded): string {
 		if (variant === 'avatar' || variant === 'circle') return 'rounded-full';
 		switch (r) {
-			case 'none': return 'rounded-none';
-			case 'sm': return 'rounded-sm';
-			case 'md': return 'rounded';
-			case 'lg': return 'rounded-lg';
-			case 'full': return 'rounded-full';
-			default: return 'rounded';
+			case 'none':
+				return 'rounded-none';
+			case 'sm':
+				return 'rounded-sm';
+			case 'md':
+				return 'rounded';
+			case 'lg':
+				return 'rounded-lg';
+			case 'full':
+				return 'rounded-full';
+			default:
+				return 'rounded';
 		}
 	}
 
-	$: style = [
-		width ? `width: ${width}` : '',
-		height ? `height: ${height}` : ''
-	].filter(Boolean).join('; ');
+	$: style = [width ? `width: ${width}` : '', height ? `height: ${height}` : '']
+		.filter(Boolean)
+		.join('; ');
 </script>
 
 {#if variant === 'text' && lines > 1}
 	<div class="flex flex-col gap-2">
 		{#each Array(lines) as _, i (i)}
 			<div
-				class="skeleton bg-bg-tertiary {animate ? 'animate-shimmer' : ''} {variantClasses} {roundedClass} {i === lines - 1 ? 'w-3/4' : 'w-full'}"
+				class="skeleton bg-bg-tertiary {animate
+					? 'animate-shimmer'
+					: ''} {variantClasses} {roundedClass} {i === lines - 1 ? 'w-3/4' : 'w-full'}"
 				{style}
 				aria-hidden="true"
 			/>
@@ -65,15 +72,30 @@
 	</div>
 {:else if variant === 'row'}
 	<div class="flex items-center gap-3 p-3">
-		<div class="skeleton bg-bg-tertiary h-10 w-10 rounded-full {animate ? 'animate-shimmer' : ''}" aria-hidden="true" />
+		<div
+			class="skeleton bg-bg-tertiary h-10 w-10 rounded-full {animate ? 'animate-shimmer' : ''}"
+			aria-hidden="true"
+		/>
 		<div class="flex-1 space-y-2">
-			<div class="skeleton bg-bg-tertiary h-4 rounded w-1/3 {animate ? 'animate-shimmer' : ''}" aria-hidden="true" />
-			<div class="skeleton bg-bg-tertiary h-3 rounded w-2/3 {animate ? 'animate-shimmer' : ''}" aria-hidden="true" />
+			<div
+				class="skeleton bg-bg-tertiary h-4 rounded w-1/3 {animate ? 'animate-shimmer' : ''}"
+				aria-hidden="true"
+			/>
+			<div
+				class="skeleton bg-bg-tertiary h-3 rounded w-2/3 {animate ? 'animate-shimmer' : ''}"
+				aria-hidden="true"
+			/>
 		</div>
-		<div class="skeleton bg-bg-tertiary h-3 rounded w-12 {animate ? 'animate-shimmer' : ''}" aria-hidden="true" />
+		<div
+			class="skeleton bg-bg-tertiary h-3 rounded w-12 {animate ? 'animate-shimmer' : ''}"
+			aria-hidden="true"
+		/>
 	</div>
 {:else if variant === 'card'}
-	<div class="skeleton-card bg-bg-tertiary rounded-lg p-4 {animate ? 'animate-shimmer' : ''}" {style}>
+	<div
+		class="skeleton-card bg-bg-tertiary rounded-lg p-4 {animate ? 'animate-shimmer' : ''}"
+		{style}
+	>
 		<div class="flex items-center gap-3 mb-4">
 			<div class="h-10 w-10 rounded-full bg-bg-secondary" />
 			<div class="flex-1">
@@ -89,7 +111,9 @@
 	</div>
 {:else}
 	<div
-		class="skeleton bg-bg-tertiary {animate ? 'animate-shimmer' : ''} {variantClasses} {roundedClass}"
+		class="skeleton bg-bg-tertiary {animate
+			? 'animate-shimmer'
+			: ''} {variantClasses} {roundedClass}"
 		{style}
 		aria-hidden="true"
 	/>

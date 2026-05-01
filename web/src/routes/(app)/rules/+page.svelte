@@ -2,18 +2,8 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
-	import {
-		RulesList,
-		RuleModal,
-		DeleteRuleModal
-	} from '$lib/components/rules';
-	import {
-		rulesStore,
-		rules,
-		rulesLoading,
-		rulesSaving,
-		rulesError
-	} from '$lib/stores/rules';
+	import { RulesList, RuleModal, DeleteRuleModal } from '$lib/components/rules';
+	import { rulesStore, rules, rulesLoading, rulesSaving, rulesError } from '$lib/stores/rules';
 	import { toast } from '$lib/stores/toasts';
 	import { demoRules } from '$lib/api/demoData';
 	import type { Rule, RuleInput } from '$lib/types/api';
@@ -142,42 +132,42 @@
 	// Load rules on mount and handle URL params for creating new rules
 	onMount(() => {
 		console.log('[Rules Page] AGGRESSIVE FIX: onMount called');
-		
+
 		// IMMEDIATELY load demo rules - no waiting, no async
 		console.log('[Rules Page] Loading demo rules directly:', demoRules.length, 'rules');
 		localRules = [...demoRules];
 		localLoading = false;
 		console.log('[Rules Page] Local rules loaded, localLoading:', localLoading);
-		
+
 		// Also try the store (but don't depend on it)
 		try {
 			rulesStore.load();
 		} catch (e) {
 			console.error('[Rules Page] Store load failed:', e);
 		}
-		
+
 		// Debug: Log state after delays
 		setTimeout(() => {
 			console.log('[Rules Page] After 2s - store $rulesLoading:', $rulesLoading);
 			console.log('[Rules Page] After 2s - store $rules length:', $rules.length);
 			console.log('[Rules Page] After 2s - local rules length:', localRules.length);
 		}, 2000);
-		
+
 		// Check URL params for auto-opening rule modal
 		const params = $page.url.searchParams;
 		if (params.get('new') === 'true') {
 			initialSender = params.get('sender');
 			initialDomain = params.get('domain');
-			
+
 			// Determine template type based on what was provided
 			if (initialSender) {
 				templateType = 'sender';
 			} else if (initialDomain) {
 				templateType = 'domain';
 			}
-			
+
 			showRuleModal = true;
-			
+
 			// Clean up URL params (remove the query string)
 			goto('/rules', { replaceState: true });
 		}
@@ -195,12 +185,20 @@
 
 <div class="min-h-full bg-bg-secondary dark:bg-dark-surface">
 	<!-- Header -->
-	<div class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border sticky top-0 z-10">
+	<div
+		class="bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border sticky top-0 z-10"
+	>
 		<div class="px-4 md:px-6 py-3 md:py-4">
 			<div class="flex items-center justify-between gap-4">
 				<div class="min-w-0 flex-1">
-					<h1 class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary truncate">Email Rules</h1>
-					<p class="text-sm text-text-muted dark:text-dark-text-muted mt-0.5 md:mt-1 hidden sm:block">
+					<h1
+						class="text-xl md:text-2xl font-bold text-text-primary dark:text-dark-text-primary truncate"
+					>
+						Email Rules
+					</h1>
+					<p
+						class="text-sm text-text-muted dark:text-dark-text-muted mt-0.5 md:mt-1 hidden sm:block"
+					>
 						Automate your inbox with smart routing rules
 					</p>
 				</div>
@@ -229,7 +227,12 @@
 							   flex items-center gap-2"
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M12 4v16m8-8H4"
+							/>
 						</svg>
 						<span class="hidden sm:inline">New Rule</span>
 					</button>
@@ -240,10 +243,21 @@
 
 	<!-- Error banner -->
 	{#if $rulesError}
-		<div class="mx-6 mt-4 p-4 bg-accent-red/10 border border-accent-red/30 rounded-xl flex items-center gap-3">
-			<svg class="w-5 h-5 text-accent-red shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-					  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+		<div
+			class="mx-6 mt-4 p-4 bg-accent-red/10 border border-accent-red/30 rounded-xl flex items-center gap-3"
+		>
+			<svg
+				class="w-5 h-5 text-accent-red shrink-0"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+				/>
 			</svg>
 			<p class="text-sm text-accent-red flex-1">{$rulesError}</p>
 			<button
@@ -251,7 +265,12 @@
 				class="text-accent-red hover:text-accent-red/80"
 			>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		</div>

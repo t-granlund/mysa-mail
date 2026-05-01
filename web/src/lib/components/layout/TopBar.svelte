@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { navigationStore, pageTitle, isMobile, isTablet, sidebarOpen } from '$lib/stores/navigation';
+	import {
+		navigationStore,
+		pageTitle,
+		isMobile,
+		isTablet,
+		sidebarOpen
+	} from '$lib/stores/navigation';
 	import { searchStore, recentSearches } from '$lib/stores/search';
 	import { isAuthenticated } from '$lib/stores/auth';
 	import { accountsStore, isMultiAccount } from '$lib/stores/accounts';
@@ -8,7 +14,11 @@
 	import { ThemeToggle } from '$lib/components/ui';
 	import { MysaLogo } from '$lib/components/brand';
 	import { AccountSwitcher, AddAccountModal } from '$lib/components/accounts';
-	import { addAppleAccount, getMicrosoftOAuthUrl, getGoogleOAuthUrl } from '$lib/api/endpoints/accounts';
+	import {
+		addAppleAccount,
+		getMicrosoftOAuthUrl,
+		getGoogleOAuthUrl
+	} from '$lib/api/endpoints/accounts';
 	import { toast } from '$lib/stores/toasts';
 
 	let searchValue = '';
@@ -29,7 +39,9 @@
 	}
 
 	// Handle OAuth provider selection
-	async function handleProviderSelect(event: CustomEvent<{ provider: 'microsoft' | 'google' | 'apple' }>) {
+	async function handleProviderSelect(
+		event: CustomEvent<{ provider: 'microsoft' | 'google' | 'apple' }>
+	) {
 		const { provider } = event.detail;
 		try {
 			if (provider === 'microsoft') {
@@ -132,7 +144,12 @@
 				aria-expanded={$sidebarOpen}
 			>
 				<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M4 6h16M4 12h16M4 18h16"
+					/>
 				</svg>
 			</button>
 		{:else}
@@ -173,7 +190,6 @@
 					on:blur={handleInputBlur}
 					aria-label="Quick search"
 					aria-haspopup="listbox"
-					aria-expanded={showDropdown}
 				/>
 
 				<!-- Keyboard shortcut hint -->
@@ -196,9 +212,15 @@
 										class="dropdown-item"
 										on:mousedown|preventDefault={() => handleRecentSearchClick(search.query)}
 										role="option"
+										aria-selected="false"
 									>
 										<div class="item-content">
-											<svg class="w-4 h-4 text-text-muted dark:text-dark-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+											<svg
+												class="w-4 h-4 text-text-muted dark:text-dark-text-muted"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+											>
 												<path
 													stroke-linecap="round"
 													stroke-linejoin="round"
@@ -210,13 +232,25 @@
 										</div>
 										<button
 											class="remove-btn"
-											on:mousedown|preventDefault|stopPropagation={(e) => handleRemoveRecentSearch(e, search.query)}
+											on:mousedown|preventDefault|stopPropagation={(e) =>
+												handleRemoveRecentSearch(e, search.query)}
 											title="Remove from recent searches"
 											aria-label="Remove {search.query} from recent searches"
 											type="button"
 										>
-											<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-												<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+											<svg
+												class="w-4 h-4"
+												fill="none"
+												stroke="currentColor"
+												viewBox="0 0 24 24"
+												aria-hidden="true"
+											>
+												<path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M6 18L18 6M6 6l12 12"
+												/>
 											</svg>
 										</button>
 									</button>
@@ -227,10 +261,7 @@
 
 					<!-- Quick actions -->
 					<div class="dropdown-footer">
-						<button
-							class="advanced-link"
-							on:mousedown|preventDefault={handleViewAllSearch}
-						>
+						<button class="advanced-link" on:mousedown|preventDefault={handleViewAllSearch}>
 							Advanced Search →
 						</button>
 						<div class="footer-hint">
@@ -247,11 +278,7 @@
 	<div class="topbar-right">
 		{#if $isMobile}
 			<!-- Mobile: Search button -->
-			<button
-				class="icon-btn"
-				on:click={handleSearchClick}
-				aria-label="Search"
-			>
+			<button class="icon-btn" on:click={handleSearchClick} aria-label="Search">
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path
 						stroke-linecap="round"
@@ -262,19 +289,12 @@
 				</svg>
 			</button>
 		{/if}
-		
+
 		<!-- Account Switcher (when authenticated and has accounts) -->
 		{#if $isAuthenticated && !$isMobile}
-			<AccountSwitcher 
-				on:switch={handleAccountSwitch}
-				on:addAccount={handleAddAccount}
-			/>
+			<AccountSwitcher on:switch={handleAccountSwitch} on:addAccount={handleAddAccount} />
 		{:else if $isAuthenticated && $isMobile}
-			<AccountSwitcher 
-				compact
-				on:switch={handleAccountSwitch}
-				on:addAccount={handleAddAccount}
-			/>
+			<AccountSwitcher compact on:switch={handleAccountSwitch} on:addAccount={handleAddAccount} />
 		{/if}
 
 		<!-- Token Status Indicator (only when authenticated) -->
@@ -283,14 +303,14 @@
 		{:else if $isAuthenticated && $isMobile}
 			<TokenStatus compact />
 		{/if}
-		
+
 		<ThemeToggle size="sm" />
 		<UserMenu />
 	</div>
 </header>
 
 <!-- Add Account Modal -->
-<AddAccountModal 
+<AddAccountModal
 	bind:open={showAddAccountModal}
 	on:select={handleProviderSelect}
 	on:iCloudSubmit={handleiCloudSubmit}
@@ -399,7 +419,9 @@
 		border-radius: 0.5rem;
 		font-size: 0.875rem;
 		color: #1a1a1a;
-		transition: background 0.15s, box-shadow 0.15s;
+		transition:
+			background 0.15s,
+			box-shadow 0.15s;
 	}
 
 	.search-input::placeholder {
@@ -511,7 +533,10 @@
 		border: none;
 		border-radius: 0.375rem;
 		cursor: pointer;
-		transition: opacity 0.15s, color 0.15s, background 0.15s;
+		transition:
+			opacity 0.15s,
+			color 0.15s,
+			background 0.15s;
 		-webkit-tap-highlight-color: transparent;
 	}
 

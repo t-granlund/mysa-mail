@@ -1,6 +1,6 @@
 /**
  * Stores Barrel
- * 
+ *
  * NOTE: This is a minimal barrel. Individual stores may have
  * additional exports not listed here — import directly when needed.
  */
@@ -40,31 +40,72 @@ export { calendarStore } from './calendar';
 export { composeStore, type ComposeState } from './compose';
 
 // Keyboard
-export { keyboardStore } from './keyboard';
+export { keyboardStore, shortcutsModalOpen } from './keyboard';
 
-// Messages (check what exists)
-export { messagesStore } from './messages';
+// Messages
+export {
+	messagesStore,
+	messages,
+	selectedMessageIds,
+	currentMessage,
+	messagesLoading,
+	messagesError,
+	hasMoreMessages
+} from './messages';
 
 // Navigation
-export { navigationStore, isMenuOpen, isMobile } from './navigation';
+export {
+	navigationStore,
+	pageTitle,
+	sidebarCollapsed,
+	sidebarOpen,
+	commandPaletteOpen,
+	isMenuOpen,
+	isMobile,
+	isTablet,
+	isDesktop
+} from './navigation';
 
 // Rules (check what exists)
 export { rulesStore } from './rules';
 
-// Search (check what exists)
-export { searchStore } from './search';
+// Search
+export {
+	searchStore,
+	searchResults,
+	searchLoading,
+	isSearchOpen,
+	searchQuery,
+	recentSearches
+} from './search';
 
 // Selection
-export { createSelectionStore } from './selection';
+export { createSelectionStore, emailFilters } from './selection';
 
 // Theme
-export { themeStore, type Theme } from './theme';
+export { themeStore, theme, resolvedTheme, type Theme } from './theme';
 
 // Toasts
 export { toast } from './toasts';
 
-// Triage (check what exists)
-export { triageStore } from './triage';
+// Triage
+export {
+	triageStore,
+	triageQueue,
+	currentTriageItem,
+	triageIndex,
+	triageQueueLength,
+	triageLoading,
+	triageSubmitting,
+	triageError,
+	triageStats,
+	triageProgress,
+	selectedTriageIndex,
+	selectedTriageItem,
+	checkedTriageIds,
+	triageActionHistory,
+	canUndo
+} from './triage';
 
 // AI (check what exists)
 export { aiStore, isAIAvailable } from './ai';

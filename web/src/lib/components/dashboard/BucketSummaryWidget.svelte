@@ -10,12 +10,32 @@
 	const bucketConfig: Record<StorageBucket, { label: string; color: string; href: string }> = {
 		htt_brands: { label: 'HTT Brands', color: 'bg-bucket-httBrands', href: '/buckets/htt-brands' },
 		frenchies: { label: 'Frenchies', color: 'bg-bucket-frenchies', href: '/buckets/frenchies' },
-		the_lash_lounge: { label: 'Lash Lounge', color: 'bg-bucket-lashLounge', href: '/buckets/lash-lounge' },
+		the_lash_lounge: {
+			label: 'Lash Lounge',
+			color: 'bg-bucket-lashLounge',
+			href: '/buckets/lash-lounge'
+		},
 		bishops: { label: 'Bishops', color: 'bg-bucket-bishops', href: '/buckets/bishops' },
-		subscriptions_review: { label: 'Subscriptions', color: 'bg-bucket-automations', href: '/subscriptions' },
-		subscriptions_kept: { label: 'Kept Subscriptions', color: 'bg-accent-green', href: '/subscriptions' },
-		automations_low_priority: { label: 'Low Priority', color: 'bg-text-muted', href: '/automations' },
-		automations_needs_review: { label: 'Needs Review', color: 'bg-accent-amber', href: '/automations' },
+		subscriptions_review: {
+			label: 'Subscriptions',
+			color: 'bg-bucket-automations',
+			href: '/subscriptions'
+		},
+		subscriptions_kept: {
+			label: 'Kept Subscriptions',
+			color: 'bg-accent-green',
+			href: '/subscriptions'
+		},
+		automations_low_priority: {
+			label: 'Low Priority',
+			color: 'bg-text-muted',
+			href: '/automations'
+		},
+		automations_needs_review: {
+			label: 'Needs Review',
+			color: 'bg-accent-amber',
+			href: '/automations'
+		},
 		receipts_invoices: { label: 'Receipts', color: 'bg-bucket-receipts', href: '/receipts' },
 		reference: { label: 'Reference', color: 'bg-accent-blue', href: '/reference' },
 		archive: { label: 'Archive', color: 'bg-text-muted', href: '/archive' }
@@ -54,12 +74,11 @@
 				{@const config = bucketConfig[summary.bucket]}
 				{@const barWidth = (summary.totalCount / maxCount) * 100}
 				{#if config}
-					<a
-						href={config.href}
-						class="block group"
-					>
+					<a href={config.href} class="block group">
 						<div class="flex items-center justify-between mb-1">
-							<span class="text-sm text-text-primary group-hover:text-accent-blue transition-colors">
+							<span
+								class="text-sm text-text-primary group-hover:text-accent-blue transition-colors"
+							>
 								{config.label}
 							</span>
 							<div class="flex items-center gap-2">

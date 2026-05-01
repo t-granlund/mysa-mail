@@ -25,11 +25,17 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from mysa_mail.api.routes import accounts, ai, brief, calendar, drafts, groups, messages, rules, search, subscriptions, triage, websocket
+from mysa_mail.api.routes import accounts, ai, brief, briefing, calendar, drafts, groups, messages, rules, search, subscriptions, triage, websocket
 from mysa_mail.config import get_settings
 from mysa_mail.security.headers import SecurityHeadersMiddleware
 from mysa_mail.storage.database import init_db
 from mysa_mail.utils.logging import configure_logging, get_logger
+
+# Side-effect import: registering @DBOS.scheduled / @DBOS.workflow handlers
+# with the DBOS runtime happens at module import time. Keeping this here
+# (instead of inside ``create_app``) ensures the registrations exist before
+# the FastAPI ``DBOS(fastapi=app)`` call below sees the registry.
+from mysa_mail.workflows import scheduled as _scheduled  # noqa: F401
 
 # Initialize rate limiter
 limiter = Limiter(key_func=get_remote_address)
@@ -207,6 +213,7 @@ def create_app() -> FastAPI:
     # Include API routers
     api_prefix = "/api/v1"
     app.include_router(brief.router, prefix=api_prefix, tags=["Brief"])
+    app.include_router(briefing.router, prefix=api_prefix, tags=["Personal Briefing"])
     app.include_router(drafts.router, prefix=api_prefix, tags=["Drafts"])
     app.include_router(groups.router, prefix=api_prefix, tags=["Groups"])
     app.include_router(messages.router, prefix=api_prefix, tags=["Messages"])

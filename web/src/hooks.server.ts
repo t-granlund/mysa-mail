@@ -34,7 +34,7 @@ const securityHeaders = {
 		"base-uri 'self'",
 		"form-action 'self'",
 		"object-src 'none'", // Prevent Flash/Java plugins
-		"upgrade-insecure-requests" // Force HTTPS for subresources
+		'upgrade-insecure-requests' // Force HTTPS for subresources
 	].join('; '),
 
 	/**

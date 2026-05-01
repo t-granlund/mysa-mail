@@ -11,7 +11,7 @@
 	export let onRetry: (() => void) | undefined = undefined;
 
 	/** Custom message to display */
-	export let message: string = "Taking a moment to reconnect";
+	export let message: string = 'Taking a moment to reconnect';
 
 	/** Auto-retry when back online */
 	export let autoRetry: boolean = true;
@@ -25,10 +25,10 @@
 
 	onMount(() => {
 		online = isOnline();
-		
+
 		unsubscribe = onOnlineChange((isNowOnline) => {
 			online = isNowOnline;
-			
+
 			// Auto-retry when connection is restored
 			if (isNowOnline && autoRetry && onRetry) {
 				handleRetry();
@@ -44,7 +44,7 @@
 
 	async function handleRetry() {
 		if (!onRetry || retrying) return;
-		
+
 		retrying = true;
 		try {
 			await onRetry();
@@ -58,8 +58,12 @@
 	<!-- Compact inline version -->
 	<div class="flex items-center gap-2 text-orange-600 dark:text-orange-400">
 		<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-				d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414" />
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"
+			/>
 		</svg>
 		<span class="text-sm">{online ? message : 'No internet connection'}</span>
 		{#if onRetry}
@@ -91,15 +95,23 @@
 				>
 					{#if online}
 						<!-- Server error icon -->
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-							d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
+						/>
 					{:else}
 						<!-- No WiFi icon -->
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-							d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"
+						/>
 					{/if}
 				</svg>
-				
+
 				{#if !online}
 					<!-- Offline indicator -->
 					<div class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse" />
@@ -143,15 +155,23 @@
 
 			<!-- Retry button -->
 			{#if onRetry}
-				<Button
-					variant="primary"
-					on:click={handleRetry}
-					disabled={retrying || !online}
-				>
+				<Button variant="primary" on:click={handleRetry} disabled={retrying || !online}>
 					{#if retrying}
 						<svg class="w-4 h-4 mr-2 animate-spin" viewBox="0 0 24 24">
-							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />
-							<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+							<circle
+								class="opacity-25"
+								cx="12"
+								cy="12"
+								r="10"
+								stroke="currentColor"
+								stroke-width="4"
+								fill="none"
+							/>
+							<path
+								class="opacity-75"
+								fill="currentColor"
+								d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+							/>
 						</svg>
 						Retrying...
 					{:else}
@@ -161,9 +181,7 @@
 			{/if}
 
 			{#if !online && autoRetry}
-				<p class="text-xs text-sage-500 mt-3">
-					🌿 We'll quietly reconnect when you're back online
-				</p>
+				<p class="text-xs text-sage-500 mt-3">🌿 We'll quietly reconnect when you're back online</p>
 			{/if}
 		</div>
 	</div>

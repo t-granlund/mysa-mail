@@ -21,12 +21,12 @@ cp .env.production .env.production.local
 
 **Required variables:**
 
-| Variable | Description | Example |
-|----------|-------------|----------|
-| `PUBLIC_AZURE_CLIENT_ID` | Azure AD App Client ID | `12345678-1234-1234-1234-123456789abc` |
-| `PUBLIC_AZURE_TENANT_ID` | Azure AD Tenant ID | `common` or your tenant ID |
-| `PUBLIC_REDIRECT_URI` | OAuth redirect URI (must match Azure AD config) | `https://your-domain.com` |
-| `PUBLIC_API_URL` | Backend API base URL | `https://api.your-domain.com` |
+| Variable                 | Description                                     | Example                                |
+| ------------------------ | ----------------------------------------------- | -------------------------------------- |
+| `PUBLIC_AZURE_CLIENT_ID` | Azure AD App Client ID                          | `12345678-1234-1234-1234-123456789abc` |
+| `PUBLIC_AZURE_TENANT_ID` | Azure AD Tenant ID                              | `common` or your tenant ID             |
+| `PUBLIC_REDIRECT_URI`    | OAuth redirect URI (must match Azure AD config) | `https://your-domain.com`              |
+| `PUBLIC_API_URL`         | Backend API base URL                            | `https://api.your-domain.com`          |
 
 ### 2. Azure AD Configuration
 
@@ -41,11 +41,13 @@ cp .env.production .env.production.local
 ## 🏗️ Build Commands
 
 ### Development Build
+
 ```bash
 npm run dev
 ```
 
 ### Production Build
+
 ```bash
 # Standard build (uses adapter-auto)
 npm run build
@@ -55,11 +57,13 @@ NODE_ENV=production npm run build
 ```
 
 ### Preview Production Build
+
 ```bash
 npm run preview
 ```
 
 ### Type Check
+
 ```bash
 npm run check
 ```
@@ -69,11 +73,13 @@ npm run check
 ### Option 1: Docker (Recommended for Self-Hosting)
 
 #### Build the Docker Image
+
 ```bash
 docker build -t mysa-mail-web .
 ```
 
 #### Run the Container
+
 ```bash
 docker run -d \
   --name mysa-mail-web \
@@ -87,13 +93,14 @@ docker run -d \
 ```
 
 #### Docker Compose Example
+
 ```yaml
 version: '3.8'
 services:
   web:
     build: .
     ports:
-      - "3000:3000"
+      - '3000:3000'
     environment:
       - PUBLIC_AZURE_CLIENT_ID=${PUBLIC_AZURE_CLIENT_ID}
       - PUBLIC_AZURE_TENANT_ID=${PUBLIC_AZURE_TENANT_ID}
@@ -136,9 +143,11 @@ services:
    - Publish directory: `build`
 
 3. **Install SvelteKit Adapter**
+
    ```bash
    npm install @sveltejs/adapter-netlify
    ```
+
    Update `svelte.config.js` to use `adapter-netlify`.
 
 4. **Set Environment Variables**
@@ -149,21 +158,25 @@ services:
 ### Option 4: Node.js Server (PM2)
 
 1. **Build for Production**
+
    ```bash
    NODE_ENV=production npm run build
    ```
 
 2. **Install PM2**
+
    ```bash
    npm install -g pm2
    ```
 
 3. **Start with PM2**
+
    ```bash
    pm2 start build/index.js --name mysa-mail-web
    ```
 
 4. **Configure Nginx Reverse Proxy**
+
    ```nginx
    server {
        listen 80;
@@ -190,16 +203,19 @@ services:
 The frontend requires the FastAPI backend to be running. Deploy the backend separately:
 
 ### Backend Location
+
 ```
 ../backend/  (relative to web directory)
 ```
 
 ### Backend Requirements
+
 - Python 3.10+
 - FastAPI
 - Microsoft Graph API access (same Azure AD app or separate)
 
 ### CORS Configuration
+
 Ensure the backend allows requests from your frontend domain:
 
 ```python
@@ -234,21 +250,25 @@ app.add_middleware(
 ## 🔍 Troubleshooting
 
 ### OAuth Redirect Issues
+
 - Ensure `PUBLIC_REDIRECT_URI` exactly matches the URI configured in Azure AD
 - Check browser console for MSAL errors
 - Verify the app is registered as a "Single-page application" in Azure AD
 
 ### API Connection Issues
+
 - Verify `PUBLIC_API_URL` is correct and accessible
 - Check CORS settings on the backend
 - Ensure backend is running and healthy
 
 ### Build Failures
+
 - Clear node_modules and reinstall: `rm -rf node_modules && npm install`
 - Clear SvelteKit cache: `rm -rf .svelte-kit`
 - Check Node.js version: `node --version` (must be >= 18)
 
 ### Docker Issues
+
 - Ensure `ORIGIN` environment variable is set (required for CSRF protection)
 - Check container logs: `docker logs mysa-mail-web`
 - Verify port mapping is correct
@@ -272,4 +292,4 @@ The app doesn't have a dedicated health endpoint, but you can verify:
 
 ---
 
-*Happy deploying! 🚀*
+_Happy deploying! 🚀_

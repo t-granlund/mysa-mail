@@ -274,7 +274,5 @@ function truncateSubject(subject: string, maxLength: number = 40): string {
 
 /** Format bucket name for display */
 function formatBucket(bucket: StorageBucket): string {
-	return bucket
-		.replace(/_/g, ' ')
-		.replace(/\b\w/g, (c) => c.toUpperCase());
+	return bucket.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }

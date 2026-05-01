@@ -2,7 +2,12 @@
 import { writable, derived, get } from 'svelte/store';
 import * as messagesApi from '$lib/api/endpoints/messages';
 import { getDemoMessages } from '$lib/api/demoData';
-import type { ClassifiedMessage, StorageBucket, OverlayTag, PaginatedResponse } from '$lib/types/api';
+import type {
+	ClassifiedMessage,
+	StorageBucket,
+	OverlayTag,
+	PaginatedResponse
+} from '$lib/types/api';
 
 /** Messages state shape */
 export interface MessagesState {
@@ -47,12 +52,12 @@ function createMessagesStore() {
 
 			try {
 				const state = get({ subscribe });
-				
+
 				// Add a timeout - if API doesn't respond in 5 seconds, use demo data
 				const timeoutPromise = new Promise<never>((_, reject) => {
 					setTimeout(() => reject(new Error('Request timeout')), 5000);
 				});
-				
+
 				const response = await Promise.race([
 					messagesApi.getMessages({
 						...state.filters,
@@ -64,7 +69,10 @@ function createMessagesStore() {
 
 				// CRITICAL: Fall back to demo if API returns empty
 				if (!response.items || response.items.length === 0) {
-					console.info('[Messages] API returned empty, using demo data for bucket:', state.filters.bucket);
+					console.info(
+						'[Messages] API returned empty, using demo data for bucket:',
+						state.filters.bucket
+					);
 					const demoResponse = getDemoMessages(state.filters.bucket, 1, state.pageSize);
 					update((s) => ({
 						...s,
@@ -90,7 +98,7 @@ function createMessagesStore() {
 				console.warn('[Messages] API failed or timed out, using demo data:', error);
 				const state = get({ subscribe });
 				const demoResponse = getDemoMessages(state.filters.bucket, 1, state.pageSize);
-				
+
 				update((s) => ({
 					...s,
 					messages: demoResponse.items,
@@ -128,7 +136,7 @@ function createMessagesStore() {
 				// Fall back to demo data for pagination too
 				console.warn('Messages loadMore API failed, using demo data:', error);
 				const demoResponse = getDemoMessages(state.filters.bucket, state.page + 1, state.pageSize);
-				
+
 				update((s) => ({
 					...s,
 					messages: [...s.messages, ...demoResponse.items],
@@ -218,9 +226,7 @@ function createMessagesStore() {
 			// Optimistic update
 			update((s) => ({
 				...s,
-				messages: s.messages.map((m) =>
-					m.id === messageId ? { ...m, isRead: true } : m
-				),
+				messages: s.messages.map((m) => (m.id === messageId ? { ...m, isRead: true } : m)),
 				currentMessage:
 					s.currentMessage?.id === messageId
 						? { ...s.currentMessage, isRead: true }
@@ -233,9 +239,7 @@ function createMessagesStore() {
 				// Rollback on failure
 				update((s) => ({
 					...s,
-					messages: s.messages.map((m) =>
-						m.id === messageId ? { ...m, isRead: false } : m
-					),
+					messages: s.messages.map((m) => (m.id === messageId ? { ...m, isRead: false } : m)),
 					error: 'Failed to mark as read'
 				}));
 			}
@@ -246,9 +250,7 @@ function createMessagesStore() {
 			// Optimistic update
 			update((s) => ({
 				...s,
-				messages: s.messages.map((m) =>
-					m.id === messageId ? { ...m, isRead: false } : m
-				),
+				messages: s.messages.map((m) => (m.id === messageId ? { ...m, isRead: false } : m)),
 				currentMessage:
 					s.currentMessage?.id === messageId
 						? { ...s.currentMessage, isRead: false }
@@ -261,9 +263,7 @@ function createMessagesStore() {
 				// Rollback on failure
 				update((s) => ({
 					...s,
-					messages: s.messages.map((m) =>
-						m.id === messageId ? { ...m, isRead: true } : m
-					),
+					messages: s.messages.map((m) => (m.id === messageId ? { ...m, isRead: true } : m)),
 					error: 'Failed to mark as unread'
 				}));
 			}

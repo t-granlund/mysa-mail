@@ -9,6 +9,7 @@
 // ---------------------------------------------------------------------------
 
 export type ShortcutContext = 'global' | 'list' | 'message' | 'triage' | 'compose';
+export type ShortcutCategory = 'navigation' | 'list' | 'thread' | 'actions' | 'global';
 
 export interface Shortcut {
 	key: string;
@@ -39,7 +40,7 @@ export const shortcuts: ShortcutDefinition[] = [
 	{ key: 's', action: 'star', context: 'list', description: 'Star / unstar' },
 	{ key: 'r', action: 'reply', context: 'message', description: 'Reply' },
 	{ key: 'a', action: 'accept', context: 'triage', description: 'Accept suggestion' },
-	{ key: 'd', action: 'defer', context: 'triage', description: 'Defer item' },
+	{ key: 'd', action: 'defer', context: 'triage', description: 'Defer item' }
 ];
 
 // ---------------------------------------------------------------------------
@@ -59,4 +60,43 @@ export function parseKeyString(keyString: string): string[] {
 /** Check whether a key string represents a multi-key sequence (e.g. "g i"). */
 export function isKeySequence(keyString: string): boolean {
 	return parseKeyString(keyString).length > 1;
+}
+
+export const categoryNames: Record<ShortcutCategory, string> = {
+	navigation: 'Navigation',
+	list: 'Lists',
+	thread: 'Threads',
+	actions: 'Actions',
+	global: 'Global'
+};
+
+export function formatKeyForDisplay(key: string): string {
+	return key.replace('Ctrl+', '⌃ ').replace('Meta+', '⌘ ').replace('Escape', 'Esc');
+}
+
+export function getShortcutsByCategory(): Record<
+	ShortcutCategory,
+	Array<{ key: string; def: ShortcutDefinition }>
+> {
+	const grouped: Record<ShortcutCategory, Array<{ key: string; def: ShortcutDefinition }>> = {
+		navigation: [],
+		list: [],
+		thread: [],
+		actions: [],
+		global: []
+	};
+	for (const def of shortcuts) {
+		const category: ShortcutCategory =
+			def.context === 'global'
+				? 'global'
+				: def.context === 'message'
+					? 'thread'
+					: def.context === 'list'
+						? 'list'
+						: def.context === 'triage'
+							? 'actions'
+							: 'navigation';
+		grouped[category].push({ key: def.key, def });
+	}
+	return grouped;
 }

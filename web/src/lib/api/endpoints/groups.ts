@@ -1,11 +1,7 @@
 // Email Groups/Threads API Endpoints with Demo Mode Support
 import { api, apiWithDemoFallback } from '../client';
 import { demoGroups, demoEmails } from '../demoData';
-import type {
-	EmailGroup,
-	ClassifiedMessage,
-	PaginatedResponse
-} from '$lib/types/api';
+import type { EmailGroup, ClassifiedMessage, PaginatedResponse } from '$lib/types/api';
 
 /** Get all email groups/threads */
 export async function getGroups(params?: {
@@ -15,14 +11,15 @@ export async function getGroups(params?: {
 	sortOrder?: 'asc' | 'desc';
 }): Promise<PaginatedResponse<EmailGroup>> {
 	return apiWithDemoFallback(
-		() => api.get('/groups', {
-			params: {
-				page: params?.page ?? 1,
-				page_size: params?.pageSize ?? 20,
-				sort_by: params?.sortBy ?? 'latestMessage',
-				sort_order: params?.sortOrder ?? 'desc'
-			}
-		}),
+		() =>
+			api.get('/groups', {
+				params: {
+					page: params?.page ?? 1,
+					page_size: params?.pageSize ?? 20,
+					sort_by: params?.sortBy ?? 'latestMessage',
+					sort_order: params?.sortOrder ?? 'desc'
+				}
+			}),
 		() => ({
 			items: demoGroups,
 			total: demoGroups.length,
@@ -37,7 +34,7 @@ export async function getGroups(params?: {
 export async function getGroup(groupId: string): Promise<EmailGroup> {
 	return apiWithDemoFallback(
 		() => api.get(`/groups/${groupId}`),
-		() => demoGroups.find(g => g.id === groupId) ?? demoGroups[0]
+		() => demoGroups.find((g) => g.id === groupId) ?? demoGroups[0]
 	);
 }
 
@@ -50,12 +47,13 @@ export async function getGroupMessages(
 	}
 ): Promise<PaginatedResponse<ClassifiedMessage>> {
 	return apiWithDemoFallback(
-		() => api.get(`/groups/${groupId}/messages`, {
-			params: {
-				page: params?.page ?? 1,
-				page_size: params?.pageSize ?? 50
-			}
-		}),
+		() =>
+			api.get(`/groups/${groupId}/messages`, {
+				params: {
+					page: params?.page ?? 1,
+					page_size: params?.pageSize ?? 50
+				}
+			}),
 		() => ({
 			items: demoEmails.slice(0, 3), // Return a few sample messages
 			total: 3,
@@ -73,8 +71,8 @@ export async function getGroupParticipants(
 	return apiWithDemoFallback(
 		() => api.get(`/groups/${groupId}/participants`),
 		() => {
-			const group = demoGroups.find(g => g.id === groupId) ?? demoGroups[0];
-			return group.participants.map(p => ({
+			const group = demoGroups.find((g) => g.id === groupId) ?? demoGroups[0];
+			return group.participants.map((p) => ({
 				email: p,
 				messageCount: Math.floor(Math.random() * 5) + 1
 			}));
@@ -83,26 +81,26 @@ export async function getGroupParticipants(
 }
 
 /** Get groups by participant email */
-export async function getGroupsByParticipant(
-	email: string,
-	limit?: number
-): Promise<EmailGroup[]> {
+export async function getGroupsByParticipant(email: string, limit?: number): Promise<EmailGroup[]> {
 	return apiWithDemoFallback(
-		() => api.get('/groups/by-participant', {
-			params: { email, limit: limit ?? 10 }
-		}),
-		() => demoGroups.filter(g =>
-			g.participants.some(p => p.toLowerCase().includes(email.toLowerCase()))
-		).slice(0, limit ?? 10)
+		() =>
+			api.get('/groups/by-participant', {
+				params: { email, limit: limit ?? 10 }
+			}),
+		() =>
+			demoGroups
+				.filter((g) => g.participants.some((p) => p.toLowerCase().includes(email.toLowerCase())))
+				.slice(0, limit ?? 10)
 	);
 }
 
 /** Get recent groups with activity */
 export async function getRecentGroups(limit?: number): Promise<EmailGroup[]> {
 	return apiWithDemoFallback(
-		() => api.get('/groups/recent', {
-			params: { limit: limit ?? 10 }
-		}),
+		() =>
+			api.get('/groups/recent', {
+				params: { limit: limit ?? 10 }
+			}),
 		() => demoGroups.slice(0, limit ?? 10)
 	);
 }
@@ -118,9 +116,16 @@ export async function getGroupStats(): Promise<{
 		() => api.get('/groups/stats'),
 		() => ({
 			totalGroups: demoGroups.length,
-			averageMessageCount: Math.round(demoGroups.reduce((acc, g) => acc + g.messageCount, 0) / demoGroups.length),
-			averageParticipantCount: Math.round(demoGroups.reduce((acc, g) => acc + g.participantCount, 0) / demoGroups.length),
-			largestGroup: demoGroups.reduce((max, g) => g.messageCount > max.messageCount ? g : max, demoGroups[0])
+			averageMessageCount: Math.round(
+				demoGroups.reduce((acc, g) => acc + g.messageCount, 0) / demoGroups.length
+			),
+			averageParticipantCount: Math.round(
+				demoGroups.reduce((acc, g) => acc + g.participantCount, 0) / demoGroups.length
+			),
+			largestGroup: demoGroups.reduce(
+				(max, g) => (g.messageCount > max.messageCount ? g : max),
+				demoGroups[0]
+			)
 		})
 	);
 }

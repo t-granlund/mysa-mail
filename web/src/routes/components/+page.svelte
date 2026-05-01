@@ -42,7 +42,14 @@
 		{ id: 'settings', label: 'Settings', disabled: true }
 	];
 
-	const buckets: BucketId[] = ['httBrands', 'frenchies', 'lashLounge', 'bishops', 'automations', 'receipts'];
+	const buckets: BucketId[] = [
+		'httBrands',
+		'frenchies',
+		'lashLounge',
+		'bishops',
+		'automations',
+		'receipts'
+	];
 
 	function simulateLoading() {
 		loading = true;
@@ -62,7 +69,9 @@
 <main class="max-w-4xl mx-auto px-4 py-6 sm:px-6 md:p-8 space-y-12">
 	<header>
 		<h1 class="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Component Library</h1>
-		<p class="text-text-secondary text-sm sm:text-base">Mysa Mail UI components built with Tailwind CSS</p>
+		<p class="text-text-secondary text-sm sm:text-base">
+			Mysa Mail UI components built with Tailwind CSS
+		</p>
 	</header>
 
 	<!-- Buttons -->
@@ -91,18 +100,38 @@
 		<div class="flex flex-wrap gap-2 sm:gap-3">
 			<IconButton tooltip="Archive">
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+					/>
 				</svg>
 			</IconButton>
 			<IconButton tooltip="Delete" variant="danger">
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+					/>
 				</svg>
 			</IconButton>
 			<IconButton tooltip="Settings" variant="secondary">
 				<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+					/>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+					/>
 				</svg>
 			</IconButton>
 		</div>
@@ -172,11 +201,20 @@
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			<div>
 				<p class="text-sm text-text-secondary mb-2">Single select</p>
-				<Dropdown items={dropdownItems} bind:selected={dropdownValue} placeholder="Choose folder..." />
+				<Dropdown
+					items={dropdownItems}
+					bind:selected={dropdownValue}
+					placeholder="Choose folder..."
+				/>
 			</div>
 			<div>
 				<p class="text-sm text-text-secondary mb-2">Multi select</p>
-				<Dropdown items={dropdownItems} bind:selected={multiDropdownValue} multiSelect placeholder="Choose folders..." />
+				<Dropdown
+					items={dropdownItems}
+					bind:selected={multiDropdownValue}
+					multiSelect
+					placeholder="Choose folders..."
+				/>
 			</div>
 		</div>
 	</section>
@@ -239,8 +277,8 @@
 
 		<Modal bind:open={showModal} title="Example Modal">
 			<p class="text-text-secondary">
-				This is a modal dialog. Press Escape or click outside to close.
-				Focus is trapped inside the modal.
+				This is a modal dialog. Press Escape or click outside to close. Focus is trapped inside the
+				modal.
 			</p>
 			<svelte:fragment slot="footer">
 				<Button variant="secondary" on:click={() => (showModal = false)}>Cancel</Button>

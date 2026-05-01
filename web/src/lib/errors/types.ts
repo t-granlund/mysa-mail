@@ -7,15 +7,15 @@
 
 /** All possible error codes in the application */
 export type ErrorCode =
-	| 'NETWORK_ERROR'      // No internet / server unreachable
-	| 'AUTH_ERROR'         // 401/403 - unauthorized
-	| 'NOT_FOUND'          // 404 - resource doesn't exist
-	| 'RATE_LIMITED'       // 429 - too many requests
-	| 'SERVER_ERROR'       // 500+ - server-side issues
-	| 'VALIDATION_ERROR'   // 422 - invalid data
-	| 'TIMEOUT_ERROR'      // Request took too long
-	| 'ABORT_ERROR'        // Request was cancelled
-	| 'UNKNOWN';           // Catch-all for unexpected errors
+	| 'NETWORK_ERROR' // No internet / server unreachable
+	| 'AUTH_ERROR' // 401/403 - unauthorized
+	| 'NOT_FOUND' // 404 - resource doesn't exist
+	| 'RATE_LIMITED' // 429 - too many requests
+	| 'SERVER_ERROR' // 500+ - server-side issues
+	| 'VALIDATION_ERROR' // 422 - invalid data
+	| 'TIMEOUT_ERROR' // Request took too long
+	| 'ABORT_ERROR' // Request was cancelled
+	| 'UNKNOWN'; // Catch-all for unexpected errors
 
 // ============================================================================
 // App Error Interface
@@ -96,10 +96,10 @@ export interface RetryState {
 // ============================================================================
 
 /** Loading states with timeout awareness */
-export type LoadingState = 
+export type LoadingState =
 	| 'idle'
 	| 'loading'
-	| 'slow'      // Taking longer than expected
+	| 'slow' // Taking longer than expected
 	| 'error'
 	| 'success';
 

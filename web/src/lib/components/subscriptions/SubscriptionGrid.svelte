@@ -44,7 +44,8 @@
 		<Icon name="Inbox" size={56} class="text-ink-muted mb-4" />
 		<h3 class="text-lg font-medium text-text-primary mb-2">No subscriptions here</h3>
 		<p class="text-text-secondary max-w-sm">
-			Looks like this tab is empty. Check out the other tabs or wait for new subscriptions to be detected.
+			Looks like this tab is empty. Check out the other tabs or wait for new subscriptions to be
+			detected.
 		</p>
 	</div>
 {:else}

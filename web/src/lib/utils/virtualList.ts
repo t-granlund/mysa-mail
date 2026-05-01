@@ -150,7 +150,10 @@ export class VariableHeightVirtualList<T extends VariableHeightItem> {
 		return this.items.reduce((sum, item) => sum + this.getItemHeight(item), 0);
 	}
 
-	getState(scrollTop: number, containerHeight: number): VirtualListState & { itemPositions: number[] } {
+	getState(
+		scrollTop: number,
+		containerHeight: number
+	): VirtualListState & { itemPositions: number[] } {
 		if (this.items.length === 0) {
 			return {
 				startIndex: 0,
@@ -234,10 +237,7 @@ export class VariableHeightVirtualList<T extends VariableHeightItem> {
  * Hook-like function for use in Svelte components.
  * Returns reactive state based on scroll position.
  */
-export function useVirtualList<T>(
-	items: T[],
-	config: VirtualListConfig
-) {
+export function useVirtualList<T>(items: T[], config: VirtualListConfig) {
 	const list = createVirtualList(items, config);
 	let scrollTop = 0;
 	let containerHeight = config.containerHeight ?? 400;

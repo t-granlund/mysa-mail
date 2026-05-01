@@ -53,7 +53,11 @@
 	}
 </script>
 
-<div role="tablist" class="flex gap-1 border-b border-bg-tertiary" aria-label="Subscription status tabs">
+<div
+	role="tablist"
+	class="flex gap-1 border-b border-bg-tertiary"
+	aria-label="Subscription status tabs"
+>
 	{#each tabs as tab, index}
 		{@const count = getCount(tab.id)}
 		{@const isActive = activeTab === tab.id}
@@ -74,9 +78,7 @@
 				{tab.label}
 				<span
 					class="px-1.5 py-0.5 text-xs rounded-full
-						   {isActive
-							? 'bg-accent-blue/10 text-accent-blue'
-							: 'bg-bg-tertiary text-text-muted'}"
+						   {isActive ? 'bg-accent-blue/10 text-accent-blue' : 'bg-bg-tertiary text-text-muted'}"
 				>
 					{count}
 				</span>

@@ -1,7 +1,8 @@
 /**
  * Theme Module
- * 
+ *
  * Theme management and provider.
  */
 
-export const ThemeProvider = null;
+export { default as ThemeProvider } from './ThemeProvider.svelte';
+export * from '$lib/stores/theme';

@@ -17,7 +17,7 @@
 
 	async function handleMarkAllRead() {
 		if (!data.group || isProcessing) return;
-		
+
 		isProcessing = true;
 		try {
 			// API call would go here
@@ -32,7 +32,7 @@
 
 	async function handleArchiveGroup() {
 		if (!data.group || isProcessing) return;
-		
+
 		isProcessing = true;
 		try {
 			// API call would go here
@@ -64,7 +64,9 @@
 	<div class="p-6 max-w-4xl mx-auto">
 		<Card padding="lg">
 			<div class="text-center py-12">
-				<div class="w-16 h-16 mx-auto mb-4 bg-accent-red/10 rounded-full flex items-center justify-center">
+				<div
+					class="w-16 h-16 mx-auto mb-4 bg-accent-red/10 rounded-full flex items-center justify-center"
+				>
 					<Icon name="AlertCircle" size={32} />
 				</div>
 				<h2 class="text-xl font-semibold text-text-primary mb-2">Group not found</h2>
@@ -83,7 +85,7 @@
 {:else}
 	<div class="h-full flex flex-col">
 		<!-- Group header -->
-		<GroupHeader 
+		<GroupHeader
 			group={data.group}
 			participants={data.participants}
 			isLoading={isProcessing}
@@ -97,7 +99,7 @@
 			<Card padding="lg" class="h-full">
 				<ConversationTimeline
 					messages={data.messages}
-					currentMessageId={currentMessageId}
+					{currentMessageId}
 					isLoading={$groupMessagesLoading}
 					scrollToNewest={!currentMessageId}
 				/>
@@ -105,7 +107,9 @@
 		</main>
 
 		<!-- Footer with quick navigation -->
-		<footer class="flex items-center justify-between px-6 py-3 border-t border-bg-tertiary bg-bg-primary">
+		<footer
+			class="flex items-center justify-between px-6 py-3 border-t border-bg-tertiary bg-bg-primary"
+		>
 			<div class="text-sm text-text-muted">
 				{data.messages.length} message{data.messages.length !== 1 ? 's' : ''} in this conversation
 			</div>

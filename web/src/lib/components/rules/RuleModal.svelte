@@ -141,11 +141,11 @@
 		}
 
 		const hasCriteria = !!(
-			(matchingCriteria.senderDomain?.some((v) => v.trim())) ||
-			(matchingCriteria.senderContains?.some((v) => v.trim())) ||
-			(matchingCriteria.isFrom?.some((v) => v.trim())) ||
-			(matchingCriteria.subjectContains?.some((v) => v.trim())) ||
-			(matchingCriteria.bodyContains?.some((v) => v.trim())) ||
+			matchingCriteria.senderDomain?.some((v) => v.trim()) ||
+			matchingCriteria.senderContains?.some((v) => v.trim()) ||
+			matchingCriteria.isFrom?.some((v) => v.trim()) ||
+			matchingCriteria.subjectContains?.some((v) => v.trim()) ||
+			matchingCriteria.bodyContains?.some((v) => v.trim()) ||
 			matchingCriteria.hasAttachment !== undefined
 		);
 
@@ -202,11 +202,7 @@
 	}
 </script>
 
-<Modal
-	{open}
-	title={rule ? 'Edit Rule' : 'Create Rule'}
-	on:close={handleClose}
->
+<Modal {open} title={rule ? 'Edit Rule' : 'Create Rule'} on:close={handleClose}>
 	<div class="space-y-6 max-h-[60vh] overflow-y-auto pr-2">
 		<!-- Basic Info Section -->
 		<section>
@@ -223,7 +219,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 
@@ -242,8 +243,8 @@
 							class="w-full px-3 py-2 border rounded-lg text-text-primary
 								   placeholder:text-text-muted focus:outline-none focus:ring-2
 								   {errors.name
-										? 'border-accent-red focus:ring-accent-red/20'
-										: 'border-bg-tertiary focus:border-accent-blue focus:ring-accent-blue/20'}"
+								? 'border-accent-red focus:ring-accent-red/20'
+								: 'border-bg-tertiary focus:border-accent-blue focus:ring-accent-blue/20'}"
 						/>
 						{#if errors.name}
 							<p class="text-xs text-accent-red mt-1">{errors.name}</p>
@@ -284,10 +285,7 @@
 
 		<!-- Criteria Section -->
 		<section>
-			<RuleCriteriaBuilder
-				criteria={matchingCriteria}
-				on:change={handleCriteriaChange}
-			/>
+			<RuleCriteriaBuilder criteria={matchingCriteria} on:change={handleCriteriaChange} />
 			{#if errors.criteria}
 				<p class="text-xs text-accent-red mt-2">{errors.criteria}</p>
 			{/if}
@@ -310,7 +308,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 
@@ -336,18 +339,18 @@
 
 					<!-- Overlay Tags -->
 					<div>
-						<label class="block text-sm font-medium text-text-secondary mb-2">
+						<div class="block text-sm font-medium text-text-secondary mb-2" id="overlay-tags-label">
 							Overlay Tags <span class="text-text-muted">(optional)</span>
-						</label>
-						<div class="flex flex-wrap gap-2">
+						</div>
+						<div class="flex flex-wrap gap-2" role="group" aria-labelledby="overlay-tags-label">
 							{#each tagOptions as tag}
 								<button
 									type="button"
 									on:click={() => toggleTag(tag.id)}
 									class="px-3 py-1.5 text-sm rounded-lg border transition-all
 										   {selectedTags.includes(tag.id)
-												? `${tag.color} text-white border-transparent`
-												: 'bg-white dark:bg-dark-surface-secondary text-text-secondary border-bg-tertiary dark:border-dark-border hover:border-text-muted'}"
+										? `${tag.color} text-white border-transparent`
+										: 'bg-white dark:bg-dark-surface-secondary text-text-secondary border-bg-tertiary dark:border-dark-border hover:border-text-muted'}"
 								>
 									{tag.label}
 								</button>
@@ -389,7 +392,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 
@@ -445,13 +453,29 @@
 		>
 			{#if isSaving}
 				<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+					<circle
+						class="opacity-25"
+						cx="12"
+						cy="12"
+						r="10"
+						stroke="currentColor"
+						stroke-width="4"
+					/>
+					<path
+						class="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+					/>
 				</svg>
 				Saving...
 			{:else}
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M5 13l4 4L19 7"
+					/>
 				</svg>
 				{rule ? 'Save Changes' : 'Create Rule'}
 			{/if}

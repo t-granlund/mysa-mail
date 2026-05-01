@@ -15,11 +15,14 @@
 	/**
 	 * Render label with highlighted matched characters
 	 */
-	function getHighlightedLabel(label: string, indices: number[]): Array<{ char: string; highlighted: boolean }> {
+	function getHighlightedLabel(
+		label: string,
+		indices: number[]
+	): Array<{ char: string; highlighted: boolean }> {
 		if (!indices.length) {
-			return label.split('').map(char => ({ char, highlighted: false }));
+			return label.split('').map((char) => ({ char, highlighted: false }));
 		}
-		
+
 		const indexSet = new Set(indices);
 		return label.split('').map((char, i) => ({
 			char,
@@ -48,7 +51,7 @@
 	<span class="command-icon">
 		<Icon name={command.icon} size={20} strokeWidth={1.5} />
 	</span>
-	
+
 	<div class="command-content">
 		<span class="command-label">
 			{#each highlightedChars as { char, highlighted }}
@@ -63,7 +66,7 @@
 			<span class="command-description">{command.description}</span>
 		{/if}
 	</div>
-	
+
 	{#if command.shortcut}
 		<kbd class="command-shortcut">{command.shortcut}</kbd>
 	{/if}

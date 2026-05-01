@@ -245,14 +245,16 @@ export function createSelectionStore<T extends { id?: string }>(
 	// Derived stores
 	const selectedIds = derived({ subscribe }, ($s) => $s.selectedIds);
 	const selectedCount = derived({ subscribe }, ($s) => $s.selectedIds.size);
-	const isAllSelected = derived({ subscribe }, ($s) => 
-		$s.items.length > 0 && $s.selectedIds.size === $s.items.length
+	const isAllSelected = derived(
+		{ subscribe },
+		($s) => $s.items.length > 0 && $s.selectedIds.size === $s.items.length
 	);
-	const isSomeSelected = derived({ subscribe }, ($s) => 
-		$s.selectedIds.size > 0 && $s.selectedIds.size < $s.items.length
+	const isSomeSelected = derived(
+		{ subscribe },
+		($s) => $s.selectedIds.size > 0 && $s.selectedIds.size < $s.items.length
 	);
 	const isNoneSelected = derived({ subscribe }, ($s) => $s.selectedIds.size === 0);
-	const selectedItems = derived({ subscribe }, ($s) => 
+	const selectedItems = derived({ subscribe }, ($s) =>
 		$s.items.filter((item) => $s.selectedIds.has(getId(item)))
 	);
 
@@ -282,12 +284,10 @@ export type SelectionFilter<T> = (item: T) => boolean;
 export const emailFilters = {
 	read: <T extends { isRead?: boolean }>(item: T) => item.isRead === true,
 	unread: <T extends { isRead?: boolean }>(item: T) => item.isRead !== true,
-	flagged: <T extends { flag?: { flagStatus?: string } }>(item: T) => 
+	flagged: <T extends { flag?: { flagStatus?: string } }>(item: T) =>
 		item.flag?.flagStatus === 'flagged',
-	unflagged: <T extends { flag?: { flagStatus?: string } }>(item: T) => 
+	unflagged: <T extends { flag?: { flagStatus?: string } }>(item: T) =>
 		item.flag?.flagStatus !== 'flagged',
-	hasAttachments: <T extends { hasAttachments?: boolean }>(item: T) => 
-		item.hasAttachments === true,
-	highImportance: <T extends { importance?: string }>(item: T) => 
-		item.importance === 'high'
+	hasAttachments: <T extends { hasAttachments?: boolean }>(item: T) => item.hasAttachments === true,
+	highImportance: <T extends { importance?: string }>(item: T) => item.importance === 'high'
 };

@@ -71,9 +71,7 @@
 								</p>
 							</div>
 						</div>
-						<Button variant="primary" size="sm" on:click={handleUndoLast}>
-							Undo Last
-						</Button>
+						<Button variant="primary" size="sm" on:click={handleUndoLast}>Undo Last</Button>
 					</div>
 				</div>
 			{/if}
@@ -94,13 +92,7 @@
 									{getEntryDescription(entry)}
 								</span>
 							</div>
-							<Button
-								variant="ghost"
-								size="sm"
-								on:click={() => handleUndo(entry.id)}
-							>
-								Undo
-							</Button>
+							<Button variant="ghost" size="sm" on:click={() => handleUndo(entry.id)}>Undo</Button>
 						</div>
 					{/each}
 				</div>
@@ -110,8 +102,7 @@
 		<!-- Keyboard shortcut hint -->
 		<p class="text-xs text-text-muted text-center">
 			Press <kbd class="px-1.5 py-0.5 bg-bg-tertiary rounded text-[10px] font-mono">Ctrl</kbd> +
-			<kbd class="px-1.5 py-0.5 bg-bg-tertiary rounded text-[10px] font-mono">Z</kbd> to undo last
-			action
+			<kbd class="px-1.5 py-0.5 bg-bg-tertiary rounded text-[10px] font-mono">Z</kbd> to undo last action
 		</p>
 	</div>
 </Card>

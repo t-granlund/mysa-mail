@@ -1,6 +1,6 @@
 /**
  * WebSocket client for real-time updates.
- * 
+ *
  * Features:
  * - Automatic reconnection with exponential backoff
  * - Ping/pong keepalive
@@ -93,10 +93,7 @@ function createWSClient() {
 	 * Calculate reconnect delay with exponential backoff.
 	 */
 	function getReconnectDelay(attempts: number): number {
-		const delay = Math.min(
-			RECONNECT_BASE_DELAY * Math.pow(2, attempts),
-			RECONNECT_MAX_DELAY
-		);
+		const delay = Math.min(RECONNECT_BASE_DELAY * Math.pow(2, attempts), RECONNECT_MAX_DELAY);
 		// Add jitter (±20%)
 		return delay * (0.8 + Math.random() * 0.4);
 	}

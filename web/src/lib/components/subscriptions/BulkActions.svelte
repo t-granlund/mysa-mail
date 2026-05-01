@@ -33,21 +33,11 @@
 			<div class="w-px h-6 bg-bg-tertiary"></div>
 
 			<!-- Actions -->
-			<Button
-				variant="danger"
-				size="sm"
-				{loading}
-				on:click={() => dispatch('unsubscribe')}
-			>
+			<Button variant="danger" size="sm" {loading} on:click={() => dispatch('unsubscribe')}>
 				Unsubscribe from {selectedCount}
 			</Button>
 
-			<Button
-				variant="secondary"
-				size="sm"
-				disabled={loading}
-				on:click={() => dispatch('keep')}
-			>
+			<Button variant="secondary" size="sm" disabled={loading} on:click={() => dispatch('keep')}>
 				Keep {selectedCount}
 			</Button>
 
@@ -58,7 +48,12 @@
 				disabled={loading}
 			>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		</div>

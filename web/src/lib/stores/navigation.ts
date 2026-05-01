@@ -1,54 +1,81 @@
 /**
  * Navigation Store
- * 
- * Manages navigation state and page titles.
+ *
+ * Manages app-shell navigation state: page title, responsive sidebar,
+ * command palette, and scroll position.
  */
 
-import { writable, derived } from 'svelte/store';
 import { browser } from '$app/environment';
+import { derived, writable } from 'svelte/store';
 
 interface NavigationState {
 	currentRoute: string;
 	pageTitle: string;
-	isMenuOpen: boolean;
+	sidebarCollapsed: boolean;
+	sidebarOpen: boolean;
+	commandPaletteOpen: boolean;
+	isMobile: boolean;
+	isTablet: boolean;
 	scrollPosition: number;
 }
 
+function viewportState(width: number): Pick<NavigationState, 'isMobile' | 'isTablet'> {
+	return {
+		isMobile: width < 768,
+		isTablet: width >= 768 && width < 1024
+	};
+}
+
+const initialViewport = browser
+	? viewportState(window.innerWidth)
+	: { isMobile: false, isTablet: false };
+
 function createNavigationStore() {
-	const { subscribe, set, update } = writable<NavigationState>({
+	const { subscribe, update } = writable<NavigationState>({
 		currentRoute: '/',
 		pageTitle: 'Dashboard',
-		isMenuOpen: false,
+		sidebarCollapsed: false,
+		sidebarOpen: false,
+		commandPaletteOpen: false,
+		...initialViewport,
 		scrollPosition: 0
 	});
 
 	return {
 		subscribe,
-		setRoute: (route: string) => update(s => ({ ...s, currentRoute: route })),
+		setRoute: (route: string) => update((s) => ({ ...s, currentRoute: route })),
 		setPageTitle: (title: string) => {
-			update(s => ({ ...s, pageTitle: title }));
-			if (browser) {
-				document.title = `${title} | Mysa Mail`;
-			}
+			update((s) => ({ ...s, pageTitle: title }));
+			if (browser) document.title = `${title} | Mysa Mail`;
 		},
-		toggleMenu: () => update(s => ({ ...s, isMenuOpen: !s.isMenuOpen })),
-		setMenuOpen: (open: boolean) => update(s => ({ ...s, isMenuOpen: open })),
-		setScrollPosition: (pos: number) => update(s => ({ ...s, scrollPosition: pos }))
+		toggleSidebar: () => update((s) => ({ ...s, sidebarCollapsed: !s.sidebarCollapsed })),
+		openSidebar: () => update((s) => ({ ...s, sidebarOpen: true })),
+		closeSidebar: () => update((s) => ({ ...s, sidebarOpen: false })),
+		toggleSidebarMobile: () => update((s) => ({ ...s, sidebarOpen: !s.sidebarOpen })),
+		toggleMenu: () => update((s) => ({ ...s, sidebarOpen: !s.sidebarOpen })),
+		openCommandPalette: () => update((s) => ({ ...s, commandPaletteOpen: true })),
+		closeCommandPalette: () => update((s) => ({ ...s, commandPaletteOpen: false })),
+		toggleCommandPalette: () =>
+			update((s) => ({ ...s, commandPaletteOpen: !s.commandPaletteOpen })),
+		updateScreenSize: (width: number) => update((s) => ({ ...s, ...viewportState(width) })),
+		setScrollPosition: (pos: number) => update((s) => ({ ...s, scrollPosition: pos }))
 	};
 }
 
 export const navigationStore = createNavigationStore();
 
-// Derived store for checking if mobile menu should be shown
-export const isMenuOpen = derived(navigationStore, $nav => $nav.isMenuOpen);
+export const pageTitle = derived(navigationStore, ($nav) => $nav.pageTitle);
+export const sidebarCollapsed = derived(navigationStore, ($nav) => $nav.sidebarCollapsed);
+export const sidebarOpen = derived(navigationStore, ($nav) => $nav.sidebarOpen);
+export const commandPaletteOpen = derived(navigationStore, ($nav) => $nav.commandPaletteOpen);
+export const isMobile = derived(navigationStore, ($nav) => $nav.isMobile);
+export const isTablet = derived(navigationStore, ($nav) => $nav.isTablet);
+export const isDesktop = derived(navigationStore, ($nav) => !$nav.isMobile && !$nav.isTablet);
 
-// Is mobile check
-export const isMobile = writable(false);
+// Backward-compatible alias used by a few older components.
+export const isMenuOpen = sidebarOpen;
 
 if (browser) {
-	const mediaQuery = window.matchMedia('(max-width: 768px)');
-	isMobile.set(mediaQuery.matches);
-	mediaQuery.addEventListener('change', (e) => {
-		isMobile.set(e.matches);
-	});
+	const handleResize = () => navigationStore.updateScreenSize(window.innerWidth);
+	window.addEventListener('resize', handleResize);
 }

@@ -8,29 +8,37 @@
 
 	const navItems = [
 		{ href: '/', icon: 'Inbox', label: 'Inbox', match: (p: string) => p === '/' },
-		{ href: '/triage', icon: 'Zap', label: 'Triage', badge: true, match: (p: string) => p === '/triage' },
-		{ href: '/buckets', icon: 'Folder', label: 'Groves', match: (p: string) => p.startsWith('/buckets') },
+		{
+			href: '/triage',
+			icon: 'Zap',
+			label: 'Triage',
+			badge: true,
+			match: (p: string) => p === '/triage'
+		},
+		{
+			href: '/buckets',
+			icon: 'Folder',
+			label: 'Groves',
+			match: (p: string) => p.startsWith('/buckets')
+		},
 		{ href: '/search', icon: 'Search', label: 'Search', match: (p: string) => p === '/search' },
 		{ id: 'more', icon: 'Menu', label: 'More', action: 'sidebar' }
 	];
 
-	function handleClick(item: typeof navItems[0]) {
+	function handleClick(item: (typeof navItems)[0]) {
 		if (item.id === 'more') {
 			navigationStore.openSidebar();
 		}
 	}
 
-	function isActive(item: typeof navItems[0]): boolean {
+	function isActive(item: (typeof navItems)[0]): boolean {
 		if (!item.match) return false;
 		return item.match(currentPath);
 	}
 </script>
 
 {#if $isMobile}
-	<nav
-		class="mobile-nav"
-		aria-label="Mobile navigation"
-	>
+	<nav class="mobile-nav" aria-label="Mobile navigation">
 		{#each navItems as item}
 			{#if item.href}
 				<a
@@ -48,11 +56,7 @@
 					<span class="nav-label">{item.label}</span>
 				</a>
 			{:else}
-				<button
-					class="nav-item"
-					on:click={() => handleClick(item)}
-					aria-label={item.label}
-				>
+				<button class="nav-item" on:click={() => handleClick(item)} aria-label={item.label}>
 					<span class="nav-icon"><Icon name={item.icon} size={22} strokeWidth={1.5} /></span>
 					<span class="nav-label">{item.label}</span>
 				</button>

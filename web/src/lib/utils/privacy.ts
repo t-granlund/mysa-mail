@@ -60,7 +60,8 @@ export function canUseAI(serverGPC = false): AIFeatureStatus {
 	if (blockedByGPC) {
 		return {
 			available: false,
-			reason: 'AI features are disabled due to Global Privacy Control signal. This respects your privacy rights under CCPA/CPRA.',
+			reason:
+				'AI features are disabled due to Global Privacy Control signal. This respects your privacy rights under CCPA/CPRA.',
 			blockedByGPC: true
 		};
 	}

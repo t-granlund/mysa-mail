@@ -1,6 +1,6 @@
 /**
  * Compose Store
- * 
+ *
  * Global state management for email composition.
  * Allows any component to open the compose modal with specific modes.
  */
@@ -24,7 +24,7 @@ const initialState: ComposeState = {
 	mode: 'new',
 	replyToMessage: null,
 	existingDraft: null,
-	initialContent: null,
+	initialContent: null
 };
 
 // Create the store
@@ -41,7 +41,7 @@ function createComposeStore() {
 				mode: 'new',
 				replyToMessage: null,
 				existingDraft: null,
-				initialContent: null,
+				initialContent: null
 			});
 		},
 
@@ -52,7 +52,7 @@ function createComposeStore() {
 				mode: 'reply',
 				replyToMessage: message,
 				existingDraft: null,
-				initialContent: null,
+				initialContent: null
 			});
 		},
 
@@ -63,7 +63,7 @@ function createComposeStore() {
 				mode: 'reply',
 				replyToMessage: message,
 				existingDraft: null,
-				initialContent: content,
+				initialContent: content
 			});
 		},
 
@@ -74,7 +74,7 @@ function createComposeStore() {
 				mode: 'reply_all',
 				replyToMessage: message,
 				existingDraft: null,
-				initialContent: null,
+				initialContent: null
 			});
 		},
 
@@ -85,7 +85,7 @@ function createComposeStore() {
 				mode: 'forward',
 				replyToMessage: message,
 				existingDraft: null,
-				initialContent: null,
+				initialContent: null
 			});
 		},
 
@@ -96,19 +96,19 @@ function createComposeStore() {
 				mode: draft.draftType,
 				replyToMessage: null, // TODO: Could fetch original message if needed
 				existingDraft: draft,
-				initialContent: null,
+				initialContent: null
 			});
 		},
 
 		/** Close the compose modal */
 		close() {
-			update(state => ({ ...state, isOpen: false }));
+			update((state) => ({ ...state, isOpen: false }));
 		},
 
 		/** Reset to initial state */
 		reset() {
 			set(initialState);
-		},
+		}
 	};
 }
 
@@ -116,5 +116,5 @@ function createComposeStore() {
 export const composeStore = createComposeStore();
 
 // Derived stores for convenience
-export const isComposeOpen = derived(composeStore, $state => $state.isOpen);
-export const composeMode = derived(composeStore, $state => $state.mode);
+export const isComposeOpen = derived(composeStore, ($state) => $state.isOpen);
+export const composeMode = derived(composeStore, ($state) => $state.mode);

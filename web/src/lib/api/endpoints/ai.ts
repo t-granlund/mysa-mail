@@ -91,15 +91,19 @@ const emptyAnalysis: EmailAnalysis = {
 /**
  * Generate smart reply suggestions for a message
  */
-export async function generateReplies(request: GenerateRepliesRequest): Promise<GenerateRepliesResponse> {
-	return (await api.post<GenerateRepliesResponse>('/ai/replies', {
-		message_id: request.messageId,
-		user_name: request.userName || 'User',
-		user_title: request.userTitle,
-		preferred_tone: request.preferredTone || 'professional',
-		num_suggestions: request.numSuggestions || 3,
-		include_thread_context: request.includeThreadContext ?? true
-	})) ?? emptyRepliesResponse;
+export async function generateReplies(
+	request: GenerateRepliesRequest
+): Promise<GenerateRepliesResponse> {
+	return (
+		(await api.post<GenerateRepliesResponse>('/ai/replies', {
+			message_id: request.messageId,
+			user_name: request.userName || 'User',
+			user_title: request.userTitle,
+			preferred_tone: request.preferredTone || 'professional',
+			num_suggestions: request.numSuggestions || 3,
+			include_thread_context: request.includeThreadContext ?? true
+		})) ?? emptyRepliesResponse
+	);
 }
 
 /**
@@ -113,7 +117,9 @@ export async function summarizeMessage(messageId: string): Promise<EmailSummary>
  * Get summary of a conversation thread
  */
 export async function summarizeThread(conversationId: string): Promise<ThreadSummary> {
-	return (await api.get<ThreadSummary>(`/ai/summarize/thread/${conversationId}`)) ?? emptyThreadSummary;
+	return (
+		(await api.get<ThreadSummary>(`/ai/summarize/thread/${conversationId}`)) ?? emptyThreadSummary
+	);
 }
 
 /**

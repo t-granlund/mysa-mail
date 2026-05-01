@@ -48,9 +48,7 @@
 			<Icon name="ScrollText" size={16} />
 			Activity Log
 		</h1>
-		<p class="text-text-secondary mt-1">
-			Review your recent actions and undo mistakes
-		</p>
+		<p class="text-text-secondary mt-1">Review your recent actions and undo mistakes</p>
 	</div>
 
 	<div class="flex items-center gap-2">
@@ -61,11 +59,7 @@
 			</Button>
 		{/if}
 
-		<Button
-			variant={showClearConfirm ? 'danger' : 'ghost'}
-			size="sm"
-			on:click={handleClear}
-		>
+		<Button variant={showClearConfirm ? 'danger' : 'ghost'} size="sm" on:click={handleClear}>
 			{#if showClearConfirm}
 				<Icon name="AlertTriangle" size={16} />
 				Confirm Clear

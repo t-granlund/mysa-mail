@@ -90,6 +90,8 @@
 		class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border shadow-medium dark:shadow-dark-strong z-50"
 		transition:slide={{ duration: 150 }}
 		on:keydown={handleKeydown}
+		role="listbox"
+		tabindex="-1"
 	>
 		<!-- Search -->
 		<div class="p-2 border-b border-bg-tertiary">
@@ -114,7 +116,9 @@
 						on:click={() => handleSelect(bucket.id)}
 						on:mouseenter={() => (focusedIndex = i)}
 					>
-						<span class="text-ink-secondary"><Icon name={bucket.icon} size={16} strokeWidth={1.5} /></span>
+						<span class="text-ink-secondary"
+							><Icon name={bucket.icon} size={16} strokeWidth={1.5} /></span
+						>
 						<span>{bucket.label}</span>
 						{#if bucket.id === currentBucket}
 							<span class="ml-auto text-xs text-text-muted">current</span>
@@ -135,7 +139,9 @@
 									   {bucket.id === currentBucket ? 'font-medium text-accent-blue' : ''}"
 								on:click={() => handleSelect(bucket.id)}
 							>
-								<span class="text-ink-secondary"><Icon name={bucket.icon} size={16} strokeWidth={1.5} /></span>
+								<span class="text-ink-secondary"
+									><Icon name={bucket.icon} size={16} strokeWidth={1.5} /></span
+								>
 								<span>{bucket.label}</span>
 								{#if bucket.id === currentBucket}
 									<span class="ml-auto text-xs text-text-muted">current</span>

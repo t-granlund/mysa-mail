@@ -6,7 +6,6 @@ sample data factories, dependency overrides, and database setup.
 🐕 WOOF! This is the testing foundation - treat it with respect!
 """
 
-import asyncio
 from collections.abc import AsyncGenerator, Generator
 from datetime import UTC, datetime, timedelta
 from typing import Any, Callable
@@ -42,13 +41,6 @@ def pytest_configure(config: pytest.Config) -> None:
     config.addinivalue_line("markers", "unit: unit tests")
     config.addinivalue_line("markers", "slow: slow running tests")
 
-
-@pytest.fixture(scope="session")
-def event_loop() -> Generator[asyncio.AbstractEventLoop, None, None]:
-    """Create event loop for async tests."""
-    loop = asyncio.new_event_loop()
-    yield loop
-    loop.close()
 
 
 # =============================================================================

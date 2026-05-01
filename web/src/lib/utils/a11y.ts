@@ -11,7 +11,7 @@ export function announceToScreenReader(
 ): void {
 	// Find or create the live region container
 	let liveRegion = document.getElementById('sr-live-region');
-	
+
 	if (!liveRegion) {
 		liveRegion = document.createElement('div');
 		liveRegion.id = 'sr-live-region';
@@ -32,15 +32,15 @@ export function announceToScreenReader(
 		`;
 		document.body.appendChild(liveRegion);
 	}
-	
+
 	// Update politeness level if different
 	if (liveRegion.getAttribute('aria-live') !== politeness) {
 		liveRegion.setAttribute('aria-live', politeness);
 	}
-	
+
 	// Clear and set message (the clear forces screen readers to re-read)
 	liveRegion.textContent = '';
-	
+
 	// Use requestAnimationFrame to ensure the clear is processed first
 	requestAnimationFrame(() => {
 		liveRegion!.textContent = message;
@@ -79,10 +79,7 @@ const FOCUSABLE_SELECTOR = [
 	'[contenteditable="true"]'
 ].join(', ');
 
-export function trapFocus(
-	element: HTMLElement,
-	options: FocusTrapOptions = {}
-): FocusTrapResult {
+export function trapFocus(element: HTMLElement, options: FocusTrapOptions = {}): FocusTrapResult {
 	// Defensive error handling - return no-op if anything goes wrong
 	// This prevents modal rendering from failing entirely
 	try {
@@ -92,41 +89,41 @@ export function trapFocus(
 			escapeDeactivates = true,
 			onEscape
 		} = options;
-		
+
 		let focusableElements: HTMLElement[] = [];
 		let firstFocusable: HTMLElement | null = null;
 		let lastFocusable: HTMLElement | null = null;
 		let isActive = true;
-		
+
 		function updateFocusableElements() {
 			try {
 				focusableElements = Array.from(
 					element.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-				).filter(el => {
+				).filter((el) => {
 					// Ensure element is visible
 					return el.offsetWidth > 0 && el.offsetHeight > 0;
 				});
-				
+
 				firstFocusable = focusableElements[0] || null;
 				lastFocusable = focusableElements[focusableElements.length - 1] || null;
 			} catch (err) {
 				console.error('Focus trap: Error updating focusable elements:', err);
 			}
 		}
-		
+
 		function handleKeyDown(event: KeyboardEvent) {
 			if (!isActive) return;
-			
+
 			try {
 				if (event.key === 'Tab') {
 					// Refresh focusable elements in case DOM changed
 					updateFocusableElements();
-					
+
 					if (focusableElements.length === 0) {
 						event.preventDefault();
 						return;
 					}
-					
+
 					if (event.shiftKey) {
 						// Shift+Tab: going backwards
 						if (document.activeElement === firstFocusable) {
@@ -141,7 +138,7 @@ export function trapFocus(
 						}
 					}
 				}
-				
+
 				if (event.key === 'Escape' && escapeDeactivates) {
 					event.preventDefault();
 					onEscape?.();
@@ -150,13 +147,13 @@ export function trapFocus(
 				console.error('Focus trap: Error handling keydown:', err);
 			}
 		}
-		
+
 		function handleFocusOut(event: FocusEvent) {
 			if (!isActive) return;
-			
+
 			try {
 				const relatedTarget = event.relatedTarget as HTMLElement | null;
-				
+
 				// If focus is leaving the trap, bring it back
 				if (relatedTarget && !element.contains(relatedTarget)) {
 					event.preventDefault();
@@ -166,10 +163,10 @@ export function trapFocus(
 				console.error('Focus trap: Error handling focusout:', err);
 			}
 		}
-		
+
 		// Initialize
 		updateFocusableElements();
-		
+
 		// Set initial focus
 		setTimeout(() => {
 			try {
@@ -186,18 +183,18 @@ export function trapFocus(
 				console.error('Focus trap: Error setting initial focus:', err);
 			}
 		}, 0);
-		
+
 		// Add event listeners
 		element.addEventListener('keydown', handleKeyDown);
 		element.addEventListener('focusout', handleFocusOut);
-		
+
 		return {
 			deactivate(returnFocus = true) {
 				try {
 					isActive = false;
 					element.removeEventListener('keydown', handleKeyDown);
 					element.removeEventListener('focusout', handleFocusOut);
-					
+
 					if (returnFocus && returnFocusTo) {
 						returnFocusTo.focus();
 					}
@@ -205,7 +202,7 @@ export function trapFocus(
 					console.error('Focus trap: Error deactivating:', err);
 				}
 			},
-			
+
 			update: updateFocusableElements
 		};
 	} catch (error) {
@@ -243,25 +240,23 @@ export function prefersReducedMotion(): boolean {
  * Create a reactive subscription to reduced motion preference
  * Returns an unsubscribe function
  */
-export function watchReducedMotion(
-	callback: (prefersReduced: boolean) => void
-): () => void {
+export function watchReducedMotion(callback: (prefersReduced: boolean) => void): () => void {
 	if (typeof window === 'undefined') {
 		return () => {};
 	}
-	
+
 	const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-	
+
 	// Initial value
 	callback(mediaQuery.matches);
-	
+
 	// Listen for changes
 	function handler(event: MediaQueryListEvent) {
 		callback(event.matches);
 	}
-	
+
 	mediaQuery.addEventListener('change', handler);
-	
+
 	return () => {
 		mediaQuery.removeEventListener('change', handler);
 	};
@@ -305,27 +300,22 @@ export function createRovingTabindex(
 	container: HTMLElement,
 	options: RovingTabindexOptions
 ): RovingTabindexResult {
-	const {
-		itemSelector,
-		orientation = 'horizontal',
-		wrap = true,
-		initialIndex = 0
-	} = options;
-	
+	const { itemSelector, orientation = 'horizontal', wrap = true, initialIndex = 0 } = options;
+
 	let items: HTMLElement[] = [];
 	let activeIndex = initialIndex;
-	
+
 	function refreshItems() {
 		items = Array.from(container.querySelectorAll<HTMLElement>(itemSelector));
 		updateTabindexes();
 	}
-	
+
 	function updateTabindexes() {
 		items.forEach((item, index) => {
 			item.setAttribute('tabindex', index === activeIndex ? '0' : '-1');
 		});
 	}
-	
+
 	function setActiveIndex(index: number, focus = true) {
 		if (index < 0 || index >= items.length) return;
 		activeIndex = index;
@@ -334,22 +324,22 @@ export function createRovingTabindex(
 			items[activeIndex]?.focus();
 		}
 	}
-	
+
 	function handleKeyDown(event: KeyboardEvent) {
 		const target = event.target as HTMLElement;
 		if (!items.includes(target)) return;
-		
+
 		const currentIndex = items.indexOf(target);
 		let nextIndex = currentIndex;
-		
+
 		const prevKeys = orientation === 'vertical' ? ['ArrowUp'] : ['ArrowLeft'];
 		const nextKeys = orientation === 'vertical' ? ['ArrowDown'] : ['ArrowRight'];
-		
+
 		if (orientation === 'both') {
 			prevKeys.push('ArrowUp', 'ArrowLeft');
 			nextKeys.push('ArrowDown', 'ArrowRight');
 		}
-		
+
 		if (prevKeys.includes(event.key)) {
 			event.preventDefault();
 			nextIndex = currentIndex - 1;
@@ -369,16 +359,16 @@ export function createRovingTabindex(
 			event.preventDefault();
 			nextIndex = items.length - 1;
 		}
-		
+
 		if (nextIndex !== currentIndex) {
 			setActiveIndex(nextIndex);
 		}
 	}
-	
+
 	// Initialize
 	refreshItems();
 	container.addEventListener('keydown', handleKeyDown);
-	
+
 	return {
 		destroy() {
 			container.removeEventListener('keydown', handleKeyDown);
@@ -406,11 +396,11 @@ export const focusUtils = {
 	 * Get all focusable elements within a container
 	 */
 	getFocusableElements(container: HTMLElement): HTMLElement[] {
-		return Array.from(
-			container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-		).filter(el => el.offsetWidth > 0 && el.offsetHeight > 0);
+		return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+			(el) => el.offsetWidth > 0 && el.offsetHeight > 0
+		);
 	},
-	
+
 	/**
 	 * Focus the first focusable element in a container
 	 */
@@ -422,7 +412,7 @@ export const focusUtils = {
 		}
 		return false;
 	},
-	
+
 	/**
 	 * Focus the last focusable element in a container
 	 */
@@ -434,14 +424,14 @@ export const focusUtils = {
 		}
 		return false;
 	},
-	
+
 	/**
 	 * Check if an element is currently focusable
 	 */
 	isFocusable(element: HTMLElement): boolean {
-		return element.matches(FOCUSABLE_SELECTOR) && 
-			   element.offsetWidth > 0 && 
-			   element.offsetHeight > 0;
+		return (
+			element.matches(FOCUSABLE_SELECTOR) && element.offsetWidth > 0 && element.offsetHeight > 0
+		);
 	}
 };
 
@@ -455,7 +445,7 @@ export const keyboardUtils = {
 	isActivationKey(event: KeyboardEvent): boolean {
 		return event.key === 'Enter' || event.key === ' ';
 	},
-	
+
 	/**
 	 * Handle Enter/Space as click for custom interactive elements
 	 */
@@ -481,7 +471,7 @@ export const landmarkRoles = [
 	'search'
 ] as const;
 
-export type LandmarkRole = typeof landmarkRoles[number];
+export type LandmarkRole = (typeof landmarkRoles)[number];
 
 /**
  * CSS for visually hidden content (screen reader only)

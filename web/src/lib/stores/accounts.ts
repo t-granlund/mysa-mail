@@ -72,7 +72,8 @@ function createAccountsStore() {
 
 		/** Set accounts list */
 		setAccounts: (accounts: Account[], defaultAccountId: string | null = null) => {
-			const defaultId = defaultAccountId || accounts.find((a) => a.isDefault)?.id || accounts[0]?.id || null;
+			const defaultId =
+				defaultAccountId || accounts.find((a) => a.isDefault)?.id || accounts[0]?.id || null;
 			update((state) => ({
 				...state,
 				accounts,
@@ -153,8 +154,9 @@ function createAccountsStore() {
 export const accountsStore = createAccountsStore();
 
 /** Derived store for active account */
-export const activeAccount = derived(accountsStore, ($accounts) =>
-	$accounts.accounts.find((a) => a.id === $accounts.activeAccountId) || null
+export const activeAccount = derived(
+	accountsStore,
+	($accounts) => $accounts.accounts.find((a) => a.id === $accounts.activeAccountId) || null
 );
 
 /** Derived store for account count */
@@ -168,3 +170,23 @@ export const isAccountsLoading = derived(
 	accountsStore,
 	($accounts) => $accounts.isLoading || !$accounts.isInitialized
 );
+
+/** Load accounts from API into the store. */
+export async function loadAccounts(): Promise<void> {
+	accountsStore.setLoading(true);
+	try {
+		const { checkDemoMode } = await import('$lib/api/client');
+		if (checkDemoMode()) {
+			accountsStore.setAccounts([], null);
+			accountsStore.setInitialized();
+			return;
+		}
+
+		const { listAccounts } = await import('$lib/api/endpoints/accounts');
+		const response = await listAccounts();
+		accountsStore.setAccounts(response.accounts, response.defaultAccountId ?? null);
+		accountsStore.setInitialized();
+	} catch (error) {
+		accountsStore.setError(error instanceof Error ? error.message : 'Failed to load accounts');
+	}
+}

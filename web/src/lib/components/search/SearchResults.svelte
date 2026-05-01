@@ -88,15 +88,15 @@
 	<NoResults {query} {hasFilters} />
 {:else if !useVirtualScrolling}
 	<!-- Regular list for small result sets -->
-	<div bind:this={containerEl} class="flex-1 overflow-y-auto" role="listbox" aria-label="Search results">
+	<div
+		bind:this={containerEl}
+		class="flex-1 overflow-y-auto"
+		role="listbox"
+		aria-label="Search results"
+	>
 		<div class="divide-y divide-bg-tertiary">
 			{#each results as message, index (message.id)}
-				<SearchResultRow
-					{message}
-					{query}
-					{index}
-					on:click={handleResultClick}
-				/>
+				<SearchResultRow {message} {query} {index} on:click={handleResultClick} />
 			{/each}
 		</div>
 
@@ -105,8 +105,19 @@
 			{#if isLoadingMore}
 				<div class="flex items-center justify-center gap-2 text-text-muted">
 					<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-						<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+						<circle
+							class="opacity-25"
+							cx="12"
+							cy="12"
+							r="10"
+							stroke="currentColor"
+							stroke-width="4"
+						/>
+						<path
+							class="opacity-75"
+							fill="currentColor"
+							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+						/>
 					</svg>
 					<span class="text-sm">Loading more...</span>
 				</div>
@@ -118,9 +129,7 @@
 					Load more results
 				</button>
 			{:else if results.length > 0}
-				<p class="text-center text-sm text-text-muted py-4">
-					End of results
-				</p>
+				<p class="text-center text-sm text-text-muted py-4">End of results</p>
 			{/if}
 		</div>
 	</div>
@@ -138,12 +147,7 @@
 		let:index
 	>
 		{@const message = asMessage(item)}
-		<SearchResultRow
-			{message}
-			{query}
-			{index}
-			on:click={handleResultClick}
-		/>
+		<SearchResultRow {message} {query} {index} on:click={handleResultClick} />
 
 		<svelte:fragment slot="empty">
 			<NoResults {query} {hasFilters} />
@@ -152,10 +156,16 @@
 
 	<!-- Load more indicator for virtual list -->
 	{#if isLoadingMore}
-		<div class="flex items-center justify-center py-4 border-t border-bg-tertiary gap-2 text-text-muted">
+		<div
+			class="flex items-center justify-center py-4 border-t border-bg-tertiary gap-2 text-text-muted"
+		>
 			<svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
 				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+				<path
+					class="opacity-75"
+					fill="currentColor"
+					d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+				/>
 			</svg>
 			<span class="text-sm">Loading more...</span>
 		</div>

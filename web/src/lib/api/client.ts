@@ -21,6 +21,7 @@ import { writable, get as storeGet } from 'svelte/store';
 
 /** True when the app is running without a real backend (no auth token). */
 export const isDemoMode = writable(false);
+export const demoModeReason = writable<string | null>(null);
 
 export const API_BASE_URL = '/api/v1';
 
@@ -70,7 +71,18 @@ export type { RequestOptions } from '$lib/types/api';
 
 export function checkDemoMode(): boolean {
 	if (!browser) return false;
-	return localStorage.getItem('demo_mode') === 'true' || !localStorage.getItem('auth_token');
+	const enabled =
+		localStorage.getItem('demo_mode') === 'true' || !localStorage.getItem('auth_token');
+	demoModeReason.set(
+		enabled ? 'Demo mode is active because no backend session is connected.' : null
+	);
+	return enabled;
+}
+
+export async function tryReconnect(): Promise<boolean> {
+	const connected = !checkDemoMode();
+	isDemoMode.set(!connected);
+	return connected;
 }
 
 export function getAuthToken(): string | null {

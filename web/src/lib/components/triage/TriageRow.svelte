@@ -85,8 +85,8 @@
 <div
 	class="group relative flex items-start gap-3 p-3 border-b border-bg-tertiary cursor-pointer transition-all duration-150
 		   {selected
-			? 'bg-accent-blue/10 border-l-[3px] border-l-accent-blue ring-1 ring-accent-blue/20 ring-inset'
-			: 'hover:bg-bg-secondary border-l-[3px] border-l-transparent'}
+		? 'bg-accent-blue/10 border-l-[3px] border-l-accent-blue ring-1 ring-accent-blue/20 ring-inset'
+		: 'hover:bg-bg-secondary border-l-[3px] border-l-transparent'}
 		   {checked ? 'bg-accent-blue/5' : ''}"
 	role="option"
 	aria-selected={selected}
@@ -105,20 +105,19 @@
 	{/if}
 
 	<!-- Checkbox -->
-	<div 
-		class="pt-0.5" 
-		on:click|stopPropagation
-		on:keydown|stopPropagation
-		role="presentation"
-	>
+	<div class="pt-0.5" on:click|stopPropagation on:keydown|stopPropagation role="presentation">
 		<Checkbox {checked} on:change={handleCheckChange} />
 	</div>
 
 	<!-- Priority Icon -->
-	<span 
-		class="pt-0.5 flex-shrink-0 {priorityIconColor}" 
+	<span
+		class="pt-0.5 flex-shrink-0 {priorityIconColor}"
 		role="img"
-		aria-label={priorityIconName === 'Flame' ? 'Urgent' : priorityIconName === 'Target' ? 'Action required' : 'Normal priority'}
+		aria-label={priorityIconName === 'Flame'
+			? 'Urgent'
+			: priorityIconName === 'Target'
+				? 'Action required'
+				: 'Normal priority'}
 	>
 		<Icon name={priorityIconName} size={18} />
 	</span>
@@ -126,7 +125,10 @@
 	<!-- Main Content -->
 	<div class="flex-1 min-w-0">
 		<!-- Subject -->
-		<p class="font-medium text-text-primary truncate {selected ? 'text-accent-blue' : ''}" title={message.subject}>
+		<p
+			class="font-medium text-text-primary truncate {selected ? 'text-accent-blue' : ''}"
+			title={message.subject}
+		>
 			{message.subject || '(No subject)'}
 		</p>
 
@@ -155,8 +157,10 @@
 	<span class="text-xs text-text-muted flex-shrink-0 pt-1">{timeAgo}</span>
 
 	<!-- Quick Actions -->
-	<div 
-		class="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 {selected ? 'opacity-100' : ''} transition-opacity"
+	<div
+		class="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 {selected
+			? 'opacity-100'
+			: ''} transition-opacity"
 		role="group"
 		aria-label="Triage actions"
 	>
@@ -168,8 +172,19 @@
 				aria-label="Accept classification (keyboard: a)"
 				type="button"
 			>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+				<svg
+					class="w-4 h-4"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M5 13l4 4L19 7"
+					/>
 				</svg>
 			</button>
 			<!-- Keyboard hint on hover (decorative) -->
@@ -192,8 +207,19 @@
 				aria-label="Skip for now (keyboard: s)"
 				type="button"
 			>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+				<svg
+					class="w-4 h-4"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M13 5l7 7-7 7M5 5l7 7-7 7"
+					/>
 				</svg>
 			</button>
 			{#if isHovered || selected}

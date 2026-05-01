@@ -1,13 +1,13 @@
 /**
  * Utils Export
- * 
+ *
  * Re-export utility functions.
  */
 
 /**
  * Format a date relative to now (e.g., "2 hours ago", "Yesterday")
  */
-export function formatRelativeTime(dateString: string): string {
+export function formatRelativeTime(dateString: string | number | Date): string {
 	const date = new Date(dateString);
 	const now = new Date();
 	const diffMs = now.getTime() - date.getTime();

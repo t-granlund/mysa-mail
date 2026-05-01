@@ -18,11 +18,11 @@
 
 	function checkHasCriteria(c: RuleMatchingCriteria): boolean {
 		return !!(
-			(c.senderDomain?.length) ||
-			(c.senderContains?.length) ||
-			(c.isFrom?.length) ||
-			(c.subjectContains?.length) ||
-			(c.bodyContains?.length) ||
+			c.senderDomain?.length ||
+			c.senderContains?.length ||
+			c.isFrom?.length ||
+			c.subjectContains?.length ||
+			c.bodyContains?.length ||
 			c.hasAttachment !== undefined
 		);
 	}
@@ -64,7 +64,7 @@
 			].reduce((a, b) => a + b, 0);
 
 			// Simulate match count (in production this comes from API)
-			matchCount = Math.floor(Math.random() * 500) + (criteriaCount * 50);
+			matchCount = Math.floor(Math.random() * 500) + criteriaCount * 50;
 
 			// Simulated preview emails
 			previewEmails = [
@@ -91,10 +91,18 @@
 <div class="p-4 bg-bg-secondary rounded-xl border border-bg-tertiary">
 	<h4 class="text-sm font-medium text-text-primary mb-3 flex items-center gap-2">
 		<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-				  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-				  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+			/>
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+			/>
 		</svg>
 		Preview
 	</h4>
@@ -107,15 +115,23 @@
 		<div class="flex items-center gap-2 text-text-muted">
 			<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
 				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-				<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+				<path
+					class="opacity-75"
+					fill="currentColor"
+					d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+				/>
 			</svg>
 			<span class="text-sm">Testing rule...</span>
 		</div>
 	{:else if error}
 		<div class="flex items-center gap-2 text-accent-red">
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-					  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+				/>
 			</svg>
 			<span class="text-sm">{error}</span>
 		</div>

@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { slide, fade } from 'svelte/transition';
-	import { accountsStore, activeAccount, isMultiAccount, providerInfo, type Account } from '$lib/stores/accounts';
+	import {
+		accountsStore,
+		activeAccount,
+		isMultiAccount,
+		providerInfo,
+		type Account
+	} from '$lib/stores/accounts';
 	import { prefersReducedMotion } from '$lib/utils/a11y';
 
 	export let compact = false;
@@ -90,10 +96,14 @@
 
 			{#if !compact}
 				<div class="flex flex-col items-start text-left">
-					<span class="text-sm font-medium text-spruce-deep dark:text-paper-cream truncate max-w-[150px]">
+					<span
+						class="text-sm font-medium text-spruce-deep dark:text-paper-cream truncate max-w-[150px]"
+					>
 						{active.displayName || active.email.split('@')[0]}
 					</span>
-					<span class="text-xs text-spruce-deep-500 dark:text-spruce-deep-400 truncate max-w-[150px]">
+					<span
+						class="text-xs text-spruce-deep-500 dark:text-spruce-deep-400 truncate max-w-[150px]"
+					>
 						{active.email}
 					</span>
 				</div>
@@ -135,7 +145,9 @@
 			<!-- Account List -->
 			{#if accounts.length > 0}
 				<div class="px-3 py-1">
-					<span class="text-xs font-medium text-spruce-deep-500 dark:text-spruce-deep-400 uppercase tracking-wider">
+					<span
+						class="text-xs font-medium text-spruce-deep-500 dark:text-spruce-deep-400 uppercase tracking-wider"
+					>
 						Accounts
 					</span>
 				</div>
@@ -155,7 +167,11 @@
 							class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
 							style="background-color: {getProviderColor(account.providerType)}20"
 						>
-							<svg class="w-5 h-5" viewBox="0 0 24 24" fill={getProviderColor(account.providerType)}>
+							<svg
+								class="w-5 h-5"
+								viewBox="0 0 24 24"
+								fill={getProviderColor(account.providerType)}
+							>
 								<path d={getProviderIcon(account.providerType)} />
 							</svg>
 						</div>
@@ -167,7 +183,9 @@
 									{account.displayName || account.email.split('@')[0]}
 								</span>
 								{#if account.isDefault}
-									<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-nordic-sage-100 dark:bg-nordic-sage-900 text-nordic-sage-700 dark:text-nordic-sage-300">
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded-full bg-nordic-sage-100 dark:bg-nordic-sage-900 text-nordic-sage-700 dark:text-nordic-sage-300"
+									>
 										Default
 									</span>
 								{/if}
@@ -179,8 +197,18 @@
 
 						<!-- Selected Check -->
 						{#if account.id === active?.id}
-							<svg class="w-5 h-5 text-nordic-sage-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+							<svg
+								class="w-5 h-5 text-nordic-sage-500 flex-shrink-0"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M5 13l4 4L19 7"
+								/>
 							</svg>
 						{/if}
 					</button>
@@ -196,9 +224,21 @@
 				       hover:bg-paper-cream-100 dark:hover:bg-spruce-deep-800
 				       focus:outline-none focus-visible:bg-paper-cream-100 dark:focus-visible:bg-spruce-deep-800"
 			>
-				<div class="w-8 h-8 rounded-full flex items-center justify-center bg-nordic-sage-100 dark:bg-nordic-sage-900">
-					<svg class="w-5 h-5 text-nordic-sage-600 dark:text-nordic-sage-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+				<div
+					class="w-8 h-8 rounded-full flex items-center justify-center bg-nordic-sage-100 dark:bg-nordic-sage-900"
+				>
+					<svg
+						class="w-5 h-5 text-nordic-sage-600 dark:text-nordic-sage-400"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M12 4v16m8-8H4"
+						/>
 					</svg>
 				</div>
 				<span class="text-sm font-medium text-nordic-sage-600 dark:text-nordic-sage-400">
@@ -213,10 +253,27 @@
 					       hover:bg-paper-cream-100 dark:hover:bg-spruce-deep-800
 					       focus:outline-none focus-visible:bg-paper-cream-100 dark:focus-visible:bg-spruce-deep-800"
 				>
-					<div class="w-8 h-8 rounded-full flex items-center justify-center bg-paper-cream-200 dark:bg-spruce-deep-800">
-						<svg class="w-5 h-5 text-spruce-deep-500 dark:text-spruce-deep-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+					<div
+						class="w-8 h-8 rounded-full flex items-center justify-center bg-paper-cream-200 dark:bg-spruce-deep-800"
+					>
+						<svg
+							class="w-5 h-5 text-spruce-deep-500 dark:text-spruce-deep-400"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+							/>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+							/>
 						</svg>
 					</div>
 					<span class="text-sm text-spruce-deep-600 dark:text-spruce-deep-300">

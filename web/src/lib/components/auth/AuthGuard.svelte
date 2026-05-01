@@ -138,8 +138,11 @@
 {:else if $isAuthenticated || demoMode}
 	<!-- Demo Mode Banner -->
 	{#if demoMode}
-		<div class="fixed top-0 left-0 right-0 z-50 bg-accent-amber text-black text-center py-1 text-sm font-medium">
-			<Icon name="FlaskConical" size={14} class="inline-block mr-1" /> Demo Mode - Using mock authentication data
+		<div
+			class="fixed top-0 left-0 right-0 z-50 bg-accent-amber text-black text-center py-1 text-sm font-medium"
+		>
+			<Icon name="FlaskConical" size={14} class="inline-block mr-1" /> Demo Mode - Using mock authentication
+			data
 		</div>
 		<div class="pt-8">
 			<slot />

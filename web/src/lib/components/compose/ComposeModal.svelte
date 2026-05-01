@@ -121,7 +121,10 @@
 			const originalDate = replyToMessage.receivedDateTime
 				? new Date(replyToMessage.receivedDateTime).toLocaleString()
 				: '';
-			const originalSender = replyToMessage.from?.emailAddress?.name || replyToMessage.from?.emailAddress?.address || 'Unknown';
+			const originalSender =
+				replyToMessage.from?.emailAddress?.name ||
+				replyToMessage.from?.emailAddress?.address ||
+				'Unknown';
 			body = `<br><br><div style="border-left: 2px solid #ccc; padding-left: 12px; margin-left: 0; color: #666;">
 				<p>On ${originalDate}, ${originalSender} wrote:</p>
 				<p>${replyToMessage.bodyPreview || ''}</p>
@@ -349,7 +352,9 @@
 			return;
 		}
 		if (!subject.trim()) {
-			toast.warning('Subject is empty', { description: 'Are you sure you want to send without a subject?' });
+			toast.warning('Subject is empty', {
+				description: 'Are you sure you want to send without a subject?'
+			});
 		}
 		showSendConfirm = true;
 	}
@@ -458,13 +463,17 @@
 			transition:fly={{ y: 20, duration: 200 }}
 			on:drop={handleFileDrop}
 			on:dragover|preventDefault
+			role="document"
 		>
 			<!-- Header -->
 			<div
 				class="flex items-center justify-between px-4 py-3
 				       border-b border-bg-tertiary dark:border-dark-border"
 			>
-				<h2 id="compose-title" class="text-lg font-semibold text-text-primary dark:text-dark-text-primary">
+				<h2
+					id="compose-title"
+					class="text-lg font-semibold text-text-primary dark:text-dark-text-primary"
+				>
 					{modalTitle}
 				</h2>
 				<div class="flex items-center gap-2">
@@ -493,7 +502,10 @@
 			<div class="px-4 py-2 space-y-2 border-b border-bg-tertiary dark:border-dark-border">
 				<!-- To -->
 				<div class="flex items-start gap-2">
-					<label class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">To:</label>
+					<label
+						for="compose-to"
+						class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">To:</label
+					>
 					<div class="flex-1 flex flex-wrap items-center gap-1 min-h-[36px]">
 						{#each toRecipients as recipient}
 							<span
@@ -508,12 +520,18 @@
 									aria-label="Remove {recipient.email}"
 								>
 									<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M6 18L18 6M6 6l12 12"
+										/>
 									</svg>
 								</button>
 							</span>
 						{/each}
 						<input
+							id="compose-to"
 							type="email"
 							bind:value={toInput}
 							on:keydown={(e) => handleRecipientKeydown(e, 'to')}
@@ -552,7 +570,10 @@
 				<!-- CC -->
 				{#if showCc}
 					<div class="flex items-start gap-2" transition:fly={{ y: -10, duration: 150 }}>
-						<label class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">Cc:</label>
+						<label
+							for="compose-cc"
+							class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">Cc:</label
+						>
 						<div class="flex-1 flex flex-wrap items-center gap-1 min-h-[36px]">
 							{#each ccRecipients as recipient}
 								<span
@@ -566,12 +587,18 @@
 										on:click={() => removeRecipient('cc', recipient.email)}
 									>
 										<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2"
+												d="M6 18L18 6M6 6l12 12"
+											/>
 										</svg>
 									</button>
 								</span>
 							{/each}
 							<input
+								id="compose-cc"
 								type="email"
 								bind:value={ccInput}
 								on:keydown={(e) => handleRecipientKeydown(e, 'cc')}
@@ -587,7 +614,10 @@
 				<!-- BCC -->
 				{#if showBcc}
 					<div class="flex items-start gap-2" transition:fly={{ y: -10, duration: 150 }}>
-						<label class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">Bcc:</label>
+						<label
+							for="compose-bcc"
+							class="w-12 pt-2 text-sm text-text-muted dark:text-dark-text-muted">Bcc:</label
+						>
 						<div class="flex-1 flex flex-wrap items-center gap-1 min-h-[36px]">
 							{#each bccRecipients as recipient}
 								<span
@@ -601,12 +631,18 @@
 										on:click={() => removeRecipient('bcc', recipient.email)}
 									>
 										<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2"
+												d="M6 18L18 6M6 6l12 12"
+											/>
 										</svg>
 									</button>
 								</span>
 							{/each}
 							<input
+								id="compose-bcc"
 								type="email"
 								bind:value={bccInput}
 								on:keydown={(e) => handleRecipientKeydown(e, 'bcc')}
@@ -646,8 +682,18 @@
 					title="Bold (Ctrl+B)"
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z" />
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="3"
+							d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"
+						/>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="3"
+							d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"
+						/>
 					</svg>
 				</button>
 				<button
@@ -657,7 +703,13 @@
 					title="Italic (Ctrl+I)"
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 4h4m-2 0v16m-4 0h8" transform="skewX(-10)" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M10 4h4m-2 0v16m-4 0h8"
+							transform="skewX(-10)"
+						/>
 					</svg>
 				</button>
 				<button
@@ -667,7 +719,12 @@
 					title="Underline (Ctrl+U)"
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4v6a6 6 0 0012 0V4M4 20h16" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 4v6a6 6 0 0012 0V4M4 20h16"
+						/>
 					</svg>
 				</button>
 				<div class="w-px h-4 bg-bg-tertiary dark:bg-dark-border mx-1" />
@@ -678,7 +735,12 @@
 					title="Bullet list"
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M4 6h16M4 12h16M4 18h16"
+						/>
 					</svg>
 				</button>
 				<button
@@ -691,7 +753,12 @@
 					title="Insert link"
 				>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"
+						/>
 					</svg>
 				</button>
 			</div>
@@ -723,8 +790,18 @@
 								class="flex items-center gap-2 px-3 py-1.5 rounded-lg
 								       bg-bg-secondary dark:bg-dark-surface-secondary"
 							>
-								<svg class="w-4 h-4 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+								<svg
+									class="w-4 h-4 text-text-muted"
+									fill="none"
+									stroke="currentColor"
+									viewBox="0 0 24 24"
+								>
+									<path
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										stroke-width="2"
+										d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+									/>
 								</svg>
 								<span class="text-sm text-text-secondary dark:text-dark-text-secondary">
 									{attachment.name}
@@ -739,7 +816,12 @@
 									aria-label="Remove {attachment.name}"
 								>
 									<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M6 18L18 6M6 6l12 12"
+										/>
 									</svg>
 								</button>
 							</div>
@@ -762,15 +844,15 @@
 						       hover:bg-bg-tertiary dark:hover:bg-dark-border transition-colors"
 					>
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+							/>
 						</svg>
 						Attach
-						<input
-							type="file"
-							multiple
-							class="hidden"
-							on:change={handleFileSelect}
-						/>
+						<input type="file" multiple class="hidden" on:change={handleFileSelect} />
 					</label>
 				</div>
 
@@ -778,16 +860,36 @@
 					<Button variant="ghost" on:click={saveDraft} disabled={isSaving || !isDirty}>
 						{isSaving ? 'Saving...' : 'Save Draft'}
 					</Button>
-					<Button variant="primary" on:click={handleSendClick} disabled={isSending || toRecipients.length === 0}>
+					<Button
+						variant="primary"
+						on:click={handleSendClick}
+						disabled={isSending || toRecipients.length === 0}
+					>
 						{#if isSending}
 							<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-								<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-								<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+								<circle
+									class="opacity-25"
+									cx="12"
+									cy="12"
+									r="10"
+									stroke="currentColor"
+									stroke-width="4"
+								/>
+								<path
+									class="opacity-75"
+									fill="currentColor"
+									d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+								/>
 							</svg>
 							Sending...
 						{:else}
 							<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+								/>
 							</svg>
 							Send
 						{/if}
@@ -831,12 +933,15 @@
 				{/if}
 			</div>
 			<div class="flex justify-end gap-2">
-				<Button variant="ghost" on:click={() => (showSendConfirm = false)}>
-					Cancel
-				</Button>
+				<Button variant="ghost" on:click={() => (showSendConfirm = false)}>Cancel</Button>
 				<Button variant="primary" on:click={confirmSend}>
 					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+						/>
 					</svg>
 					Send Now
 				</Button>

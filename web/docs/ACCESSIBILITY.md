@@ -14,6 +14,7 @@ This document outlines the accessibility features, patterns, and best practices 
 ### Location: `$lib/utils/a11y.ts`
 
 #### Screen Reader Announcements
+
 ```typescript
 import { announceToScreenReader } from '$lib/utils/a11y';
 
@@ -25,42 +26,45 @@ announceToScreenReader('Error: Form submission failed', 'assertive');
 ```
 
 #### Focus Trapping (for modals/dialogs)
+
 ```typescript
 import { trapFocus } from '$lib/utils/a11y';
 
 onMount(() => {
-  const trap = trapFocus(modalElement, {
-    initialFocus: firstInput,
-    returnFocusTo: triggerButton,
-    escapeDeactivates: true,
-    onEscape: closeModal
-  });
-  
-  return () => trap.deactivate();
+	const trap = trapFocus(modalElement, {
+		initialFocus: firstInput,
+		returnFocusTo: triggerButton,
+		escapeDeactivates: true,
+		onEscape: closeModal
+	});
+
+	return () => trap.deactivate();
 });
 ```
 
 #### Unique ID Generation
+
 ```typescript
 import { generateId } from '$lib/utils/a11y';
 
 // For ARIA relationships
-const labelId = generateId('label');    // "label-1-a3f2b"
-const inputId = generateId('input');    // "input-2-b4c5d"
+const labelId = generateId('label'); // "label-1-a3f2b"
+const inputId = generateId('input'); // "input-2-b4c5d"
 ```
 
 #### Reduced Motion Detection
+
 ```typescript
 import { prefersReducedMotion, watchReducedMotion, safeTransitionDuration } from '$lib/utils/a11y';
 
 // One-time check
 if (prefersReducedMotion()) {
-  // Skip animations
+	// Skip animations
 }
 
 // Reactive subscription
 const unsubscribe = watchReducedMotion((prefers) => {
-  transitionDuration = prefers ? 0 : 200;
+	transitionDuration = prefers ? 0 : 200;
 });
 
 // Convenience helper
@@ -68,62 +72,64 @@ const duration = safeTransitionDuration(200); // Returns 0 or 200
 ```
 
 #### Roving Tabindex (for toolbars, menus, etc.)
+
 ```typescript
 import { createRovingTabindex } from '$lib/utils/a11y';
 
 onMount(() => {
-  const roving = createRovingTabindex(toolbarElement, {
-    itemSelector: 'button',
-    orientation: 'horizontal',
-    wrap: true
-  });
-  
-  return () => roving.destroy();
+	const roving = createRovingTabindex(toolbarElement, {
+		itemSelector: 'button',
+		orientation: 'horizontal',
+		wrap: true
+	});
+
+	return () => roving.destroy();
 });
 ```
 
 ## 🧩 Accessibility Components
 
 ### ScreenReaderOnly
+
 Visually hidden content that remains accessible to screen readers.
 
 ```svelte
 <script>
-  import { ScreenReaderOnly } from '$lib/components/shared';
+	import { ScreenReaderOnly } from '$lib/components/shared';
 </script>
 
 <button>
-  <IconTrash />
-  <ScreenReaderOnly>Delete item</ScreenReaderOnly>
+	<IconTrash />
+	<ScreenReaderOnly>Delete item</ScreenReaderOnly>
 </button>
 ```
 
 ### LiveRegion
+
 ARIA live region for dynamic announcements.
 
 ```svelte
 <script>
-  import { LiveRegion } from '$lib/components/shared';
-  let status = '';
+	import { LiveRegion } from '$lib/components/shared';
+	let status = '';
 </script>
 
 <LiveRegion message={status} politeness="polite" />
 ```
 
 ### SkipLink
+
 "Skip to main content" link for keyboard users.
 
 ```svelte
 <script>
-  import { SkipLink } from '$lib/components/shared';
+	import { SkipLink } from '$lib/components/shared';
 </script>
 
-<SkipLink 
-  href="#main-content"
-  text="Skip to main content"
-  additionalLinks={[
-    { href: '#sidebar-nav', text: 'Skip to navigation' }
-  ]}
+<SkipLink
+	href="#main-content"
+	text="Skip to main content"
+	additionalLinks={[{ href: '#sidebar-nav', text: 'Skip to navigation' }]}
 />
 ```
 
@@ -131,83 +137,90 @@ ARIA live region for dynamic announcements.
 
 ### Global Shortcuts
 
-| Shortcut | Action |
-|----------|--------|
-| `Cmd/Ctrl + K` | Open command palette |
-| `[` | Toggle sidebar |
-| `Escape` | Close modals/dropdowns |
-| `Cmd/Ctrl + Z` | Undo last action |
-| `?` | Show keyboard shortcuts |
+| Shortcut       | Action                  |
+| -------------- | ----------------------- |
+| `Cmd/Ctrl + K` | Open command palette    |
+| `[`            | Toggle sidebar          |
+| `Escape`       | Close modals/dropdowns  |
+| `Cmd/Ctrl + Z` | Undo last action        |
+| `?`            | Show keyboard shortcuts |
 
 ### List Navigation (Inbox, Triage, etc.)
 
-| Shortcut | Action |
-|----------|--------|
-| `j` / `↓` | Move to next item |
-| `k` / `↑` | Move to previous item |
-| `Enter` / `o` | Open selected item |
-| `Space` / `x` | Toggle selection |
-| `Shift + Click` | Range select |
-| `Cmd/Ctrl + A` | Select all |
+| Shortcut        | Action                |
+| --------------- | --------------------- |
+| `j` / `↓`       | Move to next item     |
+| `k` / `↑`       | Move to previous item |
+| `Enter` / `o`   | Open selected item    |
+| `Space` / `x`   | Toggle selection      |
+| `Shift + Click` | Range select          |
+| `Cmd/Ctrl + A`  | Select all            |
 
 ### Triage-Specific
 
-| Shortcut | Action |
-|----------|--------|
-| `a` | Approve classification |
-| `r` | Reclassify |
-| `s` | Skip/defer |
+| Shortcut | Action                 |
+| -------- | ---------------------- |
+| `a`      | Approve classification |
+| `r`      | Reclassify             |
+| `s`      | Skip/defer             |
 
 ### Modal/Dialog
 
-| Shortcut | Action |
-|----------|--------|
-| `Tab` | Move to next element |
+| Shortcut      | Action                   |
+| ------------- | ------------------------ |
+| `Tab`         | Move to next element     |
 | `Shift + Tab` | Move to previous element |
-| `Escape` | Close dialog |
-| `Enter` | Confirm/submit |
+| `Escape`      | Close dialog             |
+| `Enter`       | Confirm/submit           |
 
 ## 🎨 ARIA Patterns Used
 
 ### Dialog/Modal
+
 ```html
 <div role="dialog" aria-modal="true" aria-labelledby="title-id" aria-describedby="desc-id">
-  <h2 id="title-id">Dialog Title</h2>
-  <p id="desc-id">Dialog description...</p>
+	<h2 id="title-id">Dialog Title</h2>
+	<p id="desc-id">Dialog description...</p>
 </div>
 ```
 
 ### Listbox (Dropdown)
+
 ```html
 <button aria-haspopup="listbox" aria-expanded="true" aria-controls="listbox-id">
-  Select option
+	Select option
 </button>
 <ul id="listbox-id" role="listbox" aria-activedescendant="option-2">
-  <li id="option-1" role="option" aria-selected="false">Option 1</li>
-  <li id="option-2" role="option" aria-selected="true">Option 2</li>
+	<li id="option-1" role="option" aria-selected="false">Option 1</li>
+	<li id="option-2" role="option" aria-selected="true">Option 2</li>
 </ul>
 ```
 
 ### Tab Panel
+
 ```html
 <div role="tablist" aria-label="Settings tabs">
-  <button role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">Tab 1</button>
-  <button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">Tab 2</button>
+	<button role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1">Tab 1</button>
+	<button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">
+		Tab 2
+	</button>
 </div>
 <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">...</div>
 ```
 
 ### Navigation
+
 ```html
 <nav id="sidebar-nav" aria-label="Main navigation">
-  <ul>
-    <li><a href="/" aria-current="page">Dashboard</a></li>
-    <li><a href="/inbox">Inbox</a></li>
-  </ul>
+	<ul>
+		<li><a href="/" aria-current="page">Dashboard</a></li>
+		<li><a href="/inbox">Inbox</a></li>
+	</ul>
 </nav>
 ```
 
 ### Live Regions
+
 ```html
 <!-- For success/info messages -->
 <div role="status" aria-live="polite" aria-atomic="true">3 items moved</div>
@@ -219,6 +232,7 @@ ARIA live region for dynamic announcements.
 ## ✅ Component Checklist
 
 ### Buttons & Interactive Elements
+
 - [ ] All buttons have accessible names (text or `aria-label`)
 - [ ] Icon-only buttons have `aria-label`
 - [ ] Disabled states use `aria-disabled` in addition to `disabled`
@@ -226,6 +240,7 @@ ARIA live region for dynamic announcements.
 - [ ] Touch targets minimum 44x44px
 
 ### Forms
+
 - [ ] All inputs have associated `<label>` elements
 - [ ] Required fields marked with `aria-required="true"`
 - [ ] Error messages linked with `aria-describedby`
@@ -233,6 +248,7 @@ ARIA live region for dynamic announcements.
 - [ ] Autocomplete attributes where appropriate
 
 ### Modals & Dialogs
+
 - [ ] `role="dialog"` and `aria-modal="true"`
 - [ ] `aria-labelledby` pointing to title
 - [ ] Focus trapped inside modal
@@ -241,17 +257,20 @@ ARIA live region for dynamic announcements.
 - [ ] Background scroll locked
 
 ### Lists & Navigation
+
 - [ ] Proper list semantics (`ul`/`ol`/`li`)
 - [ ] Navigation landmarks (`<nav>` with `aria-label`)
 - [ ] Active item indicated with `aria-current="page"`
 - [ ] Badge counts announced (e.g., "Inbox, 5 unread")
 
 ### Images & Icons
+
 - [ ] Meaningful images have descriptive `alt` text
 - [ ] Decorative images/icons have `alt=""` or `aria-hidden="true"`
 - [ ] Icon buttons have text alternative
 
 ### Color & Contrast
+
 - [ ] Minimum 4.5:1 contrast ratio for normal text
 - [ ] Minimum 3:1 contrast ratio for large text
 - [ ] Don't rely on color alone for meaning
@@ -295,13 +314,13 @@ ARIA live region for dynamic announcements.
 
 ### Screen Reader Shortcuts (VoiceOver)
 
-| Shortcut | Action |
-|----------|--------|
-| `VO + →` | Move to next element |
-| `VO + ←` | Move to previous element |
-| `VO + U` | Open rotor |
-| `VO + Space` | Activate element |
-| `VO + A` | Read all |
+| Shortcut     | Action                   |
+| ------------ | ------------------------ |
+| `VO + →`     | Move to next element     |
+| `VO + ←`     | Move to previous element |
+| `VO + U`     | Open rotor               |
+| `VO + Space` | Activate element         |
+| `VO + A`     | Read all                 |
 
 (VO = Control + Option)
 
@@ -311,18 +330,19 @@ We respect the user's motion preferences via the `prefers-reduced-motion` media 
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }
 ```
 
 In JavaScript:
+
 ```typescript
 import { prefersReducedMotion } from '$lib/utils/a11y';
 

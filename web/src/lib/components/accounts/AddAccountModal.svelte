@@ -99,12 +99,19 @@
 				class="flex items-center gap-1 text-sm text-spruce-deep-500 dark:text-spruce-deep-400 hover:text-spruce-deep dark:hover:text-paper-cream transition-colors"
 			>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M15 19l-7-7 7-7"
+					/>
 				</svg>
 				Back to providers
 			</button>
 
-			<div class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+			<div
+				class="p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800"
+			>
 				<p class="text-sm text-amber-800 dark:text-amber-200">
 					<strong>Note:</strong> Apple requires an app-specific password for third-party apps.
 					<a
@@ -119,14 +126,19 @@
 			</div>
 
 			{#if error}
-				<div class="p-3 rounded-lg bg-ember-coral-50 dark:bg-ember-coral-900/20 border border-ember-coral-200 dark:border-ember-coral-800">
+				<div
+					class="p-3 rounded-lg bg-ember-coral-50 dark:bg-ember-coral-900/20 border border-ember-coral-200 dark:border-ember-coral-800"
+				>
 					<p class="text-sm text-ember-coral-700 dark:text-ember-coral-300">{error}</p>
 				</div>
 			{/if}
 
 			<div class="space-y-3">
 				<div>
-					<label for="icloud-email" class="block text-sm font-medium text-spruce-deep dark:text-paper-cream mb-1">
+					<label
+						for="icloud-email"
+						class="block text-sm font-medium text-spruce-deep dark:text-paper-cream mb-1"
+					>
 						Apple ID Email
 					</label>
 					<input
@@ -142,7 +154,10 @@
 				</div>
 
 				<div>
-					<label for="icloud-password" class="block text-sm font-medium text-spruce-deep dark:text-paper-cream mb-1">
+					<label
+						for="icloud-password"
+						class="block text-sm font-medium text-spruce-deep dark:text-paper-cream mb-1"
+					>
 						App-Specific Password
 					</label>
 					<input
@@ -159,10 +174,10 @@
 			</div>
 
 			<!-- iCloud footer buttons inside the form -->
-			<div class="flex items-center justify-end gap-3 pt-4 border-t border-paper-cream-200 dark:border-spruce-deep-700">
-				<Button variant="secondary" on:click={handleClose}>
-					Cancel
-				</Button>
+			<div
+				class="flex items-center justify-end gap-3 pt-4 border-t border-paper-cream-200 dark:border-spruce-deep-700"
+			>
+				<Button variant="secondary" on:click={handleClose}>Cancel</Button>
 				<Button variant="primary" loading={isSubmitting} on:click={submitiCloud}>
 					Connect iCloud
 				</Button>
@@ -205,17 +220,27 @@
 					</div>
 
 					<!-- Arrow -->
-					<svg class="w-5 h-5 text-spruce-deep-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+					<svg
+						class="w-5 h-5 text-spruce-deep-400 flex-shrink-0"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M9 5l7 7-7 7"
+						/>
 					</svg>
 				</button>
 			{/each}
 
 			<!-- Provider selection footer -->
-			<div class="flex items-center justify-end gap-3 pt-4 border-t border-paper-cream-200 dark:border-spruce-deep-700">
-				<Button variant="secondary" on:click={handleClose}>
-					Cancel
-				</Button>
+			<div
+				class="flex items-center justify-end gap-3 pt-4 border-t border-paper-cream-200 dark:border-spruce-deep-700"
+			>
+				<Button variant="secondary" on:click={handleClose}>Cancel</Button>
 			</div>
 		</div>
 	{/if}

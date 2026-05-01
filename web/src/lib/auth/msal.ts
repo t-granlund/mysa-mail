@@ -6,7 +6,13 @@ import {
 	type AccountInfo,
 	type AuthenticationResult
 } from '@azure/msal-browser';
-import { msalConfig, loginPopupRequest, loginRedirectRequest, silentRequest, graphScopes } from './config';
+import {
+	msalConfig,
+	loginPopupRequest,
+	loginRedirectRequest,
+	silentRequest,
+	graphScopes
+} from './config';
 
 let msalInstance: PublicClientApplication | null = null;
 let initializationPromise: Promise<void> | null = null;
@@ -76,7 +82,7 @@ export async function initializeMsal(): Promise<PublicClientApplication> {
 				console.info('[Auth] Redirect login successful');
 				updateTokenExpiry(response.accessToken);
 			}
-			
+
 			// Mark as fully initialized
 			msalInitialized = true;
 			console.info('[Auth] MSAL initialized successfully');

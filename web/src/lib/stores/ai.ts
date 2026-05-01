@@ -140,7 +140,7 @@ function createAIStore() {
 				return response.suggestions;
 			} catch (err) {
 				const error = err instanceof Error ? err.message : 'Failed to generate suggestions';
-				
+
 				// Update with error
 				update((state) => {
 					const newMap = new Map(state.suggestionsByMessage);
@@ -216,46 +216,31 @@ export const aiStore = createAIStore();
 // =============================================================================
 
 /** Current suggestions for the active message */
-export const currentSuggestions = derived(
-	aiStore,
-	($state) => {
-		if (!$state.activeMessageId) return [];
-		return $state.suggestionsByMessage.get($state.activeMessageId)?.suggestions ?? [];
-	}
-);
+export const currentSuggestions = derived(aiStore, ($state) => {
+	if (!$state.activeMessageId) return [];
+	return $state.suggestionsByMessage.get($state.activeMessageId)?.suggestions ?? [];
+});
 
 /** Loading state for current message */
-export const suggestionsLoading = derived(
-	aiStore,
-	($state) => {
-		if (!$state.activeMessageId) return false;
-		return $state.suggestionsByMessage.get($state.activeMessageId)?.loading ?? false;
-	}
-);
+export const suggestionsLoading = derived(aiStore, ($state) => {
+	if (!$state.activeMessageId) return false;
+	return $state.suggestionsByMessage.get($state.activeMessageId)?.loading ?? false;
+});
 
 /** Error for current message suggestions */
-export const suggestionsError = derived(
-	aiStore,
-	($state) => {
-		if (!$state.activeMessageId) return null;
-		return $state.suggestionsByMessage.get($state.activeMessageId)?.error ?? null;
-	}
-);
+export const suggestionsError = derived(aiStore, ($state) => {
+	if (!$state.activeMessageId) return null;
+	return $state.suggestionsByMessage.get($state.activeMessageId)?.error ?? null;
+});
 
 /** Selected suggestion for current message */
-export const selectedSuggestion = derived(
-	aiStore,
-	($state) => {
-		if (!$state.activeMessageId) return null;
-		return $state.suggestionsByMessage.get($state.activeMessageId)?.selectedSuggestion ?? null;
-	}
-);
+export const selectedSuggestion = derived(aiStore, ($state) => {
+	if (!$state.activeMessageId) return null;
+	return $state.suggestionsByMessage.get($state.activeMessageId)?.selectedSuggestion ?? null;
+});
 
 /** Whether AI features are available (not blocked by GPC) */
-export const isAIAvailable = derived(
-	aiStore,
-	($state) => $state.aiStatus?.available ?? true
-);
+export const isAIAvailable = derived(aiStore, ($state) => $state.aiStatus?.available ?? true);
 
 /** Whether AI is blocked by GPC */
 export const isAIBlockedByGPC = derived(
@@ -264,10 +249,7 @@ export const isAIBlockedByGPC = derived(
 );
 
 /** Current preferred tone */
-export const preferredTone = derived(
-	aiStore,
-	($state) => $state.preferredTone
-);
+export const preferredTone = derived(aiStore, ($state) => $state.preferredTone);
 
 // =============================================================================
 // Helper Functions
@@ -276,9 +258,9 @@ export const preferredTone = derived(
 /**
  * Check if a message has "Smart Reply" label or should show smart reply
  */
-export function shouldShowSmartReply(
-	message: { classification?: { overlayTags?: string[] } | null }
-): boolean {
+export function shouldShowSmartReply(message: {
+	classification?: { overlayTags?: string[] } | null;
+}): boolean {
 	const tags = message.classification?.overlayTags ?? [];
 	return tags.includes('smart_reply') || tags.includes('action_required');
 }

@@ -45,9 +45,10 @@
 				key: 'actionability',
 				label: 'Actionability',
 				score: Math.min(1, actionKeywordCount * 0.3 + 0.2),
-				description: actionKeywordCount > 0
-					? `Contains ${actionKeywordCount} action-requesting keyword(s)`
-					: 'No strong action indicators'
+				description:
+					actionKeywordCount > 0
+						? `Contains ${actionKeywordCount} action-requesting keyword(s)`
+						: 'No strong action indicators'
 			});
 		}
 
@@ -139,24 +140,19 @@
 	{#if isExpanded}
 		<div transition:slide={{ duration: 200 }} class="border-t border-bg-tertiary p-3">
 			{#if parsedSignals.length === 0}
-				<p class="text-sm text-text-muted text-center py-2">
-					No signals extracted for this email.
-				</p>
+				<p class="text-sm text-text-muted text-center py-2">No signals extracted for this email.</p>
 			{:else}
 				<div class="space-y-3">
 					{#each parsedSignals as signal}
-						<SignalBar
-							name={signal.label}
-							score={signal.score}
-							description={signal.description}
-						/>
+						<SignalBar name={signal.label} score={signal.score} description={signal.description} />
 					{/each}
 				</div>
 
 				<!-- Legend -->
 				<div class="mt-4 pt-3 border-t border-bg-tertiary">
 					<p class="text-xs text-text-muted">
-						<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> Hover over a signal bar to see what it means.
+						<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> Hover over a signal bar to see
+						what it means.
 					</p>
 				</div>
 			{/if}

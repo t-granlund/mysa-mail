@@ -1,10 +1,11 @@
 /**
  * Calendar Store for Mysa Mail
- * 
+ *
  * Svelte store for managing calendar events and state.
  */
 
 import { writable, derived, get } from 'svelte/store';
+import { checkDemoMode } from '$lib/api/client';
 import type { CalendarEvent, Calendar, CalendarAccount } from '$lib/types/calendar';
 import { isToday, isHappeningNow, isUpcoming } from '$lib/types/calendar';
 
@@ -41,27 +42,29 @@ export const selectedCalendarAccount = writable<string | null>(null);
 /**
  * Events happening today
  */
-export const todaysEvents = derived(calendarEvents, $events => 
+export const todaysEvents = derived(calendarEvents, ($events) =>
 	$events
-		.filter(e => isToday(e.start_time))
+		.filter((e) => isToday(e.start_time))
 		.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
 );
 
 /**
  * Events happening right now
  */
-export const currentEvents = derived(calendarEvents, $events =>
-	$events.filter(e => isHappeningNow(e))
+export const currentEvents = derived(calendarEvents, ($events) =>
+	$events.filter((e) => isHappeningNow(e))
 );
 
 /**
  * Upcoming events (sorted by start time)
  */
-export const upcomingEvents = derived(calendarEvents, $events =>
-	$events
-		.filter(e => isUpcoming(e))
-		.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
-		.slice(0, 10) // Limit to next 10 events
+export const upcomingEvents = derived(
+	calendarEvents,
+	($events) =>
+		$events
+			.filter((e) => isUpcoming(e))
+			.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
+			.slice(0, 10) // Limit to next 10 events
 );
 
 /**
@@ -71,33 +74,35 @@ export const eventsForSelectedDate = derived(
 	[calendarEvents, selectedCalendarDate],
 	([$events, $date]) => {
 		const selected = new Date($date);
-		return $events.filter(e => {
-			const eventDate = new Date(e.start_time);
-			return (
-				eventDate.getDate() === selected.getDate() &&
-				eventDate.getMonth() === selected.getMonth() &&
-				eventDate.getFullYear() === selected.getFullYear()
-			);
-		}).sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
+		return $events
+			.filter((e) => {
+				const eventDate = new Date(e.start_time);
+				return (
+					eventDate.getDate() === selected.getDate() &&
+					eventDate.getMonth() === selected.getMonth() &&
+					eventDate.getFullYear() === selected.getFullYear()
+				);
+			})
+			.sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
 	}
 );
 
 /**
  * Events grouped by date (for monthly view)
  */
-export const eventsByDate = derived(calendarEvents, $events => {
+export const eventsByDate = derived(calendarEvents, ($events) => {
 	const grouped = new Map<string, CalendarEvent[]>();
-	
-	$events.forEach(event => {
+
+	$events.forEach((event) => {
 		const date = new Date(event.start_time);
 		const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-		
+
 		if (!grouped.has(dateKey)) {
 			grouped.set(dateKey, []);
 		}
 		grouped.get(dateKey)!.push(event);
 	});
-	
+
 	return grouped;
 });
 
@@ -111,18 +116,23 @@ export const eventsByDate = derived(calendarEvents, $events => {
 export async function loadCalendarEvents(accountId?: string): Promise<void> {
 	calendarLoading.set(true);
 	calendarError.set(null);
-	
+
 	try {
-		const url = accountId 
+		if (checkDemoMode()) {
+			calendarEvents.set([]);
+			return;
+		}
+
+		const url = accountId
 			? `/api/v1/calendar/events?account_id=${encodeURIComponent(accountId)}`
 			: '/api/v1/calendar/events';
-		
+
 		const res = await fetch(url);
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to load calendar events: ${res.statusText}`);
 		}
-		
+
 		const data = await res.json();
 		calendarEvents.set(data.events || []);
 	} catch (err) {
@@ -139,16 +149,21 @@ export async function loadCalendarEvents(accountId?: string): Promise<void> {
  */
 export async function loadCalendars(accountId?: string): Promise<void> {
 	try {
-		const url = accountId 
+		if (checkDemoMode()) {
+			calendars.set([]);
+			return;
+		}
+
+		const url = accountId
 			? `/api/v1/calendar/calendars?account_id=${encodeURIComponent(accountId)}`
 			: '/api/v1/calendar/calendars';
-		
+
 		const res = await fetch(url);
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to load calendars: ${res.statusText}`);
 		}
-		
+
 		const data = await res.json();
 		calendars.set(data.calendars || []);
 	} catch (err) {
@@ -161,12 +176,17 @@ export async function loadCalendars(accountId?: string): Promise<void> {
  */
 export async function loadCalendarAccounts(): Promise<void> {
 	try {
+		if (checkDemoMode()) {
+			calendarAccounts.set([]);
+			return;
+		}
+
 		const res = await fetch('/api/v1/calendar/accounts');
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to load calendar accounts: ${res.statusText}`);
 		}
-		
+
 		const data = await res.json();
 		calendarAccounts.set(data.accounts || []);
 	} catch (err) {
@@ -177,24 +197,28 @@ export async function loadCalendarAccounts(): Promise<void> {
 /**
  * Create a new calendar event
  */
-export async function createCalendarEvent(eventData: Partial<CalendarEvent>): Promise<CalendarEvent | null> {
+export async function createCalendarEvent(
+	eventData: Partial<CalendarEvent>
+): Promise<CalendarEvent | null> {
 	try {
+		if (checkDemoMode()) return null;
+
 		const res = await fetch('/api/v1/calendar/events', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(eventData)
 		});
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to create event: ${res.statusText}`);
 		}
-		
+
 		const data = await res.json();
 		const newEvent = data.event as CalendarEvent;
-		
+
 		// Add to store
-		calendarEvents.update(events => [...events, newEvent]);
-		
+		calendarEvents.update((events) => [...events, newEvent]);
+
 		return newEvent;
 	} catch (err) {
 		console.error('Create event error:', err);
@@ -206,28 +230,28 @@ export async function createCalendarEvent(eventData: Partial<CalendarEvent>): Pr
  * Update an existing calendar event
  */
 export async function updateCalendarEvent(
-	eventId: string, 
+	eventId: string,
 	updates: Partial<CalendarEvent>
 ): Promise<CalendarEvent | null> {
 	try {
+		if (checkDemoMode()) return null;
+
 		const res = await fetch(`/api/v1/calendar/events/${eventId}`, {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(updates)
 		});
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to update event: ${res.statusText}`);
 		}
-		
+
 		const data = await res.json();
 		const updatedEvent = data.event as CalendarEvent;
-		
+
 		// Update in store
-		calendarEvents.update(events =>
-			events.map(e => (e.id === eventId ? updatedEvent : e))
-		);
-		
+		calendarEvents.update((events) => events.map((e) => (e.id === eventId ? updatedEvent : e)));
+
 		return updatedEvent;
 	} catch (err) {
 		console.error('Update event error:', err);
@@ -240,17 +264,19 @@ export async function updateCalendarEvent(
  */
 export async function deleteCalendarEvent(eventId: string): Promise<boolean> {
 	try {
+		if (checkDemoMode()) return false;
+
 		const res = await fetch(`/api/v1/calendar/events/${eventId}`, {
 			method: 'DELETE'
 		});
-		
+
 		if (!res.ok) {
 			throw new Error(`Failed to delete event: ${res.statusText}`);
 		}
-		
+
 		// Remove from store
-		calendarEvents.update(events => events.filter(e => e.id !== eventId));
-		
+		calendarEvents.update((events) => events.filter((e) => e.id !== eventId));
+
 		return true;
 	} catch (err) {
 		console.error('Delete event error:', err);

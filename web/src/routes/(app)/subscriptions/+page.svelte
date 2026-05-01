@@ -38,7 +38,8 @@
 
 	// Compute counts for tabs
 	$: counts = {
-		pending: data.subscriptions.filter((s) => s.status === 'pending' || s.status === 'review').length,
+		pending: data.subscriptions.filter((s) => s.status === 'pending' || s.status === 'review')
+			.length,
 		kept: data.subscriptions.filter((s) => s.status === 'kept').length,
 		unsubscribed: data.subscriptions.filter((s) => s.status === 'unsubscribed').length
 	};
@@ -46,13 +47,13 @@
 	// Calculate stats
 	$: totalSubscriptions = data.subscriptions.length;
 	$: emailsPerWeek = Math.round(
-		data.subscriptions.reduce((sum, sub) => sum + sub.messageCount, 0) / 4
+		data.subscriptions.reduce((sum, sub) => sum + (sub.messageCount ?? 0), 0) / 4
 	);
 	// Assume 30 seconds per email read - potential time saved by unsubscribing high-frequency senders
 	$: potentialTimeSaved = Math.round(
 		data.subscriptions
 			.filter((s) => s.suggestedAction === 'unsubscribe')
-			.reduce((sum, sub) => sum + sub.messageCount * 0.5, 0)
+			.reduce((sum, sub) => sum + (sub.messageCount ?? 0) * 0.5, 0)
 	);
 
 	// Handlers
@@ -110,7 +111,7 @@
 			unsubscribeModalOpen = false;
 			subscriptionToUnsubscribe = null;
 			toast.success(`Unsubscribed from ${senderName}`, {
-				description: 'You won\'t receive emails from this sender anymore'
+				description: "You won't receive emails from this sender anymore"
 			});
 		} catch (error) {
 			console.error('Failed to unsubscribe:', error);
@@ -127,8 +128,8 @@
 		// Navigate to rules page with pre-filled subscription data
 		const params = new URLSearchParams({
 			new: 'true',
-			sender: sub.senderEmail,
-			domain: sub.domain
+			sender: sub.senderEmail ?? '',
+			domain: sub.domain ?? ''
 		});
 		goto(`/rules?${params.toString()}`);
 	}
@@ -201,18 +202,10 @@
 	</div>
 
 	<!-- Stats Overview -->
-	<SubscriptionStats
-		{totalSubscriptions}
-		{emailsPerWeek}
-		{potentialTimeSaved}
-	/>
+	<SubscriptionStats {totalSubscriptions} {emailsPerWeek} {potentialTimeSaved} />
 
 	<!-- Tabs -->
-	<SubscriptionTabs
-		{activeTab}
-		{counts}
-		on:change={handleTabChange}
-	/>
+	<SubscriptionTabs {activeTab} {counts} on:change={handleTabChange} />
 
 	<!-- Subscription Grid -->
 	<SubscriptionGrid

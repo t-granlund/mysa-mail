@@ -20,11 +20,11 @@
 	let focusedIndex = -1;
 	let triggerElement: HTMLButtonElement;
 	let listElement: HTMLUListElement;
-	
+
 	// Generate unique IDs for ARIA
 	const listboxId = generateId('listbox');
 	const labelId = label ? generateId('dropdown-label') : undefined;
-	
+
 	$: reducedMotion = prefersReducedMotion();
 	$: transitionDuration = reducedMotion ? 0 : 150;
 
@@ -118,7 +118,7 @@
 	{#if label}
 		<span id={labelId} class="sr-only">{label}</span>
 	{/if}
-	
+
 	<!-- Trigger -->
 	<button
 		bind:this={triggerElement}
@@ -126,8 +126,12 @@
 		class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left min-h-[44px]
 			   bg-white dark:bg-dark-surface-tertiary border rounded-lg transition-all duration-150
 			   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-offset-2
-			   {open ? 'border-accent-blue ring-2 ring-accent-blue/20' : 'border-bg-tertiary dark:border-dark-border'}
-			   {disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-text-muted dark:hover:border-dark-text-muted cursor-pointer'}"
+			   {open
+			? 'border-accent-blue ring-2 ring-accent-blue/20'
+			: 'border-bg-tertiary dark:border-dark-border'}
+			   {disabled
+			? 'opacity-50 cursor-not-allowed'
+			: 'hover:border-text-muted dark:hover:border-dark-text-muted cursor-pointer'}"
 		aria-haspopup="listbox"
 		aria-expanded={open}
 		aria-controls={listboxId}
@@ -137,11 +141,17 @@
 		on:click={toggleOpen}
 		on:keydown={handleKeydown}
 	>
-		<span class="truncate {selectedItems.length === 0 ? 'text-text-muted dark:text-dark-text-muted' : 'text-text-primary dark:text-dark-text-primary'}">
+		<span
+			class="truncate {selectedItems.length === 0
+				? 'text-text-muted dark:text-dark-text-muted'
+				: 'text-text-primary dark:text-dark-text-primary'}"
+		>
 			{displayValue}
 		</span>
 		<svg
-			class="w-4 h-4 text-text-muted dark:text-dark-text-muted transition-transform {open ? 'rotate-180' : ''}"
+			class="w-4 h-4 text-text-muted dark:text-dark-text-muted transition-transform {open
+				? 'rotate-180'
+				: ''}"
 			fill="none"
 			stroke="currentColor"
 			viewBox="0 0 24 24"
@@ -172,7 +182,9 @@
 					aria-selected={selectedItems.includes(item.id)}
 					aria-disabled={item.disabled}
 					class="px-3 py-2 cursor-pointer flex items-center gap-2 transition-colors min-h-[44px]
-						   {item.disabled ? 'text-text-muted dark:text-dark-text-muted cursor-not-allowed' : 'text-text-primary dark:text-dark-text-primary'}
+						   {item.disabled
+						? 'text-text-muted dark:text-dark-text-muted cursor-not-allowed'
+						: 'text-text-primary dark:text-dark-text-primary'}
 						   {focusedIndex === index ? 'bg-bg-secondary dark:bg-dark-surface-tertiary' : ''}
 						   {selectedItems.includes(item.id) && !item.disabled ? 'text-accent-blue' : ''}
 						   {!item.disabled ? 'hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary' : ''}"
@@ -184,8 +196,8 @@
 						<span
 							class="w-4 h-4 border rounded flex items-center justify-center
 								   {selectedItems.includes(item.id)
-									? 'bg-accent-blue border-accent-blue text-white'
-									: 'border-text-muted dark:border-dark-text-muted'}"
+								? 'bg-accent-blue border-accent-blue text-white'
+								: 'border-text-muted dark:border-dark-text-muted'}"
 						>
 							{#if selectedItems.includes(item.id)}
 								<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

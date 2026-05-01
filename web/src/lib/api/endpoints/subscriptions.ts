@@ -17,21 +17,22 @@ export async function getSubscriptions(params?: {
 	sortOrder?: 'asc' | 'desc';
 }): Promise<SubscriptionCard[]> {
 	return apiWithDemoFallback(
-		() => api.get('/subscriptions', {
-			params: {
-				status: params?.status,
-				suggested_action: params?.suggestedAction,
-				sort_by: params?.sortBy ?? 'lastReceived',
-				sort_order: params?.sortOrder ?? 'desc'
-			}
-		}),
+		() =>
+			api.get('/subscriptions', {
+				params: {
+					status: params?.status,
+					suggested_action: params?.suggestedAction,
+					sort_by: params?.sortBy ?? 'lastReceived',
+					sort_order: params?.sortOrder ?? 'desc'
+				}
+			}),
 		() => {
 			let subs = [...demoSubscriptions];
 			if (params?.status) {
-				subs = subs.filter(s => s.status === params.status);
+				subs = subs.filter((s) => s.status === params.status);
 			}
 			if (params?.suggestedAction) {
-				subs = subs.filter(s => s.suggestedAction === params.suggestedAction);
+				subs = subs.filter((s) => s.suggestedAction === params.suggestedAction);
 			}
 			return subs;
 		}
@@ -42,7 +43,7 @@ export async function getSubscriptions(params?: {
 export async function getSubscription(subscriptionId: string): Promise<SubscriptionCard> {
 	return apiWithDemoFallback(
 		() => api.get(`/subscriptions/${subscriptionId}`),
-		() => demoSubscriptions.find(s => s.id === subscriptionId) ?? demoSubscriptions[0]
+		() => demoSubscriptions.find((s) => s.id === subscriptionId) ?? demoSubscriptions[0]
 	);
 }
 
@@ -51,16 +52,16 @@ export async function updateSubscription(
 	subscriptionId: string,
 	update: SubscriptionUpdate
 ): Promise<SubscriptionCard> {
-	const existing = demoSubscriptions.find(s => s.id === subscriptionId) ?? demoSubscriptions[0];
-	return mutationWithDemoFallback(
-		() => api.patch(`/subscriptions/${subscriptionId}`, update),
-		{ ...existing, status: update.status }
-	);
+	const existing = demoSubscriptions.find((s) => s.id === subscriptionId) ?? demoSubscriptions[0];
+	return mutationWithDemoFallback(() => api.patch(`/subscriptions/${subscriptionId}`, update), {
+		...existing,
+		status: update.status
+	});
 }
 
 /** Mark subscription as kept */
 export async function keepSubscription(subscriptionId: string): Promise<SubscriptionCard> {
-	const existing = demoSubscriptions.find(s => s.id === subscriptionId) ?? demoSubscriptions[0];
+	const existing = demoSubscriptions.find((s) => s.id === subscriptionId) ?? demoSubscriptions[0];
 	return mutationWithDemoFallback(
 		() => api.patch(`/subscriptions/${subscriptionId}`, { status: 'kept' }),
 		{ ...existing, status: 'kept' }
@@ -69,7 +70,7 @@ export async function keepSubscription(subscriptionId: string): Promise<Subscrip
 
 /** Mark subscription for review */
 export async function reviewSubscription(subscriptionId: string): Promise<SubscriptionCard> {
-	const existing = demoSubscriptions.find(s => s.id === subscriptionId) ?? demoSubscriptions[0];
+	const existing = demoSubscriptions.find((s) => s.id === subscriptionId) ?? demoSubscriptions[0];
 	return mutationWithDemoFallback(
 		() => api.patch(`/subscriptions/${subscriptionId}`, { status: 'review' }),
 		{ ...existing, status: 'review' }
@@ -78,10 +79,10 @@ export async function reviewSubscription(subscriptionId: string): Promise<Subscr
 
 /** Unsubscribe from a subscription */
 export async function unsubscribe(subscriptionId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post(`/subscriptions/${subscriptionId}/unsubscribe`),
-		{ success: true, message: 'Unsubscribed successfully' }
-	);
+	return mutationWithDemoFallback(() => api.post(`/subscriptions/${subscriptionId}/unsubscribe`), {
+		success: true,
+		message: 'Unsubscribed successfully'
+	});
 }
 
 /** Bulk update subscriptions */
@@ -104,18 +105,12 @@ export async function getSubscriptionStats(): Promise<{
 	review: number;
 	frequencyBreakdown: Record<string, number>;
 }> {
-	return apiWithDemoFallback(
-		() => api.get('/subscriptions/stats'),
-		demoSubscriptionStats
-	);
+	return apiWithDemoFallback(() => api.get('/subscriptions/stats'), demoSubscriptionStats);
 }
 
 /** Refresh subscription detection */
 export async function refreshSubscriptions(): Promise<{ newDetected: number }> {
-	return mutationWithDemoFallback(
-		() => api.post('/subscriptions/refresh'),
-		{ newDetected: 0 }
-	);
+	return mutationWithDemoFallback(() => api.post('/subscriptions/refresh'), { newDetected: 0 });
 }
 
 /** Get messages from a subscription */
@@ -123,19 +118,21 @@ export async function getSubscriptionMessages(
 	subscriptionId: string,
 	limit?: number
 ): Promise<{ messages: { id: string; subject: string; receivedDateTime: string }[] }> {
-	const sub = demoSubscriptions.find(s => s.id === subscriptionId) ?? demoSubscriptions[0];
+	const sub = demoSubscriptions.find((s) => s.id === subscriptionId) ?? demoSubscriptions[0];
 	return apiWithDemoFallback(
-		() => api.get(`/subscriptions/${subscriptionId}/messages`, {
-			params: { limit: limit ?? 10 }
-		}),
+		() =>
+			api.get(`/subscriptions/${subscriptionId}/messages`, {
+				params: { limit: limit ?? 10 }
+			}),
 		() => ({
-			messages: (sub?.messageCount ?? 0) > 0
-				? Array.from({ length: Math.min(sub?.messageCount ?? 0, limit ?? 10) }, (_, i) => ({
-					id: `msg-${subscriptionId}-${i}`,
-					subject: `${sub?.name ?? 'Subscription'} update`,
-					receivedDateTime: new Date(Date.now() - i * 86400000 * 7).toISOString()
-				}))
-				: []
+			messages:
+				(sub?.messageCount ?? 0) > 0
+					? Array.from({ length: Math.min(sub?.messageCount ?? 0, limit ?? 10) }, (_, i) => ({
+							id: `msg-${subscriptionId}-${i}`,
+							subject: `${sub?.name ?? 'Subscription'} update`,
+							receivedDateTime: new Date(Date.now() - i * 86400000 * 7).toISOString()
+						}))
+					: []
 		})
 	);
 }

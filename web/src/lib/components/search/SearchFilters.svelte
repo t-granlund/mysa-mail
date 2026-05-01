@@ -98,8 +98,8 @@
 </script>
 
 <aside
-	class="w-64 bg-white dark:bg-dark-surface border-r border-bg-tertiary dark:border-dark-border overflow-y-auto flex-shrink-0
-		   {collapsed ? 'hidden' : 'block'}"
+	class="bg-white dark:bg-dark-surface border-r border-bg-tertiary dark:border-dark-border overflow-y-auto flex-shrink-0
+		   {isMobile ? 'w-full' : 'w-64'} {collapsed ? 'hidden' : 'block'}"
 >
 	<div class="p-4">
 		<h3 class="text-sm font-semibold text-text-primary mb-4">Filters</h3>
@@ -117,7 +117,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 			{#if showBuckets}
@@ -153,7 +158,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 			{#if showTags}
@@ -189,7 +199,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 			{#if showDates}
@@ -233,20 +248,32 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			</button>
 			{#if showOther}
 				<div class="space-y-3">
 					<!-- Has Attachments -->
-					<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-bg-secondary cursor-pointer transition-colors">
+					<label
+						class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-bg-secondary cursor-pointer transition-colors"
+					>
 						<input
 							type="checkbox"
 							checked={filters.hasAttachments === true}
 							on:change={handleAttachmentsChange}
 							class="w-4 h-4 rounded border-bg-tertiary text-accent-blue focus:ring-accent-blue"
 						/>
-						<svg class="w-4 h-4 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+						<svg
+							class="w-4 h-4 text-text-muted"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+						>
 							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
@@ -258,7 +285,9 @@
 					</label>
 
 					<!-- Unread Only -->
-					<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-bg-secondary cursor-pointer transition-colors">
+					<label
+						class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-bg-secondary cursor-pointer transition-colors"
+					>
 						<input
 							type="checkbox"
 							checked={filters.isUnread === true}
@@ -271,7 +300,8 @@
 
 					<!-- Sender Filter -->
 					<div>
-						<label for="sender-filter" class="block text-xs text-text-muted mb-1">From sender</label>
+						<label for="sender-filter" class="block text-xs text-text-muted mb-1">From sender</label
+						>
 						<input
 							id="sender-filter"
 							type="text"

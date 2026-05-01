@@ -6,7 +6,8 @@ import type {
 	StorageBucket,
 	OverlayTag,
 	PaginatedResponse,
-	SuccessResponse
+	SuccessResponse,
+	EmailAttachment
 } from '$lib/types/api';
 
 /** Get messages list with optional filters */
@@ -20,17 +21,18 @@ export async function getMessages(params?: {
 	sortOrder?: 'asc' | 'desc';
 }): Promise<PaginatedResponse<ClassifiedMessage>> {
 	return apiWithDemoFallback(
-		() => api.get('/messages', {
-			params: {
-				bucket: params?.bucket,
-				tags: params?.tags?.join(','),
-				is_read: params?.isRead,
-				page: params?.page ?? 1,
-				page_size: params?.pageSize ?? 50,
-				sort_by: params?.sortBy ?? 'receivedDateTime',
-				sort_order: params?.sortOrder ?? 'desc'
-			}
-		}),
+		() =>
+			api.get('/messages', {
+				params: {
+					bucket: params?.bucket,
+					tags: params?.tags?.join(','),
+					is_read: params?.isRead,
+					page: params?.page ?? 1,
+					page_size: params?.pageSize ?? 50,
+					sort_by: params?.sortBy ?? 'receivedDateTime',
+					sort_order: params?.sortOrder ?? 'desc'
+				}
+			}),
 		() => getDemoMessages(params?.bucket, params?.page ?? 1, params?.pageSize ?? 50)
 	);
 }
@@ -44,7 +46,9 @@ export async function getMessage(messageId: string): Promise<ClassifiedMessage> 
 }
 
 /** Get message body (full content) */
-export async function getMessageBody(messageId: string): Promise<{ body: string; contentType: 'text' | 'html' }> {
+export async function getMessageBody(
+	messageId: string
+): Promise<{ body: string; contentType: 'text' | 'html' }> {
 	return apiWithDemoFallback(
 		() => api.get(`/messages/${messageId}/body`),
 		() => {
@@ -63,26 +67,26 @@ export async function getMessageBody(messageId: string): Promise<{ body: string;
 
 /** Mark message as read */
 export async function markAsRead(messageId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.patch(`/messages/${messageId}`, { isRead: true }),
-		{ success: true, message: 'Message marked as read' }
-	);
+	return mutationWithDemoFallback(() => api.patch(`/messages/${messageId}`, { isRead: true }), {
+		success: true,
+		message: 'Message marked as read'
+	});
 }
 
 /** Mark message as unread */
 export async function markAsUnread(messageId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.patch(`/messages/${messageId}`, { isRead: false }),
-		{ success: true, message: 'Message marked as unread' }
-	);
+	return mutationWithDemoFallback(() => api.patch(`/messages/${messageId}`, { isRead: false }), {
+		success: true,
+		message: 'Message marked as unread'
+	});
 }
 
 /** Mark multiple messages as read */
 export async function markMultipleAsRead(messageIds: string[]): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post('/messages/mark-read', { messageIds }),
-		{ success: true, message: `${messageIds.length} messages marked as read` }
-	);
+	return mutationWithDemoFallback(() => api.post('/messages/mark-read', { messageIds }), {
+		success: true,
+		message: `${messageIds.length} messages marked as read`
+	});
 }
 
 /** Move message to a different bucket */
@@ -91,10 +95,10 @@ export async function moveMessage(
 	bucket: StorageBucket,
 	tags?: OverlayTag[]
 ): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post(`/messages/${messageId}/move`, { bucket, tags }),
-		{ success: true, message: `Message moved to ${bucket}` }
-	);
+	return mutationWithDemoFallback(() => api.post(`/messages/${messageId}/move`, { bucket, tags }), {
+		success: true,
+		message: `Message moved to ${bucket}`
+	});
 }
 
 /** Move multiple messages to a bucket */
@@ -102,78 +106,79 @@ export async function moveMultipleMessages(
 	messageIds: string[],
 	bucket: StorageBucket
 ): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post('/messages/move', { messageIds, bucket }),
-		{ success: true, message: `${messageIds.length} messages moved` }
-	);
+	return mutationWithDemoFallback(() => api.post('/messages/move', { messageIds, bucket }), {
+		success: true,
+		message: `${messageIds.length} messages moved`
+	});
 }
 
 /** Archive a message */
 export async function archiveMessage(messageId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post(`/messages/${messageId}/archive`),
-		{ success: true, message: 'Message archived' }
-	);
+	return mutationWithDemoFallback(() => api.post(`/messages/${messageId}/archive`), {
+		success: true,
+		message: 'Message archived'
+	});
 }
 
 /** Archive multiple messages */
 export async function archiveMultipleMessages(messageIds: string[]): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post('/messages/archive', { messageIds }),
-		{ success: true, message: `${messageIds.length} messages archived` }
-	);
+	return mutationWithDemoFallback(() => api.post('/messages/archive', { messageIds }), {
+		success: true,
+		message: `${messageIds.length} messages archived`
+	});
 }
 
 /** Delete a message (move to Deleted Items - soft delete) */
 export async function deleteMessage(messageId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.delete(`/messages/${messageId}`),
-		{ success: true, message: 'Message deleted' }
-	);
+	return mutationWithDemoFallback(() => api.delete(`/messages/${messageId}`), {
+		success: true,
+		message: 'Message deleted'
+	});
 }
 
 /** Delete multiple messages */
 export async function deleteMultipleMessages(messageIds: string[]): Promise<SuccessResponse> {
 	return mutationWithDemoFallback(
-		() => api.post('/messages/batch', { 
-			message_ids: messageIds, 
-			action: 'delete' 
-		}),
+		() =>
+			api.post('/messages/batch', {
+				message_ids: messageIds,
+				action: 'delete'
+			}),
 		{ success: true, message: `${messageIds.length} messages deleted` }
 	);
 }
 
 /** Update message tags */
-export async function updateTags(
-	messageId: string,
-	tags: OverlayTag[]
-): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.patch(`/messages/${messageId}/tags`, { tags }),
-		{ success: true, message: 'Tags updated' }
-	);
+export async function updateTags(messageId: string, tags: OverlayTag[]): Promise<SuccessResponse> {
+	return mutationWithDemoFallback(() => api.patch(`/messages/${messageId}/tags`, { tags }), {
+		success: true,
+		message: 'Tags updated'
+	});
 }
 
 /** Add a tag to message */
 export async function addTag(messageId: string, tag: OverlayTag): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.post(`/messages/${messageId}/tags`, { tag }),
-		{ success: true, message: `Tag '${tag}' added` }
-	);
+	return mutationWithDemoFallback(() => api.post(`/messages/${messageId}/tags`, { tag }), {
+		success: true,
+		message: `Tag '${tag}' added`
+	});
 }
 
 /** Remove a tag from message */
 export async function removeTag(messageId: string, tag: OverlayTag): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.delete(`/messages/${messageId}/tags/${tag}`),
-		{ success: true, message: `Tag '${tag}' removed` }
-	);
+	return mutationWithDemoFallback(() => api.delete(`/messages/${messageId}/tags/${tag}`), {
+		success: true,
+		message: `Tag '${tag}' removed`
+	});
 }
 
 /** Flag/unflag a message */
 export async function toggleFlag(messageId: string, flagged: boolean): Promise<SuccessResponse> {
 	return mutationWithDemoFallback(
-		() => api.patch(`/messages/${messageId}`, { flag: { flagStatus: flagged ? 'flagged' : 'notFlagged' } }),
+		() =>
+			api.patch(`/messages/${messageId}`, {
+				flag: { flagStatus: flagged ? 'flagged' : 'notFlagged' }
+			}),
 		{ success: true, message: flagged ? 'Message flagged' : 'Flag removed' }
 	);
 }
@@ -182,23 +187,18 @@ export async function toggleFlag(messageId: string, flagged: boolean): Promise<S
 export async function getConversation(conversationId: string): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get(`/messages/conversation/${conversationId}`),
-		() => demoEmails.filter(e => e.thread_id === conversationId).length > 0
-			? demoEmails.filter(e => e.thread_id === conversationId)
-			: [demoEmails[0]] // Return at least one message
+		() =>
+			demoEmails.filter((e) => e.thread_id === conversationId).length > 0
+				? demoEmails.filter((e) => e.thread_id === conversationId)
+				: [demoEmails[0]] // Return at least one message
 	);
 }
 
 /** Attachment type */
-export interface Attachment {
-	id: string;
-	name: string;
-	contentType: string;
-	size: number;
-	isInline: boolean;
-}
+export type Attachment = EmailAttachment;
 
 /** Get attachments for a message */
-export async function getAttachments(messageId: string): Promise<Attachment[]> {
+export async function getAttachments(messageId: string): Promise<EmailAttachment[]> {
 	return apiWithDemoFallback(
 		() => api.get(`/messages/${messageId}/attachments`),
 		() => [] // Demo mode returns no attachments

@@ -19,10 +19,12 @@
 	let isExpanded = defaultExpanded;
 
 	// Tag configuration with display info and reason generation
-	const tagConfig: Partial<Record<
-		OverlayTag,
-		{ label: string; variant: 'urgent' | 'action' | 'fyi' | 'waiting' | 'default'; icon: string }
-	>> = {
+	const tagConfig: Partial<
+		Record<
+			OverlayTag,
+			{ label: string; variant: 'urgent' | 'action' | 'fyi' | 'waiting' | 'default'; icon: string }
+		>
+	> = {
 		urgent: { label: 'Urgent', variant: 'urgent', icon: 'AlertTriangle' },
 		action_required: { label: 'Action', variant: 'action', icon: 'Target' },
 		waiting_on: { label: 'Waiting', variant: 'waiting', icon: 'Clock' },
@@ -79,9 +81,11 @@
 		}
 	}
 
+	const fallbackConfig = { label: 'Tag', variant: 'default' as const, icon: 'Tag' };
+
 	$: tagDetails = overlayTags.map((tag) => ({
 		tag,
-		config: tagConfig[tag],
+		config: tagConfig[tag] ?? fallbackConfig,
 		reason: getTagReason(tag, signals)
 	}));
 </script>

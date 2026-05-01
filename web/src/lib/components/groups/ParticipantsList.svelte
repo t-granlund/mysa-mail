@@ -10,8 +10,10 @@
 	let showAll = false;
 
 	function getInitial(participant: EmailAddress | GroupParticipant): string {
-		const name = ('name' in participant && participant.name) || 
-			('address' in participant ? participant.address : participant.email) || 'U';
+		const name =
+			('name' in participant && participant.name) ||
+			('address' in participant ? participant.address : participant.email) ||
+			'U';
 		return name.charAt(0).toUpperCase();
 	}
 
@@ -65,7 +67,7 @@
 					class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium
 						   bg-bg-tertiary text-text-secondary ring-2 ring-bg-primary
 						   hover:bg-bg-secondary transition-colors"
-					on:click={() => showAll = true}
+					on:click={() => (showAll = true)}
 					title="Show {hiddenCount} more participants"
 				>
 					+{hiddenCount}
@@ -120,7 +122,7 @@
 			<li>
 				<button
 					class="w-full text-sm text-accent-blue hover:underline text-left py-2"
-					on:click={() => showAll = true}
+					on:click={() => (showAll = true)}
 				>
 					Show {hiddenCount} more participant{hiddenCount !== 1 ? 's' : ''}...
 				</button>
@@ -129,7 +131,7 @@
 			<li>
 				<button
 					class="w-full text-sm text-text-muted hover:text-accent-blue text-left py-2"
-					on:click={() => showAll = false}
+					on:click={() => (showAll = false)}
 				>
 					Show less
 				</button>

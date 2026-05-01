@@ -25,7 +25,7 @@
 	function startCountdown(ms: number) {
 		stopCountdown();
 		countdown = Math.ceil(ms / 1000);
-		
+
 		countdownTimer = setInterval(() => {
 			if (countdown !== null && countdown > 0) {
 				countdown--;
@@ -55,7 +55,11 @@
 	<div class="flex items-center gap-2 text-sm text-orange-600 dark:text-orange-400">
 		<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
 			<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-			<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+			<path
+				class="opacity-75"
+				fill="currentColor"
+				d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+			/>
 		</svg>
 		<span>
 			Retrying ({state.attempt}/{state.maxAttempts})
@@ -66,22 +70,33 @@
 	</div>
 {:else}
 	<!-- Full retry display -->
-	<div class="rounded-lg border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20 p-4">
+	<div
+		class="rounded-lg border border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-900/20 p-4"
+	>
 		<div class="flex items-start gap-3">
 			<!-- Spinning retry icon -->
 			<div class="flex-shrink-0">
 				<svg class="w-6 h-6 text-orange-500 animate-spin" viewBox="0 0 24 24" fill="none">
-					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+					<circle
+						class="opacity-25"
+						cx="12"
+						cy="12"
+						r="10"
+						stroke="currentColor"
+						stroke-width="4"
+					/>
+					<path
+						class="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+					/>
 				</svg>
 			</div>
 
 			<!-- Content -->
 			<div class="flex-1">
-				<h4 class="font-medium text-text-primary dark:text-dark-text-primary">
-					Retrying...
-				</h4>
-				
+				<h4 class="font-medium text-text-primary dark:text-dark-text-primary">Retrying...</h4>
+
 				<p class="text-sm text-text-secondary dark:text-dark-text-muted mt-1">
 					Attempt {state.attempt} of {state.maxAttempts}
 					{#if countdown !== null}

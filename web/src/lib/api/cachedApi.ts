@@ -134,10 +134,9 @@ export const exportRules = rulesApi.exportRules;
 export async function getMessages(
 	params?: Parameters<typeof messagesApi.getMessages>[0]
 ): Promise<PaginatedResponse<ClassifiedMessage>> {
-	const cacheKey = cacheKeys.bucketMessages(
-		params?.bucket ?? 'all',
-		params?.page ?? 1
-	) + `:${JSON.stringify(params ?? {})}`;
+	const cacheKey =
+		cacheKeys.bucketMessages(params?.bucket ?? 'all', params?.page ?? 1) +
+		`:${JSON.stringify(params ?? {})}`;
 
 	const cached = apiCache.get(cacheKey) as PaginatedResponse<ClassifiedMessage> | undefined;
 	if (cached !== undefined) return cached;
@@ -163,7 +162,11 @@ export async function markAsRead(messageId: string) {
 	return result;
 }
 
-export async function moveMessage(messageId: string, bucket: StorageBucket, tags?: Parameters<typeof messagesApi.moveMessage>[2]) {
+export async function moveMessage(
+	messageId: string,
+	bucket: StorageBucket,
+	tags?: Parameters<typeof messagesApi.moveMessage>[2]
+) {
 	const result = await messagesApi.moveMessage(messageId, bucket, tags);
 	apiCache.invalidate('buckets:*');
 	apiCache.delete(cacheKeys.message(messageId));
@@ -193,7 +196,9 @@ export const getConversation = messagesApi.getConversation;
 // Groups API - Cached
 // ============================================
 
-export async function getGroups(params?: Parameters<typeof groupsApi.getGroups>[0]): Promise<PaginatedResponse<EmailGroup>> {
+export async function getGroups(
+	params?: Parameters<typeof groupsApi.getGroups>[0]
+): Promise<PaginatedResponse<EmailGroup>> {
 	const cacheKey = `groups:list:${JSON.stringify(params ?? {})}`;
 	const cached = apiCache.get(cacheKey) as PaginatedResponse<EmailGroup> | undefined;
 	if (cached !== undefined) return cached;
@@ -256,7 +261,9 @@ export const getSearchSuggestions = searchApi.getSearchSuggestions;
 // Subscriptions API - Cached
 // ============================================
 
-export async function getSubscriptions(params?: Parameters<typeof subscriptionsApi.getSubscriptions>[0]) {
+export async function getSubscriptions(
+	params?: Parameters<typeof subscriptionsApi.getSubscriptions>[0]
+) {
 	const cacheKey = `subscriptions:list:${JSON.stringify(params ?? {})}`;
 	const cached = apiCache.get(cacheKey);
 	if (cached !== undefined) return cached;
@@ -300,12 +307,18 @@ export function invalidateAll(): void {
 }
 
 /** Invalidate specific cache category */
-export function invalidateCategory(category: 'buckets' | 'rules' | 'messages' | 'groups' | 'search' | 'subscriptions'): void {
+export function invalidateCategory(
+	category: 'buckets' | 'rules' | 'messages' | 'groups' | 'search' | 'subscriptions'
+): void {
 	apiCache.invalidate(`${category}:*`);
 }
 
 /** Force refresh specific data */
-export async function forceRefresh<T>(key: string, fetcher: () => Promise<T>, ttl: number): Promise<T> {
+export async function forceRefresh<T>(
+	key: string,
+	fetcher: () => Promise<T>,
+	ttl: number
+): Promise<T> {
 	apiCache.delete(key);
 	const result = await fetcher();
 	apiCache.set(key, result, ttl);

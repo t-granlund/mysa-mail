@@ -9,47 +9,36 @@ import {
 	demoWeeklySummary,
 	demoEmails
 } from '../demoData';
-import type {
-	DailyBrief,
-	BucketSummary,
-	StorageBucket,
-	ClassifiedMessage
-} from '$lib/types/api';
+import type { DailyBrief, BucketSummary, StorageBucket, ClassifiedMessage } from '$lib/types/api';
 
 /** Get today's daily brief */
 export async function getDailyBrief(): Promise<DailyBrief> {
-	return apiWithDemoFallback(
-		() => api.get('/brief/today'),
-		demoDailyBrief
-	);
+	return apiWithDemoFallback(() => api.get('/brief/today'), demoDailyBrief);
 }
 
 /** Get brief for a specific date */
 export async function getBriefForDate(date: string): Promise<DailyBrief> {
-	return apiWithDemoFallback(
-		() => api.get(`/brief/${date}`),
-		{ ...demoDailyBrief, date }
-	);
+	return apiWithDemoFallback(() => api.get(`/brief/${date}`), { ...demoDailyBrief, date });
 }
 
 /** Get bucket summary for all buckets */
 export async function getAllBucketSummaries(): Promise<BucketSummary[]> {
-	return apiWithDemoFallback(
-		() => api.get('/brief/buckets'),
-		getAllDemoBucketSummaries
-	);
+	return apiWithDemoFallback(() => api.get('/brief/buckets'), getAllDemoBucketSummaries);
 }
 
 /** Get summary for a specific bucket */
 export async function getBucketSummary(bucket: StorageBucket): Promise<BucketSummary> {
 	return apiWithDemoFallback(
 		() => api.get(`/brief/buckets/${bucket}`),
-		() => getDemoBucketSummary(bucket) ?? {
-			bucket,
-			name: bucket,
-			count: 0,
-			unread: 0
-		}
+		() =>
+			getDemoBucketSummary(bucket) ?? {
+				bucket,
+				name: bucket,
+				count: 0,
+				totalCount: 0,
+				unread: 0,
+				unreadCount: 0
+			}
 	);
 }
 
@@ -57,7 +46,10 @@ export async function getBucketSummary(bucket: StorageBucket): Promise<BucketSum
 export async function getUrgentMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/urgent', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification?.overlayTags.includes('urgent')).slice(0, limit ?? 10)
+		() =>
+			demoEmails
+				.filter((e) => e.classification?.overlayTags.includes('urgent'))
+				.slice(0, limit ?? 10)
 	);
 }
 
@@ -65,7 +57,10 @@ export async function getUrgentMessages(limit?: number): Promise<ClassifiedMessa
 export async function getActionRequiredMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/action-required', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification?.overlayTags.includes('action_required')).slice(0, limit ?? 10)
+		() =>
+			demoEmails
+				.filter((e) => e.classification?.overlayTags.includes('action_required'))
+				.slice(0, limit ?? 10)
 	);
 }
 
@@ -73,24 +68,21 @@ export async function getActionRequiredMessages(limit?: number): Promise<Classif
 export async function getWaitingOnMessages(limit?: number): Promise<ClassifiedMessage[]> {
 	return apiWithDemoFallback(
 		() => api.get('/brief/waiting-on', { params: { limit: limit ?? 10 } }),
-		() => demoEmails.filter(e => e.classification?.overlayTags.includes('waiting_on')).slice(0, limit ?? 10)
+		() =>
+			demoEmails
+				.filter((e) => e.classification?.overlayTags.includes('waiting_on'))
+				.slice(0, limit ?? 10)
 	);
 }
 
 /** Get unread count by bucket */
 export async function getUnreadCounts(): Promise<Record<StorageBucket, number>> {
-	return apiWithDemoFallback(
-		() => api.get('/brief/unread-counts'),
-		demoUnreadCounts
-	);
+	return apiWithDemoFallback(() => api.get('/brief/unread-counts'), demoUnreadCounts);
 }
 
 /** Get recent activity/insights */
 export async function getInsights(): Promise<string[]> {
-	return apiWithDemoFallback(
-		() => api.get('/brief/insights'),
-		demoInsights
-	);
+	return apiWithDemoFallback(() => api.get('/brief/insights'), demoInsights);
 }
 
 /** Get weekly summary */
@@ -101,8 +93,5 @@ export async function getWeeklySummary(): Promise<{
 	busiestDay: string;
 	averageDailyCount: number;
 }> {
-	return apiWithDemoFallback(
-		() => api.get('/brief/weekly'),
-		demoWeeklySummary
-	);
+	return apiWithDemoFallback(() => api.get('/brief/weekly'), demoWeeklySummary);
 }

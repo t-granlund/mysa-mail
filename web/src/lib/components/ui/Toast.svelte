@@ -77,7 +77,8 @@
 		},
 		undo: {
 			icon: '↩',
-			iconBg: 'bg-bg-tertiary dark:bg-dark-surface-tertiary text-text-secondary dark:text-dark-text-secondary',
+			iconBg:
+				'bg-bg-tertiary dark:bg-dark-surface-tertiary text-text-secondary dark:text-dark-text-secondary',
 			borderColor: 'border-l-bg-tertiary dark:border-l-dark-border',
 			progressColor: 'bg-text-secondary dark:bg-dark-text-secondary',
 			ariaLive: 'polite',
@@ -238,7 +239,9 @@
 
 		<!-- Progress Bar -->
 		{#if duration > 0}
-			<div class="absolute bottom-0 left-0 right-0 h-1 bg-bg-tertiary dark:bg-dark-surface-tertiary">
+			<div
+				class="absolute bottom-0 left-0 right-0 h-1 bg-bg-tertiary dark:bg-dark-surface-tertiary"
+			>
 				<div
 					class="h-full {config.progressColor} transition-all duration-50 ease-linear"
 					style="width: {progress}%"

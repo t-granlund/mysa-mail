@@ -36,9 +36,12 @@
 
 	$: message = item?.message;
 	$: classification = message?.classification;
-	$: sender = message?.from?.emailAddress?.name || message?.from?.emailAddress?.address || 'Unknown';
+	$: sender =
+		message?.from?.emailAddress?.name || message?.from?.emailAddress?.address || 'Unknown';
 	$: senderEmail = message?.from?.emailAddress?.address || '';
-	$: toRecipients = message?.toRecipients?.map(r => r.emailAddress?.name || r.emailAddress?.address).join(', ') || '';
+	$: toRecipients =
+		message?.toRecipients?.map((r) => r.emailAddress?.name || r.emailAddress?.address).join(', ') ||
+		'';
 	$: timeAgo = message ? formatRelativeTime(new Date(message.receivedDateTime)) : '';
 	$: alternatives = item?.alternativeBuckets || [];
 
@@ -60,7 +63,11 @@
 	}
 </script>
 
-<aside class="w-96 border-l border-bg-tertiary dark:border-dark-border bg-white dark:bg-dark-surface-secondary flex flex-col h-full overflow-hidden">
+<aside
+	class="border-l border-bg-tertiary dark:border-dark-border bg-white dark:bg-dark-surface-secondary flex flex-col h-full overflow-hidden {isMobile
+		? 'w-full'
+		: 'w-96'}"
+>
 	{#if !item}
 		<div class="flex-1 flex items-center justify-center p-8">
 			<div class="text-center text-text-muted">
@@ -112,7 +119,10 @@
 					</div>
 				{/if}
 
-				<a href="/messages/{message?.id}" class="inline-block mt-3 text-sm text-accent-blue hover:underline">
+				<a
+					href="/messages/{message?.id}"
+					class="inline-block mt-3 text-sm text-accent-blue hover:underline"
+				>
 					View full email →
 				</a>
 			</div>
@@ -141,7 +151,14 @@
 					{#if classification.overlayTags?.length > 0}
 						<div class="flex flex-wrap gap-1">
 							{#each classification.overlayTags as tag}
-								<Badge variant={tag === 'urgent' ? 'urgent' : tag === 'action_required' ? 'action' : 'fyi'} size="sm">
+								<Badge
+									variant={tag === 'urgent'
+										? 'urgent'
+										: tag === 'action_required'
+											? 'action'
+											: 'fyi'}
+									size="sm"
+								>
 									{tag.replace(/_/g, ' ')}
 								</Badge>
 							{/each}
@@ -172,8 +189,18 @@
 								</span>
 								<div class="flex items-center gap-2">
 									<span class="text-xs text-text-muted">{alt.confidence}%</span>
-									<svg class="w-4 h-4 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+									<svg
+										class="w-4 h-4 text-text-muted"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+									>
+										<path
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											stroke-width="2"
+											d="M9 5l7 7-7 7"
+										/>
 									</svg>
 								</div>
 							</button>

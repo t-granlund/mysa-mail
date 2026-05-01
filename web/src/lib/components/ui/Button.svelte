@@ -20,10 +20,14 @@
 	// accent-blue maps to nordic-sage-500 (#6a8a79) - visible green
 	// accent-red maps to ember-coral-600 (#c14d35) - visible red
 	const variantClasses: Record<Variant, string> = {
-		primary: 'bg-nordic-sage-500 text-white hover:bg-nordic-sage-600 active:bg-nordic-sage-700 dark:bg-nordic-sage-500 dark:hover:bg-nordic-sage-400',
-		secondary: 'bg-paper-cream-200 dark:bg-spruce-deep-800 text-spruce-deep dark:text-paper-cream hover:bg-paper-cream-300 dark:hover:bg-spruce-deep-700 border border-paper-cream-400 dark:border-spruce-deep-600',
-		ghost: 'bg-transparent text-spruce-deep-700 dark:text-spruce-deep-300 hover:bg-paper-cream-200 dark:hover:bg-spruce-deep-800 hover:text-spruce-deep dark:hover:text-paper-cream',
-		danger: 'bg-ember-coral-600 text-white hover:bg-ember-coral-700 active:bg-ember-coral-800 dark:bg-ember-coral-600 dark:hover:bg-ember-coral-500'
+		primary:
+			'bg-nordic-sage-500 text-white hover:bg-nordic-sage-600 active:bg-nordic-sage-700 dark:bg-nordic-sage-500 dark:hover:bg-nordic-sage-400',
+		secondary:
+			'bg-paper-cream-200 dark:bg-spruce-deep-800 text-spruce-deep dark:text-paper-cream hover:bg-paper-cream-300 dark:hover:bg-spruce-deep-700 border border-paper-cream-400 dark:border-spruce-deep-600',
+		ghost:
+			'bg-transparent text-spruce-deep-700 dark:text-spruce-deep-300 hover:bg-paper-cream-200 dark:hover:bg-spruce-deep-800 hover:text-spruce-deep dark:hover:text-paper-cream',
+		danger:
+			'bg-ember-coral-600 text-white hover:bg-ember-coral-700 active:bg-ember-coral-800 dark:bg-ember-coral-600 dark:hover:bg-ember-coral-500'
 	};
 
 	// Minimum 44px touch target for mobile accessibility
@@ -62,14 +66,7 @@
 			viewBox="0 0 24 24"
 			aria-hidden="true"
 		>
-			<circle
-				class="opacity-25"
-				cx="12"
-				cy="12"
-				r="10"
-				stroke="currentColor"
-				stroke-width="4"
-			/>
+			<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
 			<path
 				class="opacity-75"
 				fill="currentColor"

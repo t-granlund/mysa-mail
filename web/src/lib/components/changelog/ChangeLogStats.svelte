@@ -40,7 +40,9 @@
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
 	{#each stats as stat (stat.label)}
-		<div class="bg-white dark:bg-dark-surface-secondary rounded-xl border border-bg-tertiary dark:border-dark-border shadow-soft dark:shadow-dark-soft p-4">
+		<div
+			class="bg-white dark:bg-dark-surface-secondary rounded-xl border border-bg-tertiary dark:border-dark-border shadow-soft dark:shadow-dark-soft p-4"
+		>
 			<div class="flex items-center gap-2 mb-1">
 				<Icon name={stat.icon} size={18} />
 				<span class="text-2xl font-bold {stat.color}">{stat.value}</span>

@@ -23,12 +23,7 @@
 </script>
 
 {#if $isDemoMode && !dismissed}
-	<div
-		class="demo-banner"
-		transition:slide={{ duration: 200 }}
-		role="status"
-		aria-live="polite"
-	>
+	<div class="demo-banner" transition:slide={{ duration: 200 }} role="status" aria-live="polite">
 		<div class="banner-content">
 			<div class="banner-icon">
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,21 +38,23 @@
 			<div class="banner-text">
 				<span class="banner-title">Exploration Mode</span>
 				<span class="banner-message">
-					Take a peaceful tour with sample data. {$demoModeReason || 'Connect your account when ready.'}
+					Take a peaceful tour with sample data. {$demoModeReason ||
+						'Connect your account when ready.'}
 				</span>
 			</div>
 		</div>
 
 		<div class="banner-actions">
-			<button
-				class="reconnect-btn"
-				on:click={handleReconnect}
-				disabled={isReconnecting}
-			>
+			<button class="reconnect-btn" on:click={handleReconnect} disabled={isReconnecting}>
 				{#if isReconnecting}
 					<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-						<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"
+						></circle>
+						<path
+							class="opacity-75"
+							fill="currentColor"
+							d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+						></path>
 					</svg>
 					Connecting...
 				{:else}
@@ -65,13 +62,14 @@
 				{/if}
 			</button>
 
-			<button
-				class="dismiss-btn"
-				on:click={handleDismiss}
-				aria-label="Dismiss banner"
-			>
+			<button class="dismiss-btn" on:click={handleDismiss} aria-label="Dismiss banner">
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		</div>

@@ -12,11 +12,7 @@ const config = {
 	preprocess: vitePreprocess(),
 
 	kit: {
-		adapter: isVercel 
-			? adapterVercel() 
-			: isDocker 
-				? adapterNode({ out: 'build' }) 
-				: adapterAuto(),
+		adapter: isVercel ? adapterVercel() : isDocker ? adapterNode({ out: 'build' }) : adapterAuto(),
 		alias: {
 			$lib: './src/lib',
 			$components: './src/lib/components',

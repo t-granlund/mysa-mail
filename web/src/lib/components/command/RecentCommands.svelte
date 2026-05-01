@@ -27,14 +27,11 @@
 			<span class="header-icon">⏱️</span>
 			<span class="header-title">Recent</span>
 		</div>
-		
+
 		<div class="items">
 			{#each $recentCommands as command, localIndex (command.id)}
 				{@const globalIndex = startIndex + localIndex}
-				<div 
-					class="item-wrapper"
-					in:fly={{ y: 4, duration: 100, delay: localIndex * 25 }}
-				>
+				<div class="item-wrapper" in:fly={{ y: 4, duration: 100, delay: localIndex * 25 }}>
 					<CommandItem
 						{command}
 						isSelected={selectedIndex === globalIndex}

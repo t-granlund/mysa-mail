@@ -372,35 +372,40 @@ Copy-paste into the PR description for each phase.
 - [ ] `dbos-cloud app deploy mysa-mail` succeeds
 - [ ] Deployed `/health` returns 200
 
-### Phase 2 ☐
-- [ ] `ApprovalRecord` model + migration
-- [ ] `ApprovalWorkflow.run()` as `@DBOS.workflow`
-- [ ] `create_approval` uses `DBOS.start_workflow`
-- [ ] `approve` / `reject` / `cancel` use `DBOS.send`
-- [ ] Restart-durability integration test added
-- [ ] All existing approval tests still pass
-- [ ] Conductor dashboard shows live approvals
+### Phase 2 ✅ (DB-backed durability, lazy-expiry + DBOS sleep watcher)
+- [x] `PendingApprovalDB` table reused (already existed in `storage/database.py`)
+- [x] `ApprovalWorkflow` rewritten as DB-backed (in-memory dict deleted)
+- [x] `_approval_expiry_watcher` is `@DBOS.workflow` (durable `DBOS.sleep`)
+- [x] `create_approval` calls `DBOS.start_workflow` for expiry timer (best-effort, falls back to lazy expiry on read)
+- [x] DRY refactor: `approve` / `reject` / `cancel` collapsed to a shared `_review` state-machine helper
+- [x] 11 unit tests covering durability across instances, state machine, lazy expiry, filters, stats
+- [x] All existing approval tests still pass (mocked at the API surface; public contract preserved)
+- [ ] Conductor dashboard shows live approvals — pending DBOS Cloud deploy (Phase 5 cutover)
 
-### Phase 3 ☐
-- [ ] `SubscriptionCardRecord` model + migration
-- [ ] All `SubscriptionManager` mutations are `@DBOS.transaction`
-- [ ] `unsubscribe` is its own workflow with retries
-- [ ] Integration test: restart mid-unsubscribe resumes
+*Design note:* the plan called for `DBOS.recv`/`DBOS.send` for human-in-loop. We instead chose **DB-as-source-of-truth + DBOS sleep timer for expiry only**. Same durability win, no signalling complexity, and the API still works in dev where DBOS isn't launched.
 
-### Phase 4 ☐
-- [ ] `ClassificationOrchestrator.classify` is `@DBOS.workflow`
-- [ ] Each signal detector is `@DBOS.step`
-- [ ] Idempotency audit of `graph_client.py` methods complete
+### Phase 3 ✅ (SubscriptionManager DB-backed)
+- [x] `SubscriptionCardDB` schema extended with `payload` JSON column (full Pydantic model in one place; indexed columns kept as projections for query performance)
+- [x] `SubscriptionManager` rewritten as DB-backed (in-memory `_cards` dict + `_cards_by_sender` index deleted)
+- [x] DRY refactor: keep / unsubscribe / block collapsed onto a shared `_transition` helper
+- [x] 9 unit tests covering durability across instances, state machine, case-insensitive lookups, filters
+- [ ] `unsubscribe` is its own workflow with HTTP retries — *deferred:* current `unsubscribe()` is local-status only; the click-list-unsubscribe HTTP step doesn't exist yet (TODO noted in code)
+
+### Phase 4 🟡 (Steps decorated; orchestrator workflow deferred)
+- [x] All 5 signal detectors (`ActionabilitySignal`, `AutomationSignal`, `DomainSignal`, `ReceiptSignal`, `SubscriptionSignal`) are `@DBOS.step` — auto-retry + memoization when called inside a workflow; transparent passthrough otherwise
+- [ ] `ClassificationOrchestrator.classify` is `@DBOS.workflow` — *deferred:* would require launching DBOS in every test (`@DBOS.workflow` raises if invoked without launch). Punted to a follow-up PR that wires SQLite system-DB launch into the test fixtures.
+- [ ] Batch-triage handler in `triage.py` is `@DBOS.workflow` — *deferred:* same constraint. Note: current handler builds a `ChangeSet` but does not yet apply it to Graph, so retry semantics aren't load-bearing today.
+- [ ] Idempotency audit of `graph_client.py` methods
 - [ ] Graph `idempotency-key` headers added where needed
-- [ ] Batch-triage handler in `triage.py` is `@DBOS.workflow`
 - [ ] 1000-email batch with mid-flight kill resumes cleanly
 
-### Phase 5 ☐
-- [ ] `@DBOS.scheduled` daily brief
-- [ ] `@DBOS.scheduled` nightly engagement rescore
-- [ ] Expired-approval cleanup logic deleted (redundant with Phase 2)
-- [ ] Conductor API key set in DBOS Cloud
-- [ ] First production batch observed live in Conductor
+### Phase 5 🟡 (Scaffolding wired; daily-brief activation pending auth refactor)
+- [x] `mysa_mail/workflows/scheduled.py` module created and side-effect-imported in `main.py` so DBOS sees the registrations at launch
+- [x] `@DBOS.scheduled("0 3 * * *") rescore_subscription_engagement` — fully implemented, walks every card and re-computes `engagement_score` via the pure `compute_engagement_score(card)` function (idempotent, skips no-op writes)
+- [x] `@DBOS.scheduled("0 7 * * *") generate_daily_briefs` — stub workflow logs a tick; activation requires service-principal auth (currently each user's Bearer token drives the brief), which is out of scope for the DBOS migration itself
+- [x] Expired-approval cleanup is now redundant with Phase 2's durable expiry watcher (no separate code path to delete)
+- [ ] Conductor API key set in DBOS Cloud — *requires production deploy*
+- [ ] First production batch observed live in Conductor — *requires production deploy*
 
 ---
 

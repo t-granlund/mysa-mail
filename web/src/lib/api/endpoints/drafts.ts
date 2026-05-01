@@ -1,6 +1,6 @@
 /**
  * Drafts API Endpoints
- * 
+ *
  * Handles draft creation, updating, and sending with safety controls.
  * Supports new composition, reply, reply-all, and forward.
  */
@@ -111,13 +111,19 @@ function createDemoDraft(request: CreateDraftRequest): Draft {
 		subject: request.subject,
 		bodyPreview: request.body.slice(0, 200),
 		bodyType: request.bodyType || 'html',
-		toRecipients: request.toRecipients.map(r => ({ email: r.email, name: r.name || r.email })),
-		ccRecipients: (request.ccRecipients || []).map(r => ({ email: r.email, name: r.name || r.email })),
-		bccRecipients: (request.bccRecipients || []).map(r => ({ email: r.email, name: r.name || r.email })),
+		toRecipients: request.toRecipients.map((r) => ({ email: r.email, name: r.name || r.email })),
+		ccRecipients: (request.ccRecipients || []).map((r) => ({
+			email: r.email,
+			name: r.name || r.email
+		})),
+		bccRecipients: (request.bccRecipients || []).map((r) => ({
+			email: r.email,
+			name: r.name || r.email
+		})),
 		importance: request.importance || 'normal',
 		hasAttachments: false,
 		createdAt: new Date().toISOString(),
-		modifiedAt: new Date().toISOString(),
+		modifiedAt: new Date().toISOString()
 	};
 	demoDrafts.push(draft);
 	return draft;
@@ -133,12 +139,13 @@ export async function listDrafts(params?: {
 	skip?: number;
 }): Promise<DraftListResponse> {
 	return apiWithDemoFallback(
-		() => api.get('/drafts', {
-			params: {
-				limit: params?.limit ?? 25,
-				skip: params?.skip ?? 0,
-			}
-		}),
+		() =>
+			api.get('/drafts', {
+				params: {
+					limit: params?.limit ?? 25,
+					skip: params?.skip ?? 0
+				}
+			}),
 		() => ({ drafts: demoDrafts, total: demoDrafts.length })
 	);
 }
@@ -148,7 +155,7 @@ export async function getDraft(draftId: string): Promise<Draft> {
 	return apiWithDemoFallback(
 		() => api.get(`/drafts/${draftId}`),
 		() => {
-			const draft = demoDrafts.find(d => d.id === draftId);
+			const draft = demoDrafts.find((d) => d.id === draftId);
 			if (!draft) throw new Error('Draft not found');
 			return draft;
 		}
@@ -167,7 +174,7 @@ export async function createDraft(request: CreateDraftRequest): Promise<Draft> {
 		to_recipients: request.toRecipients,
 		cc_recipients: request.ccRecipients || [],
 		bcc_recipients: request.bccRecipients || [],
-		importance: request.importance || 'normal',
+		importance: request.importance || 'normal'
 	};
 
 	return apiWithDemoFallback(
@@ -179,7 +186,7 @@ export async function createDraft(request: CreateDraftRequest): Promise<Draft> {
 /** Update an existing draft */
 export async function updateDraft(draftId: string, request: UpdateDraftRequest): Promise<Draft> {
 	const payload: Record<string, unknown> = {};
-	
+
 	if (request.subject !== undefined) payload.subject = request.subject;
 	if (request.body !== undefined) payload.body = request.body;
 	if (request.bodyType !== undefined) payload.body_type = request.bodyType;
@@ -191,17 +198,20 @@ export async function updateDraft(draftId: string, request: UpdateDraftRequest):
 	return apiWithDemoFallback(
 		() => api.patch(`/drafts/${draftId}`, payload),
 		() => {
-			const index = demoDrafts.findIndex(d => d.id === draftId);
+			const index = demoDrafts.findIndex((d) => d.id === draftId);
 			if (index === -1) throw new Error('Draft not found');
-			
+
 			const draft = demoDrafts[index];
 			if (request.subject !== undefined) draft.subject = request.subject;
 			if (request.body !== undefined) draft.bodyPreview = request.body.slice(0, 200);
 			if (request.toRecipients !== undefined) {
-				draft.toRecipients = request.toRecipients.map(r => ({ email: r.email, name: r.name || r.email }));
+				draft.toRecipients = request.toRecipients.map((r) => ({
+					email: r.email,
+					name: r.name || r.email
+				}));
 			}
 			draft.modifiedAt = new Date().toISOString();
-			
+
 			return draft;
 		}
 	);
@@ -209,22 +219,22 @@ export async function updateDraft(draftId: string, request: UpdateDraftRequest):
 
 /** Delete a draft */
 export async function deleteDraft(draftId: string): Promise<SuccessResponse> {
-	return mutationWithDemoFallback(
-		() => api.delete(`/drafts/${draftId}`),
-		{ success: true, message: 'Draft deleted' }
-	);
+	return mutationWithDemoFallback(() => api.delete(`/drafts/${draftId}`), {
+		success: true,
+		message: 'Draft deleted'
+	});
 }
 
-/** 
+/**
  * Send a draft
- * 
+ *
  * ⚠️ SAFETY: Requires confirm=true to actually send.
  */
 export async function sendDraft(request: SendRequest): Promise<SendResponse> {
 	const payload = {
 		draft_id: request.draftId,
 		confirm: request.confirm,
-		save_to_sent: request.saveToSent ?? true,
+		save_to_sent: request.saveToSent ?? true
 	};
 
 	return apiWithDemoFallback(
@@ -235,18 +245,18 @@ export async function sendDraft(request: SendRequest): Promise<SendResponse> {
 					status: 'pending_approval' as SendStatus,
 					draftId: request.draftId,
 					requiresApproval: true,
-					error: 'Demo mode: Set confirm=true to simulate sending',
+					error: 'Demo mode: Set confirm=true to simulate sending'
 				};
 			}
-			
+
 			// Remove from demo drafts
-			demoDrafts = demoDrafts.filter(d => d.id !== request.draftId);
-			
+			demoDrafts = demoDrafts.filter((d) => d.id !== request.draftId);
+
 			return {
 				status: 'sent' as SendStatus,
 				draftId: request.draftId,
 				sentAt: new Date().toISOString(),
-				requiresApproval: false,
+				requiresApproval: false
 			};
 		}
 	);
@@ -265,7 +275,7 @@ export async function addAttachment(
 		filename: request.filename,
 		content_type: request.contentType,
 		content_bytes: request.contentBytes,
-		is_inline: request.isInline ?? false,
+		is_inline: request.isInline ?? false
 	};
 
 	return apiWithDemoFallback(
@@ -275,7 +285,7 @@ export async function addAttachment(
 			name: request.filename,
 			contentType: request.contentType,
 			size: Math.ceil(request.contentBytes.length * 0.75), // Base64 decode size estimate
-			isInline: request.isInline ?? false,
+			isInline: request.isInline ?? false
 		})
 	);
 }
@@ -289,7 +299,10 @@ export async function listAttachments(draftId: string): Promise<Attachment[]> {
 }
 
 /** Remove attachment from draft */
-export async function removeAttachment(draftId: string, attachmentId: string): Promise<SuccessResponse> {
+export async function removeAttachment(
+	draftId: string,
+	attachmentId: string
+): Promise<SuccessResponse> {
 	return mutationWithDemoFallback(
 		() => api.delete(`/drafts/${draftId}/attachments/${attachmentId}`),
 		{ success: true, message: 'Attachment removed' }
@@ -301,16 +314,13 @@ export async function removeAttachment(draftId: string, attachmentId: string): P
 // =============================================================================
 
 /** Create a reply draft from an existing message */
-export async function createReply(
-	messageId: string,
-	replyAll: boolean = false
-): Promise<Draft> {
+export async function createReply(messageId: string, replyAll: boolean = false): Promise<Draft> {
 	return createDraft({
 		draftType: replyAll ? 'reply_all' : 'reply',
 		replyToMessageId: messageId,
 		subject: '', // Will be set by Graph API based on original
 		body: '',
-		toRecipients: [], // Will be set by Graph API based on original
+		toRecipients: [] // Will be set by Graph API based on original
 	});
 }
 
@@ -321,6 +331,6 @@ export async function createForward(messageId: string): Promise<Draft> {
 		replyToMessageId: messageId,
 		subject: '', // Will be set by Graph API
 		body: '',
-		toRecipients: [],
+		toRecipients: []
 	});
 }

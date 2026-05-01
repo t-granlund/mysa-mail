@@ -55,7 +55,7 @@ const hasDevClientId = PUBLIC_AZURE_CLIENT_ID_DEV && PUBLIC_AZURE_CLIENT_ID_DEV.
 export const AUTH_CONFIG: Record<'development' | 'production', EnvironmentConfig> = {
 	development: {
 		// Use dev client ID if available, otherwise fall back to main
-		clientId: hasDevClientId ? PUBLIC_AZURE_CLIENT_ID_DEV : (PUBLIC_AZURE_CLIENT_ID || ''),
+		clientId: hasDevClientId ? PUBLIC_AZURE_CLIENT_ID_DEV : PUBLIC_AZURE_CLIENT_ID || '',
 		redirectUri: PUBLIC_REDIRECT_URI || 'http://localhost:5173',
 		postLogoutRedirectUri: (PUBLIC_REDIRECT_URI || 'http://localhost:5173') + '/login'
 	},

@@ -79,8 +79,8 @@
 					   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue focus-visible:ring-inset
 					   {tab.disabled ? 'text-text-muted dark:text-dark-text-muted cursor-not-allowed' : ''}
 					   {activeTab === tab.id
-						? 'text-accent-blue'
-						: 'text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary'}"
+					? 'text-accent-blue'
+					: 'text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary'}"
 				on:click={() => selectTab(tab)}
 				on:keydown={(e) => handleKeydown(e, index)}
 			>
@@ -93,8 +93,8 @@
 						<span
 							class="px-1.5 py-0.5 text-xs rounded-full
 								   {activeTab === tab.id
-									? 'bg-accent-blue/10 text-accent-blue'
-									: 'bg-bg-tertiary dark:bg-dark-surface-tertiary text-text-muted dark:text-dark-text-muted'}"
+								? 'bg-accent-blue/10 text-accent-blue'
+								: 'bg-bg-tertiary dark:bg-dark-surface-tertiary text-text-muted dark:text-dark-text-muted'}"
 						>
 							{tab.badge}
 						</span>
@@ -103,9 +103,7 @@
 
 				<!-- Active indicator -->
 				{#if activeTab === tab.id}
-					<span
-						class="absolute bottom-0 left-0 right-0 h-0.5 bg-accent-blue rounded-t-full"
-					></span>
+					<span class="absolute bottom-0 left-0 right-0 h-0.5 bg-accent-blue rounded-t-full"></span>
 				{/if}
 			</button>
 		{/each}

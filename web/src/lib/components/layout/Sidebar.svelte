@@ -42,20 +42,55 @@
 	// Navigation items organized by section
 	const inboxSection: InboxNavItem[] = [
 		{ href: '/', label: 'Dashboard', icon: 'Home', badge: null },
+		{ href: '/today', label: 'Today', icon: 'Calendar', badge: null },
 		{ href: '/inbox', label: 'Inbox', icon: 'Inbox', badge: 'inbox' },
 		{ href: '/triage', label: 'Needs Attention', icon: 'Sparkles', badge: 'triage' }
 	];
 
 	const bucketSection: BucketNavItem[] = [
-		{ href: '/buckets/htt-brands', label: 'HTT Brands', icon: 'Building2', bucket: 'htt_brands', color: 'text-bucket-primary' },
-		{ href: '/buckets/frenchies', label: 'Frenchies', icon: 'Store', bucket: 'frenchies', color: 'text-bucket-secondary' },
-		{ href: '/buckets/lash-lounge', label: 'Lash Lounge', icon: 'Eye', bucket: 'the_lash_lounge', color: 'text-bucket-tertiary' },
-		{ href: '/buckets/bishops', label: 'Bishops', icon: 'Scissors', bucket: 'bishops', color: 'text-bucket-quaternary' }
+		{
+			href: '/buckets/htt-brands',
+			label: 'HTT Brands',
+			icon: 'Building2',
+			bucket: 'htt_brands',
+			color: 'text-bucket-primary'
+		},
+		{
+			href: '/buckets/frenchies',
+			label: 'Frenchies',
+			icon: 'Store',
+			bucket: 'frenchies',
+			color: 'text-bucket-secondary'
+		},
+		{
+			href: '/buckets/lash-lounge',
+			label: 'Lash Lounge',
+			icon: 'Eye',
+			bucket: 'the_lash_lounge',
+			color: 'text-bucket-tertiary'
+		},
+		{
+			href: '/buckets/bishops',
+			label: 'Bishops',
+			icon: 'Scissors',
+			bucket: 'bishops',
+			color: 'text-bucket-quaternary'
+		}
 	];
 
 	const categorySection: BucketNavItem[] = [
-		{ href: '/buckets/subscriptions', label: 'Subscriptions', icon: 'Newspaper', bucket: 'subscriptions_review' },
-		{ href: '/buckets/automations', label: 'Automations', icon: 'Bot', bucket: 'automations_needs_review' },
+		{
+			href: '/buckets/subscriptions',
+			label: 'Subscriptions',
+			icon: 'Newspaper',
+			bucket: 'subscriptions_review'
+		},
+		{
+			href: '/buckets/automations',
+			label: 'Automations',
+			icon: 'Bot',
+			bucket: 'automations_needs_review'
+		},
 		{ href: '/buckets/receipts', label: 'Receipts', icon: 'Receipt', bucket: 'receipts_invoices' }
 	];
 
@@ -109,7 +144,7 @@
 	function handleTouchMove(event: TouchEvent) {
 		if (!isSwiping) return;
 		touchCurrentX = event.touches[0].clientX;
-		
+
 		const delta = touchCurrentX - touchStartX;
 		if (delta < 0 && sidebarEl) {
 			const translateX = Math.max(delta, -300);
@@ -120,13 +155,13 @@
 	function handleTouchEnd() {
 		if (!isSwiping) return;
 		isSwiping = false;
-		
+
 		const delta = touchCurrentX - touchStartX;
-		
+
 		if (delta < -SWIPE_THRESHOLD) {
 			dispatch('close');
 		}
-		
+
 		if (sidebarEl) {
 			sidebarEl.style.transform = '';
 		}
@@ -160,7 +195,7 @@
 			on:keydown
 			transition:fade={{ duration: 200 }}
 		></div>
-		
+
 		<aside
 			bind:this={sidebarEl}
 			class="sidebar-mobile"
@@ -177,13 +212,14 @@
 					<Icon name="Mail" size={24} strokeWidth={1.5} class="text-accent-blue" />
 					<span class="font-semibold text-text-primary dark:text-dark-text-primary">Mysa Mail</span>
 				</div>
-				<button
-					class="close-btn"
-					on:click={handleBackdropClick}
-					aria-label="Close menu"
-				>
+				<button class="close-btn" on:click={handleBackdropClick} aria-label="Close menu">
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 18L18 6M6 6l12 12"
+						/>
 					</svg>
 				</button>
 			</div>
@@ -191,7 +227,11 @@
 			<nav id="sidebar-nav" class="sidebar-nav" aria-label="Main navigation">
 				<!-- Navigation Section -->
 				<div>
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Navigation</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Navigation
+					</h3>
 					<ul class="space-y-1 px-2">
 						{#each inboxSection as item}
 							<li>
@@ -202,7 +242,12 @@
 									class:active={isActive(item.href)}
 									aria-current={isActive(item.href) ? 'page' : undefined}
 								>
-									<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+									<Icon
+										name={item.icon}
+										size={18}
+										strokeWidth={1.5}
+										class="nav-icon {item.color || ''}"
+									/>
 									<span class="flex-1 truncate">{item.label}</span>
 								</a>
 							</li>
@@ -213,7 +258,11 @@
 				<!-- Buckets Section -->
 				<div>
 					<div class="flex items-center justify-between px-4 mb-2">
-						<h3 class="text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Groves</h3>
+						<h3
+							class="text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+						>
+							Groves
+						</h3>
 						<a
 							href="/buckets"
 							on:click={() => handleNavClick('/buckets')}
@@ -233,7 +282,12 @@
 									class:active={isActive(item.href)}
 									aria-current={isActive(item.href) ? 'page' : undefined}
 								>
-									<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+									<Icon
+										name={item.icon}
+										size={18}
+										strokeWidth={1.5}
+										class="nav-icon {item.color || ''}"
+									/>
 									<span class="flex-1 truncate">{item.label}</span>
 									{#if count > 0}
 										<span class="nav-badge">{count}</span>
@@ -246,7 +300,11 @@
 
 				<!-- Categories Section -->
 				<div>
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Categories</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Categories
+					</h3>
 					<ul class="space-y-1 px-2">
 						{#each categorySection as item}
 							{@const count = getUnreadCount(item.bucket)}
@@ -258,7 +316,12 @@
 									class:active={isActive(item.href)}
 									aria-current={isActive(item.href) ? 'page' : undefined}
 								>
-									<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+									<Icon
+										name={item.icon}
+										size={18}
+										strokeWidth={1.5}
+										class="nav-icon {item.color || ''}"
+									/>
 									<span class="flex-1 truncate">{item.label}</span>
 									{#if count > 0}
 										<span class="nav-badge">{count}</span>
@@ -271,7 +334,11 @@
 
 				<!-- Settings Section -->
 				<div>
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Settings</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Settings
+					</h3>
 					<ul class="space-y-1 px-2">
 						{#each settingsSection as item}
 							<li>
@@ -282,7 +349,12 @@
 									class:active={isActive(item.href)}
 									aria-current={isActive(item.href) ? 'page' : undefined}
 								>
-									<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+									<Icon
+										name={item.icon}
+										size={18}
+										strokeWidth={1.5}
+										class="nav-icon {item.color || ''}"
+									/>
 									<span class="flex-1 truncate">{item.label}</span>
 								</a>
 							</li>
@@ -297,18 +369,23 @@
 		</aside>
 	{/if}
 {:else}
-	<aside
-		class="sidebar-desktop {showCollapsed ? 'collapsed' : ''}"
-		aria-label="Sidebar"
-	>
+	<aside class="sidebar-desktop {showCollapsed ? 'collapsed' : ''}" aria-label="Sidebar">
 		<!-- Spacer to align with TopBar height -->
 		<div class="h-14 border-b border-bg-tertiary dark:border-dark-border"></div>
 
-		<nav id="sidebar-nav" class="flex-1 overflow-y-auto py-4 space-y-6" aria-label="Main navigation">
+		<nav
+			id="sidebar-nav"
+			class="flex-1 overflow-y-auto py-4 space-y-6"
+			aria-label="Main navigation"
+		>
 			<!-- Navigation Section -->
 			<div>
 				{#if !showCollapsed}
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Navigation</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Navigation
+					</h3>
 				{/if}
 				<ul class="space-y-1 px-2">
 					{#each inboxSection as item}
@@ -320,7 +397,12 @@
 								aria-current={isActive(item.href) ? 'page' : undefined}
 								title={showCollapsed ? item.label : undefined}
 							>
-								<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+								<Icon
+									name={item.icon}
+									size={18}
+									strokeWidth={1.5}
+									class="nav-icon {item.color || ''}"
+								/>
 								{#if !showCollapsed}
 									<span class="flex-1 truncate">{item.label}</span>
 								{/if}
@@ -334,7 +416,11 @@
 			<div>
 				{#if !showCollapsed}
 					<div class="flex items-center justify-between px-4 mb-2">
-						<h3 class="text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Groves</h3>
+						<h3
+							class="text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+						>
+							Groves
+						</h3>
 						<a
 							href="/buckets"
 							class="text-xs text-accent-blue hover:text-accent-blue/80 transition-colors"
@@ -354,7 +440,12 @@
 								aria-current={isActive(item.href) ? 'page' : undefined}
 								title={showCollapsed ? item.label : undefined}
 							>
-								<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+								<Icon
+									name={item.icon}
+									size={18}
+									strokeWidth={1.5}
+									class="nav-icon {item.color || ''}"
+								/>
 								{#if !showCollapsed}
 									<span class="flex-1 truncate">{item.label}</span>
 									{#if count > 0}
@@ -370,7 +461,11 @@
 			<!-- Categories Section -->
 			<div>
 				{#if !showCollapsed}
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Categories</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Categories
+					</h3>
 				{/if}
 				<ul class="space-y-1 px-2">
 					{#each categorySection as item}
@@ -383,7 +478,12 @@
 								aria-current={isActive(item.href) ? 'page' : undefined}
 								title={showCollapsed ? item.label : undefined}
 							>
-								<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+								<Icon
+									name={item.icon}
+									size={18}
+									strokeWidth={1.5}
+									class="nav-icon {item.color || ''}"
+								/>
 								{#if !showCollapsed}
 									<span class="flex-1 truncate">{item.label}</span>
 									{#if count > 0}
@@ -399,7 +499,11 @@
 			<!-- Settings Section -->
 			<div>
 				{#if !showCollapsed}
-					<h3 class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider">Settings</h3>
+					<h3
+						class="px-4 mb-2 text-xs font-medium text-text-muted dark:text-dark-text-muted uppercase tracking-wider"
+					>
+						Settings
+					</h3>
 				{/if}
 				<ul class="space-y-1 px-2">
 					{#each settingsSection as item}
@@ -411,7 +515,12 @@
 								aria-current={isActive(item.href) ? 'page' : undefined}
 								title={showCollapsed ? item.label : undefined}
 							>
-								<Icon name={item.icon} size={18} strokeWidth={1.5} class="nav-icon {item.color || ''}" />
+								<Icon
+									name={item.icon}
+									size={18}
+									strokeWidth={1.5}
+									class="nav-icon {item.color || ''}"
+								/>
 								{#if !showCollapsed}
 									<span class="flex-1 truncate">{item.label}</span>
 								{/if}
@@ -436,7 +545,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M11 19l-7-7 7-7m8 14l-7-7 7-7"
+					/>
 				</svg>
 				{#if !showCollapsed}
 					<span class="text-sm">Collapse</span>
@@ -539,7 +653,9 @@
 		border-radius: 0.5rem;
 		color: #666666;
 		text-decoration: none;
-		transition: background 0.15s, color 0.15s;
+		transition:
+			background 0.15s,
+			color 0.15s;
 		-webkit-tap-highlight-color: transparent;
 	}
 
@@ -557,7 +673,7 @@
 		color: #3b82f6;
 	}
 
-	.nav-icon {
+	:global(.nav-icon) {
 		font-size: 1.125rem;
 		flex-shrink: 0;
 		line-height: 1;

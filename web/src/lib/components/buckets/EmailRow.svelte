@@ -11,7 +11,6 @@
 	export let showCheckbox = false;
 	export let index = 0;
 
-	
 	let showContextMenu = false;
 	let contextMenuPos = { x: 0, y: 0 };
 
@@ -27,7 +26,12 @@
 	$: showCheckboxAlways = showCheckbox || checked;
 
 	// Tag display config
-	const tagConfig: Partial<Record<OverlayTag, { label: string; variant: 'urgent' | 'action' | 'fyi' | 'waiting' | 'default' }>> = {
+	const tagConfig: Partial<
+		Record<
+			OverlayTag,
+			{ label: string; variant: 'urgent' | 'action' | 'fyi' | 'waiting' | 'default' }
+		>
+	> = {
 		urgent: { label: 'Urgent', variant: 'urgent' },
 		action_required: { label: 'Action', variant: 'action' },
 		waiting_on: { label: 'Waiting', variant: 'waiting' },
@@ -40,7 +44,7 @@
 	function getInitials(name: string): string {
 		return name
 			.split(' ')
-			.map(n => n[0])
+			.map((n) => n[0])
 			.slice(0, 2)
 			.join('')
 			.toUpperCase();
@@ -120,10 +124,12 @@
 		   border-b border-bg-tertiary dark:border-dark-border cursor-pointer transition-all duration-150
 		   touch-manipulation
 		   {selected
-			? 'bg-accent-blue/10 border-l-[3px] border-l-accent-blue'
-			: 'hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary border-l-[3px] border-l-transparent active:bg-bg-secondary dark:active:bg-dark-surface-tertiary'}
+		? 'bg-accent-blue/10 border-l-[3px] border-l-accent-blue'
+		: 'hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary border-l-[3px] border-l-transparent active:bg-bg-secondary dark:active:bg-dark-surface-tertiary'}
 		   {checked ? 'bg-accent-blue/5 dark:bg-accent-blue/10' : ''}
-		   {isUnread ? 'bg-white dark:bg-dark-surface-secondary' : 'bg-bg-secondary/30 dark:bg-dark-surface/50'}"
+		   {isUnread
+		? 'bg-white dark:bg-dark-surface-secondary'
+		: 'bg-bg-secondary/30 dark:bg-dark-surface/50'}"
 	role="option"
 	aria-selected={selected}
 	data-id={message.id}
@@ -141,16 +147,13 @@
 		on:keydown|stopPropagation
 		role="presentation"
 	>
-		<Checkbox
-			{checked}
-			on:change={handleCheckChange}
-		/>
+		<Checkbox {checked} on:change={handleCheckChange} />
 	</div>
 
 	<!-- Unread indicator -->
 	{#if isUnread && !showCheckboxAlways}
-		<div 
-			class="absolute left-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent-blue" 
+		<div
+			class="absolute left-1 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-accent-blue"
 			role="status"
 			aria-label="Unread"
 		></div>
@@ -184,7 +187,10 @@
 		</div>
 
 		<!-- Subject -->
-		<p class="text-sm text-text-primary truncate {isUnread ? 'font-medium' : ''}" title={message.subject}>
+		<p
+			class="text-sm text-text-primary truncate {isUnread ? 'font-medium' : ''}"
+			title={message.subject}
+		>
 			{message.subject || '(No subject)'}
 		</p>
 
@@ -204,7 +210,7 @@
 	</div>
 
 	<!-- Quick actions on hover (hidden on touch devices) -->
-	<div 
+	<div
 		class="hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
 		role="group"
 		aria-label="Email actions"
@@ -216,8 +222,12 @@
 			type="button"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-					  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+				/>
 			</svg>
 		</button>
 	</div>

@@ -43,10 +43,7 @@
 
 		try {
 			// Race the login against a timeout
-			const result = await Promise.race([
-				login(),
-				createTimeout(LOGIN_TIMEOUT_MS)
-			]);
+			const result = await Promise.race([login(), createTimeout(LOGIN_TIMEOUT_MS)]);
 
 			if (result?.account) {
 				authStore.setUser({
@@ -61,9 +58,7 @@
 			}
 		} catch (error) {
 			console.error('[Login] Error:', error);
-			const message = error instanceof Error 
-				? error.message 
-				: 'An error occurred during sign in';
+			const message = error instanceof Error ? error.message : 'An error occurred during sign in';
 			resetLoginState(message);
 		} finally {
 			// Ensure state is always reset (in case of unexpected paths)
@@ -79,7 +74,9 @@
 	<title>Sign In | Mysa Mail</title>
 </svelte:head>
 
-<main class="min-h-screen flex items-center justify-center bg-paper-cream dark:bg-dark-surface p-4 relative">
+<main
+	class="min-h-screen flex items-center justify-center bg-paper-cream dark:bg-dark-surface p-4 relative"
+>
 	<!-- Theme Toggle -->
 	<div class="absolute top-4 right-4">
 		<ThemeToggle size="md" />
@@ -89,11 +86,7 @@
 		<!-- Logo -->
 		<div class="text-center mb-8">
 			<div class="flex justify-center mb-4">
-				<img 
-					src="/mysa-mail-logo.svg" 
-					alt="Mysa Mail Logo" 
-					class="w-24 h-24"
-				/>
+				<img src="/mysa-mail-logo.svg" alt="Mysa Mail Logo" class="w-24 h-24" />
 			</div>
 			<h1 class="text-4xl font-bold text-spruce-deep dark:text-paper-cream mb-2">Mysa Mail</h1>
 			<p class="text-spruce-deep-700 dark:text-spruce-deep-300">Find your calm in the chaos</p>

@@ -58,8 +58,8 @@
 			class="w-5 h-5 border-2 rounded flex items-center justify-center transition-all duration-150
 				   peer-focus-visible:ring-2 peer-focus-visible:ring-accent-blue peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-dark-surface
 				   {checked || indeterminate
-					? 'bg-accent-blue border-accent-blue'
-					: 'bg-white dark:bg-dark-surface-tertiary border-text-muted dark:border-dark-text-muted hover:border-accent-blue'}"
+				? 'bg-accent-blue border-accent-blue'
+				: 'bg-white dark:bg-dark-surface-tertiary border-text-muted dark:border-dark-text-muted hover:border-accent-blue'}"
 			aria-hidden="true"
 		>
 			{#if checked}

@@ -23,6 +23,7 @@
 	// Static page titles
 	const pageTitles: Record<string, string> = {
 		'/': 'Dashboard',
+		'/today': 'Today',
 		'/inbox': 'Inbox',
 		'/triage': 'Triage Queue',
 		'/rules': 'Rules',
@@ -39,23 +40,23 @@
 	// Bucket name mapping
 	const bucketNames: Record<string, string> = {
 		'htt-brands': 'HTT Brands',
-		'htt_brands': 'HTT Brands',
-		'frenchies': 'Frenchies',
+		htt_brands: 'HTT Brands',
+		frenchies: 'Frenchies',
 		'the-lash-lounge': 'The Lash Lounge',
-		'the_lash_lounge': 'The Lash Lounge',
-		'bishops': 'Bishops',
+		the_lash_lounge: 'The Lash Lounge',
+		bishops: 'Bishops',
 		'subscriptions-review': 'Subscriptions (Review)',
-		'subscriptions_review': 'Subscriptions (Review)',
+		subscriptions_review: 'Subscriptions (Review)',
 		'subscriptions-kept': 'Subscriptions (Kept)',
-		'subscriptions_kept': 'Subscriptions (Kept)',
+		subscriptions_kept: 'Subscriptions (Kept)',
 		'automations-low-priority': 'Low Priority',
-		'automations_low_priority': 'Low Priority',
+		automations_low_priority: 'Low Priority',
 		'automations-needs-review': 'Needs Review',
-		'automations_needs_review': 'Needs Review',
+		automations_needs_review: 'Needs Review',
 		'receipts-invoices': 'Receipts & Invoices',
-		'receipts_invoices': 'Receipts & Invoices',
-		'reference': 'Reference',
-		'archive': 'Archive'
+		receipts_invoices: 'Receipts & Invoices',
+		reference: 'Reference',
+		archive: 'Archive'
 	};
 
 	// Get title for a path (handles dynamic routes)
@@ -67,7 +68,9 @@
 		const bucketMatch = path.match(/^\/buckets\/([^/]+)$/);
 		if (bucketMatch) {
 			const bucket = bucketMatch[1];
-			return bucketNames[bucket] ?? bucket.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+			return (
+				bucketNames[bucket] ?? bucket.replace(/[-_]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+			);
 		}
 
 		// Handle message detail routes
@@ -82,6 +85,7 @@
 	// Map routes to keyboard contexts
 	const pageContexts: Record<string, ShortcutContext> = {
 		'/': 'global',
+		'/today': 'global',
 		'/inbox': 'list',
 		'/triage': 'triage',
 		'/rules': 'list',
@@ -134,10 +138,10 @@
 	<A11yProvider>
 		<!-- Offline indicator banner -->
 		<OfflineBanner position="top" />
-		
+
 		<!-- Demo mode indicator -->
 		<DemoModeBanner />
-		
+
 		<AuthGuard>
 			<KeyboardProvider>
 				<AppShell>
@@ -146,7 +150,7 @@
 				<ShortcutsModal />
 				<ToastProvider />
 				<UndoIndicator position="bottom-left" />
-				
+
 				<!-- Global Compose Modal -->
 				<ComposeModal
 					bind:open={$composeStore.isOpen}

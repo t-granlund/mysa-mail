@@ -12,33 +12,30 @@
 -->
 <script lang="ts" context="module">
 	import { writable } from 'svelte/store';
-	
+
 	// Global announcement store
 	export const a11yAnnouncement = writable<{
 		message: string;
 		politeness: 'polite' | 'assertive';
 	} | null>(null);
-	
+
 	// Global reduced motion store
 	export const reducedMotion = writable(false);
-	
+
 	/**
 	 * Announce a message to screen readers via the global live region.
 	 */
-	export function announce(
-		message: string, 
-		politeness: 'polite' | 'assertive' = 'polite'
-	): void {
+	export function announce(message: string, politeness: 'polite' | 'assertive' = 'polite'): void {
 		a11yAnnouncement.set({ message, politeness });
 	}
-	
+
 	/**
 	 * Announce an error message (assertive).
 	 */
 	export function announceError(message: string): void {
 		announce(message, 'assertive');
 	}
-	
+
 	/**
 	 * Announce a success message (polite).
 	 */
@@ -51,12 +48,12 @@
 	import { onMount, onDestroy, setContext, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import { watchReducedMotion } from '$lib/utils/a11y';
-	
+
 	let politeMessage = '';
 	let assertiveMessage = '';
 	let unsubscribeMotion: (() => void) | null = null;
 	let announcementKey = 0;
-	
+
 	// Set up context for child components
 	setContext('a11y', {
 		announce,
@@ -64,23 +61,23 @@
 		announceSuccess,
 		reducedMotion
 	});
-	
+
 	// Handle announcement updates
 	const unsubscribeAnnouncement = a11yAnnouncement.subscribe(async (announcement) => {
 		if (!announcement) return;
-		
+
 		const { message, politeness } = announcement;
-		
+
 		// Clear first to ensure re-announcement
 		if (politeness === 'assertive') {
 			assertiveMessage = '';
 		} else {
 			politeMessage = '';
 		}
-		
+
 		await tick();
 		announcementKey++;
-		
+
 		// Set the message after a brief delay to ensure it's announced
 		requestAnimationFrame(() => {
 			if (politeness === 'assertive') {
@@ -89,19 +86,19 @@
 				politeMessage = message;
 			}
 		});
-		
+
 		// Clear the store after announcement
 		setTimeout(() => {
 			a11yAnnouncement.set(null);
 		}, 100);
 	});
-	
+
 	onMount(() => {
 		if (browser) {
 			// Watch for reduced motion preference changes
 			unsubscribeMotion = watchReducedMotion((prefers) => {
 				reducedMotion.set(prefers);
-				
+
 				// Update CSS custom property for components that need it
 				document.documentElement.style.setProperty(
 					'--transition-duration',
@@ -110,7 +107,7 @@
 			});
 		}
 	});
-	
+
 	onDestroy(() => {
 		unsubscribeAnnouncement();
 		if (unsubscribeMotion) {

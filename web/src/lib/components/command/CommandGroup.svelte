@@ -25,21 +25,18 @@
 </script>
 
 {#if commands.length > 0}
-	<div 
-		class="command-group"
-		in:fly={{ y: 8, duration: 150, delay: staggerDelay }}
-	>
+	<div class="command-group" in:fly={{ y: 8, duration: 150, delay: staggerDelay }}>
 		<div class="group-header">
 			<span class="group-title">{title}</span>
 			<span class="group-count">{commands.length}</span>
 		</div>
-		
+
 		<div class="group-items">
 			{#each commands as command, localIndex (command.id)}
 				{@const globalIndex = startIndex + localIndex}
-				<div 
+				<div
 					class="item-wrapper"
-					in:fly={{ y: 4, duration: 100, delay: staggerDelay + (localIndex * 20) }}
+					in:fly={{ y: 4, duration: 100, delay: staggerDelay + localIndex * 20 }}
 				>
 					<CommandItem
 						{command}

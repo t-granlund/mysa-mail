@@ -83,7 +83,7 @@
 		showSmartReplyModal = true;
 		smartReplyLoading = true;
 		smartReplyError = '';
-		
+
 		try {
 			const result = await generateReplies({
 				messageId: message.id,
@@ -116,7 +116,7 @@
 	async function handleSmartReplyRegenerate() {
 		smartReplyLoading = true;
 		smartReplyError = '';
-		
+
 		try {
 			const result = await generateReplies({
 				messageId: message.id,
@@ -142,25 +142,39 @@
 	}
 </script>
 
-<div class="flex items-center gap-2 p-3 bg-bg-secondary rounded-lg mb-4" role="toolbar" aria-label="Message actions">
+<div
+	class="flex items-center gap-2 p-3 bg-bg-secondary rounded-lg mb-4"
+	role="toolbar"
+	aria-label="Message actions"
+>
 	<!-- Primary actions -->
 	<Button variant="secondary" size="sm" on:click={handleReply}>
 		<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+			/>
 		</svg>
 		Reply
 	</Button>
 
 	<!-- Smart Reply Button -->
-	<SmartReplyButton 
-		size="sm" 
+	<SmartReplyButton
+		size="sm"
 		loading={smartReplyLoading && showSmartReplyModal}
 		on:click={handleSmartReply}
 	/>
 
 	<Button variant="secondary" size="sm" on:click={handleForward}>
 		<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M13 7l5 5m0 0l-5 5m5-5H6"
+			/>
 		</svg>
 		Forward
 	</Button>
@@ -169,7 +183,12 @@
 
 	<Button variant="ghost" size="sm" on:click={() => dispatch('archive')}>
 		<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+			<path
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				stroke-width="2"
+				d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+			/>
 		</svg>
 		Archive
 	</Button>
@@ -188,10 +207,21 @@
 			aria-haspopup="menu"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"
+				/>
 			</svg>
 			Move to...
-			<svg class="w-3 h-3 ml-1 transition-transform {showMoveDropdown ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+			<svg
+				class="w-3 h-3 ml-1 transition-transform {showMoveDropdown ? 'rotate-180' : ''}"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
 			</svg>
 		</Button>
@@ -220,12 +250,19 @@
 	<Button variant="ghost" size="sm" on:click={() => dispatch('toggleRead')}>
 		{#if message.isRead}
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+				/>
 			</svg>
 			Mark Unread
 		{:else}
 			<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+				<path
+					d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+				/>
 			</svg>
 			Mark Read
 		{/if}
@@ -244,7 +281,12 @@
 			}}
 		>
 			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"
+				/>
 			</svg>
 		</IconButton>
 		{#if showMoreDropdown}

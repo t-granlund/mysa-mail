@@ -56,12 +56,16 @@
 		in:fly={{ y: 20, duration: 200 }}
 		out:fade={{ duration: 150 }}
 	>
-		<div class="bg-bg-primary/95 backdrop-blur-sm border border-border-default rounded-xl shadow-medium px-4 py-2">
+		<div
+			class="bg-bg-primary/95 backdrop-blur-sm border border-border-default rounded-xl shadow-medium px-4 py-2"
+		>
 			<div class="flex items-center gap-4">
 				<!-- Main shortcuts -->
 				{#each shortcuts as shortcut}
 					<div class="flex items-center gap-1.5 text-sm">
-						<kbd class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 font-mono text-xs font-semibold bg-bg-tertiary border border-border-default rounded text-text-primary">
+						<kbd
+							class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 font-mono text-xs font-semibold bg-bg-tertiary border border-border-default rounded text-text-primary"
+						>
 							{shortcut.key}
 						</kbd>
 						<span class="text-text-muted text-xs">{shortcut.label}</span>
@@ -75,7 +79,9 @@
 					<!-- Selection shortcuts -->
 					{#each selectionShortcuts as shortcut}
 						<div class="flex items-center gap-1.5 text-sm">
-							<kbd class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 font-mono text-xs font-semibold bg-accent-blue/10 border border-accent-blue/20 rounded text-accent-blue">
+							<kbd
+								class="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 font-mono text-xs font-semibold bg-accent-blue/10 border border-accent-blue/20 rounded text-accent-blue"
+							>
 								{shortcut.key}
 							</kbd>
 							<span class="text-accent-blue/70 text-xs">{shortcut.desc}</span>

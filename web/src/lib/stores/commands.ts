@@ -13,20 +13,10 @@ import { themeStore } from './theme';
 // =============================================================================
 
 /** Command categories for grouping */
-export type CommandCategory = 
-	| 'recent'
-	| 'navigation'
-	| 'actions'
-	| 'quick-actions'
-	| 'search';
+export type CommandCategory = 'recent' | 'navigation' | 'actions' | 'quick-actions' | 'search';
 
 /** Context in which a command is available */
-export type CommandContext = 
-	| 'global'
-	| 'triage'
-	| 'message'
-	| 'inbox'
-	| 'search';
+export type CommandContext = 'global' | 'triage' | 'message' | 'inbox' | 'search';
 
 /** A single command definition */
 export interface Command {
@@ -68,57 +58,60 @@ const MAX_RECENT_COMMANDS = 5;
 // =============================================================================
 
 /** Simple fuzzy match scoring - returns score (higher is better) or -1 if no match */
-export function fuzzyMatch(pattern: string, text: string): { score: number; matches: number[] } | null {
+export function fuzzyMatch(
+	pattern: string,
+	text: string
+): { score: number; matches: number[] } | null {
 	const patternLower = pattern.toLowerCase();
 	const textLower = text.toLowerCase();
-	
+
 	// Exact match gets highest score
 	if (textLower === patternLower) {
 		return { score: 1000, matches: Array.from({ length: text.length }, (_, i) => i) };
 	}
-	
+
 	// Includes match gets high score
 	const includesIndex = textLower.indexOf(patternLower);
 	if (includesIndex !== -1) {
-		return { 
-			score: 500 + (100 - includesIndex), 
+		return {
+			score: 500 + (100 - includesIndex),
 			matches: Array.from({ length: pattern.length }, (_, i) => includesIndex + i)
 		};
 	}
-	
+
 	// Fuzzy match
 	let patternIdx = 0;
 	let score = 0;
 	const matches: number[] = [];
 	let prevMatchIdx = -1;
-	
+
 	for (let i = 0; i < textLower.length && patternIdx < patternLower.length; i++) {
 		if (textLower[i] === patternLower[patternIdx]) {
 			matches.push(i);
-			
+
 			// Consecutive matches get bonus
 			if (prevMatchIdx === i - 1) {
 				score += 15;
 			}
-			
+
 			// Word boundary matches get bonus
 			if (i === 0 || text[i - 1] === ' ' || text[i - 1] === '-' || text[i - 1] === '_') {
 				score += 20;
 			}
-			
+
 			// Early matches get bonus
 			score += Math.max(0, 10 - i);
-			
+
 			prevMatchIdx = i;
 			patternIdx++;
 		}
 	}
-	
+
 	// All pattern chars must be found
 	if (patternIdx < patternLower.length) {
 		return null;
 	}
-	
+
 	return { score, matches };
 }
 
@@ -131,22 +124,22 @@ export function searchCommands(
 	if (!query.trim()) {
 		// Filter by context only
 		return commands
-			.filter(cmd => cmd.contexts.includes('global') || cmd.contexts.includes(context))
-			.map(cmd => ({ ...cmd, matchScore: 0, matchedIndices: [] }));
+			.filter((cmd) => cmd.contexts.includes('global') || cmd.contexts.includes(context))
+			.map((cmd) => ({ ...cmd, matchScore: 0, matchedIndices: [] }));
 	}
-	
+
 	const results: Array<Command & { matchScore: number; matchedIndices: number[] }> = [];
-	
+
 	for (const cmd of commands) {
 		// Must be available in current context
 		if (!cmd.contexts.includes('global') && !cmd.contexts.includes(context)) {
 			continue;
 		}
-		
+
 		// Try matching label
 		let bestMatch = fuzzyMatch(query, cmd.label);
 		let matchType: 'label' | 'description' | 'keyword' = 'label';
-		
+
 		// Try matching description
 		if (cmd.description) {
 			const descMatch = fuzzyMatch(query, cmd.description);
@@ -157,7 +150,7 @@ export function searchCommands(
 				}
 			}
 		}
-		
+
 		// Try matching keywords
 		if (cmd.keywords) {
 			for (const keyword of cmd.keywords) {
@@ -168,7 +161,7 @@ export function searchCommands(
 				}
 			}
 		}
-		
+
 		if (bestMatch) {
 			results.push({
 				...cmd,
@@ -177,7 +170,7 @@ export function searchCommands(
 			});
 		}
 	}
-	
+
 	// Sort by score descending
 	return results.sort((a, b) => b.matchScore - a.matchScore);
 }
@@ -308,7 +301,7 @@ function createCommands(): Command[] {
 			keywords: ['categories', 'folders'],
 			action: () => goto('/buckets')
 		},
-		
+
 		// === ACTIONS ===
 		{
 			id: 'action-new-rule',
@@ -419,7 +412,7 @@ function createCommands(): Command[] {
 				}
 			}
 		},
-		
+
 		// === QUICK ACTIONS (Context-aware) ===
 		{
 			id: 'quick-accept-classification',
@@ -496,7 +489,7 @@ function createCommands(): Command[] {
 				}
 			}
 		},
-		
+
 		// === SEARCH ===
 		{
 			id: 'search-emails',
@@ -535,7 +528,7 @@ function loadRecentCommands(): string[] {
 			return parsed
 				.sort((a, b) => b.usedAt - a.usedAt)
 				.slice(0, MAX_RECENT_COMMANDS)
-				.map(r => r.commandId);
+				.map((r) => r.commandId);
 		}
 	} catch (e) {
 		console.warn('Failed to load recent commands:', e);
@@ -565,58 +558,58 @@ function createCommandsStore() {
 		searchQuery: '',
 		isEmailSearchMode: false
 	};
-	
+
 	const { subscribe, set, update } = writable<CommandsState>(initialState);
-	
+
 	return {
 		subscribe,
-		
+
 		/** Set current page context */
 		setContext(context: CommandContext) {
-			update(s => ({ ...s, currentContext: context }));
+			update((s) => ({ ...s, currentContext: context }));
 		},
-		
+
 		/** Set search query */
 		setSearchQuery(query: string) {
 			const isEmailSearchMode = query.startsWith('>');
-			update(s => ({ ...s, searchQuery: query, isEmailSearchMode }));
+			update((s) => ({ ...s, searchQuery: query, isEmailSearchMode }));
 		},
-		
+
 		/** Clear search query */
 		clearSearchQuery() {
-			update(s => ({ ...s, searchQuery: '', isEmailSearchMode: false }));
+			update((s) => ({ ...s, searchQuery: '', isEmailSearchMode: false }));
 		},
-		
+
 		/** Record command usage (for recent commands) */
 		recordCommandUsage(commandId: string) {
-			update(s => {
+			update((s) => {
 				// Remove if exists, add to front
-				const filtered = s.recentCommandIds.filter(id => id !== commandId);
+				const filtered = s.recentCommandIds.filter((id) => id !== commandId);
 				const newRecent = [commandId, ...filtered].slice(0, MAX_RECENT_COMMANDS);
 				saveRecentCommands(newRecent);
 				return { ...s, recentCommandIds: newRecent };
 			});
 		},
-		
+
 		/** Execute a command by ID */
 		executeCommand(commandId: string) {
 			const state = get({ subscribe });
-			const command = state.commands.find(c => c.id === commandId);
+			const command = state.commands.find((c) => c.id === commandId);
 			if (command) {
 				this.recordCommandUsage(commandId);
 				command.action();
 			}
 		},
-		
+
 		/** Get a command by ID */
 		getCommand(commandId: string): Command | undefined {
 			const state = get({ subscribe });
-			return state.commands.find(c => c.id === commandId);
+			return state.commands.find((c) => c.id === commandId);
 		},
-		
+
 		/** Reset search state */
 		reset() {
-			update(s => ({ ...s, searchQuery: '', isEmailSearchMode: false }));
+			update((s) => ({ ...s, searchQuery: '', isEmailSearchMode: false }));
 		}
 	};
 }
@@ -628,23 +621,23 @@ export const commandsStore = createCommandsStore();
 // =============================================================================
 
 /** All commands */
-export const allCommands = derived(commandsStore, $s => $s.commands);
+export const allCommands = derived(commandsStore, ($s) => $s.commands);
 
 /** Current search query */
-export const commandSearchQuery = derived(commandsStore, $s => $s.searchQuery);
+export const commandSearchQuery = derived(commandsStore, ($s) => $s.searchQuery);
 
 /** Whether in email search mode (query starts with >) */
-export const isEmailSearchMode = derived(commandsStore, $s => $s.isEmailSearchMode);
+export const isEmailSearchMode = derived(commandsStore, ($s) => $s.isEmailSearchMode);
 
 /** Recent commands as full Command objects */
-export const recentCommands = derived(commandsStore, $s => {
+export const recentCommands = derived(commandsStore, ($s) => {
 	return $s.recentCommandIds
-		.map(id => $s.commands.find(c => c.id === id))
+		.map((id) => $s.commands.find((c) => c.id === id))
 		.filter((c): c is Command => c !== undefined);
 });
 
 /** Filtered and scored commands based on search query */
-export const filteredCommands = derived(commandsStore, $s => {
+export const filteredCommands = derived(commandsStore, ($s) => {
 	if ($s.isEmailSearchMode) {
 		return []; // In email search mode, we don't show commands
 	}
@@ -657,21 +650,21 @@ export const groupedCommands = derived(
 	([$filtered, $recent, $query]) => {
 		// If there's a query, don't show recent section
 		const showRecent = !$query.trim();
-		
+
 		const groups: Record<CommandCategory, typeof $filtered> = {
-			recent: showRecent ? $recent.map(c => ({ ...c, matchScore: 0, matchedIndices: [] })) : [],
-			navigation: $filtered.filter(c => c.category === 'navigation'),
-			actions: $filtered.filter(c => c.category === 'actions'),
-			'quick-actions': $filtered.filter(c => c.category === 'quick-actions'),
-			search: $filtered.filter(c => c.category === 'search')
+			recent: showRecent ? $recent.map((c) => ({ ...c, matchScore: 0, matchedIndices: [] })) : [],
+			navigation: $filtered.filter((c) => c.category === 'navigation'),
+			actions: $filtered.filter((c) => c.category === 'actions'),
+			'quick-actions': $filtered.filter((c) => c.category === 'quick-actions'),
+			search: $filtered.filter((c) => c.category === 'search')
 		};
-		
+
 		return groups;
 	}
 );
 
 /** Flat list of visible commands (for keyboard navigation) */
-export const visibleCommandsList = derived(groupedCommands, $groups => {
+export const visibleCommandsList = derived(groupedCommands, ($groups) => {
 	return [
 		...$groups.recent,
 		...$groups.navigation,

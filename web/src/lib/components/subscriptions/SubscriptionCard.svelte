@@ -30,7 +30,7 @@
 	}
 
 	$: domain = subscription.domain || extractDomain(subscription.senderEmail);
-	$: timeAgo = formatRelativeTime(new Date(subscription.lastReceived));
+	$: timeAgo = formatRelativeTime(subscription.lastReceived);
 	$: riskNotes = getRiskNotes(subscription);
 
 	function extractDomain(email: string): string {
@@ -43,7 +43,7 @@
 	}
 </script>
 
-<Card hoverable={false} padding="none" selected={selected}>
+<Card hoverable={false} padding="none" {selected}>
 	<div class="p-4">
 		<!-- Header: Checkbox + Sender Info -->
 		<div class="flex items-start gap-3">
@@ -75,10 +75,7 @@
 
 		<!-- Stats Row -->
 		<div class="flex items-center gap-3 mt-3 flex-wrap">
-			<FrequencyBadge 
-				frequency={subscription.frequency} 
-				messageCount={subscription.messageCount} 
-			/>
+			<FrequencyBadge frequency={subscription.frequency} messageCount={subscription.messageCount} />
 			<span class="text-xs text-text-muted">Last received: {timeAgo}</span>
 		</div>
 
@@ -87,7 +84,10 @@
 			<p class="text-xs text-text-muted uppercase tracking-wide">Recent emails:</p>
 			<ul class="space-y-1">
 				{#each subscription.exampleSubjects.slice(0, 3) as subject}
-					<li class="text-sm text-text-secondary truncate pl-2 border-l-2 border-bg-tertiary" title={subject}>
+					<li
+						class="text-sm text-text-secondary truncate pl-2 border-l-2 border-bg-tertiary"
+						title={subject}
+					>
 						{subject}
 					</li>
 				{/each}

@@ -1,11 +1,7 @@
 <!-- ChangeLogEntry.svelte - Single entry in the change log -->
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
-	import {
-		type ChangelogEntry,
-		getEntryIcon,
-		getEntryDescription
-	} from '$lib/stores/changelog';
+	import { type ChangelogEntry, getEntryIcon, getEntryDescription } from '$lib/stores/changelog';
 	import { formatRelativeTime } from '$lib/utils';
 	import { Button } from '$lib/components/ui';
 	import Icon from '$lib/components/ui/Icon.svelte';
@@ -63,9 +59,7 @@
 				</div>
 
 				<!-- Actions -->
-				<div
-					class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
-				>
+				<div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
 					{#if canUndo}
 						<Button variant="ghost" size="sm" on:click={handleUndo}>Undo</Button>
 					{/if}
@@ -89,9 +83,7 @@
 
 			<!-- Expandable details -->
 			{#if showDetails}
-				<div
-					class="mt-2 p-3 bg-bg-tertiary rounded-lg text-xs text-text-secondary space-y-1"
-				>
+				<div class="mt-2 p-3 bg-bg-tertiary rounded-lg text-xs text-text-secondary space-y-1">
 					{#if entry.fromBucket}
 						<p><span class="font-medium">From:</span> {entry.fromBucket}</p>
 					{/if}

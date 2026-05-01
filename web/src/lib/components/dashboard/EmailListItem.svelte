@@ -24,8 +24,10 @@
 	class="flex items-start gap-3 p-3 rounded-lg hover:bg-bg-secondary transition-colors group"
 >
 	<!-- Avatar -->
-	<div class="flex-shrink-0 w-10 h-10 rounded-full bg-accent-blue/10 text-accent-blue
-				flex items-center justify-center font-medium text-sm">
+	<div
+		class="flex-shrink-0 w-10 h-10 rounded-full bg-accent-blue/10 text-accent-blue
+				flex items-center justify-center font-medium text-sm"
+	>
 		{senderInitial}
 	</div>
 
@@ -43,7 +45,10 @@
 		<!-- Tags -->
 		{#if showBucket && message.classification}
 			<div class="flex items-center gap-1.5 mt-1.5">
-				<span class="w-2 h-2 rounded-full {bucketColors[message.classification.bucket] || 'bg-text-muted'}"></span>
+				<span
+					class="w-2 h-2 rounded-full {bucketColors[message.classification.bucket] ||
+						'bg-text-muted'}"
+				></span>
 				<span class="text-xs text-text-muted">
 					{message.classification.bucket.replace(/_/g, ' ')}
 				</span>

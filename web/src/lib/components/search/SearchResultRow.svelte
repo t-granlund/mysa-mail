@@ -13,7 +13,17 @@
 	}>();
 
 	// Badge variant type (matching Badge.svelte)
-	type BadgeVariant = 'httBrands' | 'frenchies' | 'lashLounge' | 'bishops' | 'automations' | 'receipts' | 'urgent' | 'action' | 'fyi' | 'default';
+	type BadgeVariant =
+		| 'httBrands'
+		| 'frenchies'
+		| 'lashLounge'
+		| 'bishops'
+		| 'automations'
+		| 'receipts'
+		| 'urgent'
+		| 'action'
+		| 'fyi'
+		| 'default';
 
 	// Bucket display config
 	const bucketConfig: Record<StorageBucket, { label: string; variant: BadgeVariant }> = {
@@ -31,7 +41,12 @@
 	};
 
 	// Tag display config
-	const tagConfig: Partial<Record<OverlayTag, { label: string; variant: 'urgent' | 'action' | 'fyi' | 'default' | 'waiting' }>> = {
+	const tagConfig: Partial<
+		Record<
+			OverlayTag,
+			{ label: string; variant: 'urgent' | 'action' | 'fyi' | 'default' | 'waiting' }
+		>
+	> = {
 		urgent: { label: 'Urgent', variant: 'urgent' },
 		action_required: { label: 'Action', variant: 'action' },
 		waiting_on: { label: 'Waiting', variant: 'waiting' },

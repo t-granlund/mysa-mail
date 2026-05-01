@@ -19,6 +19,7 @@ from rich.panel import Panel
 from rich.progress import Progress, SpinnerColumn, TextColumn
 from rich.table import Table
 
+from mysa_mail.cli.briefing import briefing_app
 from mysa_mail.config import get_settings
 
 app = typer.Typer(
@@ -35,6 +36,7 @@ db_app = typer.Typer(help="Database commands")
 rules_app = typer.Typer(help="Rule management commands")
 subs_app = typer.Typer(help="Subscription management commands")
 
+app.add_typer(briefing_app, name="briefing")
 app.add_typer(auth_app, name="auth")
 app.add_typer(db_app, name="db")
 app.add_typer(rules_app, name="rules")

@@ -14,12 +14,13 @@
 	const dispatch = createEventDispatcher();
 
 	$: user = $currentUser;
-	$: initials = user?.displayName
-		?.split(' ')
-		.map((n) => n[0])
-		.join('')
-		.toUpperCase()
-		.slice(0, 2) || '?';
+	$: initials =
+		user?.displayName
+			?.split(' ')
+			.map((n) => n[0])
+			.join('')
+			.toUpperCase()
+			.slice(0, 2) || '?';
 
 	const themeOptions: { value: Theme; label: string }[] = [
 		{ value: 'light', label: 'Light' },
@@ -99,17 +100,26 @@
 
 			{#if !compact}
 				<div class="text-left hidden sm:block">
-					<p class="text-sm font-medium text-text-primary dark:text-dark-text-primary truncate max-w-[120px]">
+					<p
+						class="text-sm font-medium text-text-primary dark:text-dark-text-primary truncate max-w-[120px]"
+					>
 						{user.displayName}
 					</p>
 				</div>
 				<svg
-					class="w-4 h-4 text-text-muted dark:text-dark-text-muted transition-transform {isOpen ? 'rotate-180' : ''}"
+					class="w-4 h-4 text-text-muted dark:text-dark-text-muted transition-transform {isOpen
+						? 'rotate-180'
+						: ''}"
 					fill="none"
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M19 9l-7 7-7-7"
+					/>
 				</svg>
 			{/if}
 		</button>
@@ -126,33 +136,61 @@
 			>
 				<!-- User Info -->
 				<div class="px-4 py-3 border-b border-bg-tertiary dark:border-dark-border">
-					<p class="font-medium text-text-primary dark:text-dark-text-primary">{user.displayName}</p>
-					<p class="text-sm text-text-secondary dark:text-dark-text-secondary truncate">{user.email}</p>
+					<p class="font-medium text-text-primary dark:text-dark-text-primary">
+						{user.displayName}
+					</p>
+					<p class="text-sm text-text-secondary dark:text-dark-text-secondary truncate">
+						{user.email}
+					</p>
 				</div>
 
 				<!-- Theme Section -->
 				<div class="px-4 py-3 border-b border-bg-tertiary dark:border-dark-border">
-					<p class="text-xs font-medium text-text-muted dark:text-dark-text-muted mb-2 uppercase tracking-wide">Theme</p>
+					<p
+						class="text-xs font-medium text-text-muted dark:text-dark-text-muted mb-2 uppercase tracking-wide"
+					>
+						Theme
+					</p>
 					<div class="flex gap-1">
 						{#each themeOptions as option (option.value)}
 							<button
 								on:click={() => selectTheme(option.value)}
 								class="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 text-xs font-medium rounded-lg transition-all duration-150
 									   {$theme === option.value
-										? 'bg-accent-blue text-white'
-										: 'bg-bg-secondary dark:bg-dark-surface-tertiary text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary'}"
+									? 'bg-accent-blue text-white'
+									: 'bg-bg-secondary dark:bg-dark-surface-tertiary text-text-secondary dark:text-dark-text-secondary hover:text-text-primary dark:hover:text-dark-text-primary'}"
 							>
 								{#if option.value === 'light'}
-									<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+									<svg
+										class="w-3.5 h-3.5"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2"
+									>
 										<circle cx="12" cy="12" r="5" />
-										<path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+										<path
+											d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+										/>
 									</svg>
 								{:else if option.value === 'dark'}
-									<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+									<svg
+										class="w-3.5 h-3.5"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2"
+									>
 										<path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
 									</svg>
 								{:else}
-									<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+									<svg
+										class="w-3.5 h-3.5"
+										fill="none"
+										stroke="currentColor"
+										viewBox="0 0 24 24"
+										stroke-width="2"
+									>
 										<rect x="2" y="3" width="20" height="14" rx="2" />
 										<path d="M8 21h8M12 17v4" />
 									</svg>

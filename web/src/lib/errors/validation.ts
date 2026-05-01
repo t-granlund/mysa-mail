@@ -44,7 +44,9 @@ export function maxLength(max: number, message?: string): ValidationRule<string>
 }
 
 /** Create an email validation rule */
-export function email(message: string = 'Please enter a valid email address'): ValidationRule<string> {
+export function email(
+	message: string = 'Please enter a valid email address'
+): ValidationRule<string> {
 	const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 	return {
 		validate: (value) => {
@@ -106,10 +108,7 @@ export function max(maxVal: number, message?: string): ValidationRule<number> {
 }
 
 /** Create a custom validation rule */
-export function custom<T>(
-	validator: (value: T) => boolean,
-	message: string
-): ValidationRule<T> {
+export function custom<T>(validator: (value: T) => boolean, message: string): ValidationRule<T> {
 	return {
 		validate: (value) => {
 			if (!validator(value)) return message;

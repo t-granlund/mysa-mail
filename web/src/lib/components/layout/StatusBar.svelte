@@ -10,9 +10,7 @@
 	let syncInterval: ReturnType<typeof setInterval>;
 
 	$: isSyncing = $briefLoading;
-	$: formattedSyncTime = lastSyncTime
-		? formatRelativeTime(lastSyncTime)
-		: 'Never';
+	$: formattedSyncTime = lastSyncTime ? formatRelativeTime(lastSyncTime) : 'Never';
 
 	function formatRelativeTime(date: Date): string {
 		const now = new Date();
@@ -53,7 +51,9 @@
 	});
 </script>
 
-<footer class="flex items-center justify-between h-8 px-4 bg-bg-secondary dark:bg-dark-surface-secondary border-t border-bg-tertiary dark:border-dark-border text-xs text-text-muted dark:text-dark-text-muted">
+<footer
+	class="flex items-center justify-between h-8 px-4 bg-bg-secondary dark:bg-dark-surface-secondary border-t border-bg-tertiary dark:border-dark-border text-xs text-text-muted dark:text-dark-text-muted"
+>
 	<!-- Left: Connection Status -->
 	<div class="flex items-center gap-4">
 		{#if showSyncStatus}
@@ -63,7 +63,14 @@
 					<span>Offline</span>
 				{:else if isSyncing}
 					<svg class="w-3 h-3 animate-spin text-accent-blue" fill="none" viewBox="0 0 24 24">
-						<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+						<circle
+							class="opacity-25"
+							cx="12"
+							cy="12"
+							r="10"
+							stroke="currentColor"
+							stroke-width="4"
+						/>
 						<path
 							class="opacity-75"
 							fill="currentColor"

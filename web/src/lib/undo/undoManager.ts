@@ -356,12 +356,8 @@ function createUndoManager() {
 		clearForEntity(entityId: string): void {
 			update((state) => ({
 				...state,
-				undoStack: state.undoStack.filter(
-					(a) => !a.entityIds?.includes(entityId)
-				),
-				redoStack: state.redoStack.filter(
-					(a) => !a.entityIds?.includes(entityId)
-				)
+				undoStack: state.undoStack.filter((a) => !a.entityIds?.includes(entityId)),
+				redoStack: state.redoStack.filter((a) => !a.entityIds?.includes(entityId))
 			}));
 		},
 

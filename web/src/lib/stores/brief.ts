@@ -38,7 +38,7 @@ function createBriefStore() {
 				const timeoutPromise = new Promise<never>((_, reject) => {
 					setTimeout(() => reject(new Error('Request timeout')), 5000);
 				});
-				
+
 				// Race all API calls against timeout
 				const [brief, bucketSummaries, unreadCounts] = await Promise.race([
 					Promise.all([
@@ -76,7 +76,7 @@ function createBriefStore() {
 				// Fall back to demo data on timeout or error
 				console.warn('[Brief] API failed or timed out, using demo data:', error);
 				const demoBucketSummaries = getAllDemoBucketSummaries();
-				
+
 				update((s) => ({
 					...s,
 					brief: demoDailyBrief,
@@ -133,7 +133,10 @@ export const briefStore = createBriefStore();
 // Derived stores
 export const dailyBrief = derived(briefStore, ($s) => $s.brief);
 export const urgentMessages = derived(briefStore, ($s) => $s.brief?.urgentCount ?? 0);
-export const actionRequiredMessages = derived(briefStore, ($s) => $s.brief?.actionRequiredCount ?? 0);
+export const actionRequiredMessages = derived(
+	briefStore,
+	($s) => $s.brief?.actionRequiredCount ?? 0
+);
 export const waitingOnMessages = derived(briefStore, ($s) => $s.brief?.waitingOnCount ?? 0);
 export const bucketSummaries = derived(briefStore, ($s) => $s.bucketSummaries);
 export const unreadCounts = derived(briefStore, ($s) => $s.unreadCounts);

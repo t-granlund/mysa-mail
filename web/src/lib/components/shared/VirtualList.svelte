@@ -14,7 +14,7 @@
 		scroll: { scrollTop: number; scrollHeight: number; clientHeight: number };
 		reachEnd: void;
 		reachStart: void;
-	}>( );
+	}>();
 
 	// State
 	let container: HTMLDivElement;
@@ -83,7 +83,10 @@
 	});
 
 	// Public methods
-	export async function scrollToIndex(index: number, behavior: ScrollBehavior = 'smooth'): Promise<void> {
+	export async function scrollToIndex(
+		index: number,
+		behavior: ScrollBehavior = 'smooth'
+	): Promise<void> {
 		if (!container || !virtualList) return;
 
 		const targetScrollTop = virtualList.scrollToIndex(index);
@@ -115,9 +118,7 @@
 >
 	{#if items.length === 0}
 		<slot name="empty">
-			<div class="flex items-center justify-center h-full text-text-muted">
-				No items
-			</div>
+			<div class="flex items-center justify-center h-full text-text-muted">No items</div>
 		</slot>
 	{:else}
 		<!-- Spacer for items above viewport -->

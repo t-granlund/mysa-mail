@@ -36,7 +36,8 @@
 			<p class="text-2xl font-bold text-text-primary mt-1">{displayValue}</p>
 			{#if trend && trendValue}
 				<p class="text-xs mt-1 {trendColors[trend]}">
-					{trendIcons[trend]} {trendValue}
+					{trendIcons[trend]}
+					{trendValue}
 				</p>
 			{/if}
 		</div>

@@ -50,12 +50,15 @@
 	$: avatarColor = getAvatarColor(senderEmail);
 </script>
 
-<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4 mb-4" aria-labelledby="message-meta-heading">
+<section
+	class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4 mb-4"
+	aria-labelledby="message-meta-heading"
+>
 	<h2 id="message-meta-heading" class="sr-only">Message details</h2>
-	
+
 	<!-- From row -->
 	<div class="flex items-start gap-3 mb-3">
-		<div 
+		<div
 			class="flex-shrink-0 w-10 h-10 rounded-full {avatarColor} text-white
 					flex items-center justify-center font-semibold"
 			aria-hidden="true"
@@ -66,15 +69,15 @@
 			<div class="flex items-center gap-2">
 				<span class="font-medium text-text-primary">{senderName}</span>
 				{#if !message.isRead}
-					<span 
-						class="w-2 h-2 rounded-full bg-accent-blue animate-pulse" 
+					<span
+						class="w-2 h-2 rounded-full bg-accent-blue animate-pulse"
 						title="Unread"
 						aria-label="Unread message"
 					></span>
 				{/if}
 			</div>
-			<a 
-				href="mailto:{senderEmail}" 
+			<a
+				href="mailto:{senderEmail}"
 				class="text-sm text-text-muted hover:text-accent-blue transition-colors"
 				title="Send email to {senderEmail}"
 			>
@@ -94,8 +97,8 @@
 			<div class="flex-1 text-text-secondary">
 				{#each visibleTo as recipient, i}
 					<span>
-						<a 
-							href="mailto:{recipient.emailAddress?.address}" 
+						<a
+							href="mailto:{recipient.emailAddress?.address}"
 							class="hover:text-accent-blue transition-colors"
 							title={recipient.emailAddress?.address}
 						>
@@ -132,8 +135,8 @@
 				{#if showCc}
 					{#each ccRecipients as recipient, i}
 						<span>
-							<a 
-								href="mailto:{recipient.emailAddress?.address}" 
+							<a
+								href="mailto:{recipient.emailAddress?.address}"
 								class="hover:text-accent-blue transition-colors"
 								title={recipient.emailAddress?.address}
 							>
@@ -141,10 +144,7 @@
 							</a>{i < ccRecipients.length - 1 ? ', ' : ''}
 						</span>
 					{/each}
-					<button
-						on:click={() => (showCc = false)}
-						class="text-accent-blue hover:underline ml-1"
-					>
+					<button on:click={() => (showCc = false)} class="text-accent-blue hover:underline ml-1">
 						hide
 					</button>
 				{:else}
@@ -163,7 +163,12 @@
 	<!-- Importance indicator -->
 	{#if message.importance === 'high'}
 		<div class="flex items-center gap-2 mt-3 pt-3 border-t border-bg-tertiary text-sm">
-			<svg class="w-4 h-4 text-accent-red" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+			<svg
+				class="w-4 h-4 text-accent-red"
+				fill="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
 				<path d="M13 10V3L4 14h7v7l9-11h-7z" />
 			</svg>
 			<span class="text-accent-red font-medium">High importance</span>

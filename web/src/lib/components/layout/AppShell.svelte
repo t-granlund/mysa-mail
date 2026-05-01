@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { browser } from '$app/environment';
-	import { 
-		navigationStore, 
-		sidebarCollapsed, 
-		sidebarOpen, 
+	import {
+		navigationStore,
+		sidebarCollapsed,
+		sidebarOpen,
 		commandPaletteOpen,
 		isMobile,
-		isDesktop 
+		isDesktop
 	} from '$lib/stores/navigation';
 	import Sidebar from './Sidebar.svelte';
 	import TopBar from './TopBar.svelte';
@@ -17,7 +17,7 @@
 	import { SkipLink } from '$lib/components/shared';
 	import { announceToScreenReader } from '$lib/utils/a11y';
 	import { page } from '$app/stores';
-	
+
 	// Announce page changes to screen readers
 	let previousPath = '';
 	$: if (browser && $page.url.pathname !== previousPath) {
@@ -101,12 +101,10 @@
 </script>
 
 <!-- Skip Links for keyboard navigation -->
-<SkipLink 
+<SkipLink
 	href="#main-content"
 	text="Skip to main content"
-	additionalLinks={[
-		{ href: '#sidebar-nav', text: 'Skip to navigation' }
-	]}
+	additionalLinks={[{ href: '#sidebar-nav', text: 'Skip to navigation' }]}
 />
 
 <div class="flex h-screen bg-bg-primary dark:bg-dark-surface overflow-hidden">
@@ -117,8 +115,8 @@
 
 	<!-- Mobile Sidebar Overlay -->
 	{#if !$isDesktop}
-		<Sidebar 
-			collapsed={false} 
+		<Sidebar
+			collapsed={false}
 			isMobileOverlay={true}
 			isOpen={$sidebarOpen}
 			on:close={() => navigationStore.closeSidebar()}
@@ -131,7 +129,7 @@
 		<TopBar />
 
 		<!-- Page Content -->
-		<main 
+		<main
 			id="main-content"
 			tabindex="-1"
 			class="flex-1 overflow-y-auto bg-bg-primary dark:bg-dark-surface focus:outline-none"

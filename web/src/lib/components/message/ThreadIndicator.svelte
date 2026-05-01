@@ -18,15 +18,13 @@
 {#if count > 1}
 	<span
 		class="thread-indicator inline-flex items-center gap-1
-		       {compact
-			? 'text-[10px]'
-			: 'text-xs'}
+		       {compact ? 'text-[10px]' : 'text-xs'}
 		       text-text-muted dark:text-dark-text-muted
 		       {unreadCount > 0 ? 'text-accent-blue' : ''}"
 		title={tooltipText}
 	>
 		<svg
-			class="{compact ? 'w-3 h-3' : 'w-3.5 h-3.5'}"
+			class={compact ? 'w-3 h-3' : 'w-3.5 h-3.5'}
 			fill="none"
 			stroke="currentColor"
 			viewBox="0 0 24 24"

@@ -97,7 +97,10 @@ export async function getEvents(params: GetEventsParams): Promise<CalendarEvent[
 /**
  * Get a single event
  */
-export async function getEvent(eventId: string, calendarId?: string): Promise<CalendarEvent | null> {
+export async function getEvent(
+	eventId: string,
+	calendarId?: string
+): Promise<CalendarEvent | null> {
 	const params = calendarId ? `?calendar_id=${calendarId}` : '';
 	const response = await api.get<any>(`/calendar/events/${eventId}${params}`);
 	if (!response) return null;

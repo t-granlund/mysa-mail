@@ -59,11 +59,14 @@
 		return html;
 	}
 
-	$: bodyContent = message.body?.content || message.bodyPreview || '';
-	$: contentType = message.body?.contentType || 'text';
+	$: normalizedBody =
+		typeof message.body === 'string'
+			? { content: message.body, contentType: 'text' as const }
+			: message.body;
+	$: bodyContent = normalizedBody?.content || message.bodyPreview || '';
+	$: contentType = normalizedBody?.contentType || 'text';
 	$: safeContent = contentType === 'html' ? sanitizeHtml(bodyContent) : bodyContent;
-	$: recipientCount =
-		(message.toRecipients?.length || 0) + (message.ccRecipients?.length || 0);
+	$: recipientCount = (message.toRecipients?.length || 0) + (message.ccRecipients?.length || 0);
 </script>
 
 <article
@@ -180,20 +183,20 @@
 			<div class="pl-12 pt-3">
 				<!-- Subject line if different from thread subject -->
 				{#if message.subject}
-					<h4
-						class="text-sm font-medium text-text-primary dark:text-dark-text-primary mb-2"
-					>
+					<h4 class="text-sm font-medium text-text-primary dark:text-dark-text-primary mb-2">
 						{message.subject}
 					</h4>
 				{/if}
 
 				<!-- Message body with quoted content handling -->
 				<div class="message-body">
-					<QuotedContent content={safeContent} contentType={contentType} />
+					<QuotedContent content={safeContent} {contentType} />
 				</div>
 
 				<!-- Footer actions -->
-				<div class="flex items-center gap-3 mt-4 pt-3 border-t border-bg-tertiary dark:border-dark-border">
+				<div
+					class="flex items-center gap-3 mt-4 pt-3 border-t border-bg-tertiary dark:border-dark-border"
+				>
 					{#if !isCurrent}
 						<a
 							href="/messages/{message.id}"
@@ -223,10 +226,16 @@
 
 <style>
 	.message-body :global(a) {
-		@apply text-accent hover:underline;
+		color: #8fa89b;
+	}
+
+	.message-body :global(a:hover) {
+		text-decoration: underline;
 	}
 
 	.message-body :global(img) {
-		@apply max-w-full h-auto rounded;
+		height: auto;
+		max-width: 100%;
+		border-radius: 0.25rem;
 	}
 </style>

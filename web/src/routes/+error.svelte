@@ -38,7 +38,10 @@
 		<div class="max-w-md w-full text-center">
 			<!-- Error code visual -->
 			<div class="relative mb-8">
-				<div class="text-9xl font-bold text-text-disabled dark:text-dark-text-disabled" aria-hidden="true">
+				<div
+					class="text-9xl font-bold text-text-disabled dark:text-dark-text-disabled"
+					aria-hidden="true"
+				>
 					{status}
 				</div>
 				<div class="absolute inset-0 flex items-center justify-center">
@@ -101,9 +104,7 @@
 					</a>
 				{/if}
 
-				<Button variant="ghost" on:click={goBack}>
-					← Go Back
-				</Button>
+				<Button variant="ghost" on:click={goBack}>← Go Back</Button>
 
 				<Button variant="ghost" on:click={goHome}>
 					<Icon name="Home" size={16} class="mr-1" /> Home
@@ -113,10 +114,13 @@
 			<!-- Technical details (development only) -->
 			{#if import.meta.env.DEV && message}
 				<details class="mt-8 text-left">
-					<summary class="text-sm text-text-muted cursor-pointer hover:text-text-secondary dark:hover:text-dark-text-secondary">
+					<summary
+						class="text-sm text-text-muted cursor-pointer hover:text-text-secondary dark:hover:text-dark-text-secondary"
+					>
 						Technical Details
 					</summary>
-					<pre class="mt-2 p-4 bg-bg-tertiary dark:bg-dark-surface-secondary rounded-lg text-xs text-text-secondary dark:text-dark-text-secondary overflow-auto">
+					<pre
+						class="mt-2 p-4 bg-bg-tertiary dark:bg-dark-surface-secondary rounded-lg text-xs text-text-secondary dark:text-dark-text-secondary overflow-auto">
 Status: {status}
 Message: {message}
 URL: {$page.url.pathname}

@@ -55,13 +55,10 @@ export function lazyLoad(
 ): { destroy: () => void } {
 	const { onVisible, ...observerOptions } = options;
 
-	const observer = createLazyObserver(
-		(entry) => {
-			node.dispatchEvent(new CustomEvent('visible', { detail: entry }));
-			onVisible?.();
-		},
-		observerOptions
-	);
+	const observer = createLazyObserver((entry) => {
+		node.dispatchEvent(new CustomEvent('visible', { detail: entry }));
+		onVisible?.();
+	}, observerOptions);
 
 	if (observer) {
 		observer.observe(node);
@@ -96,33 +93,38 @@ export function lazyImage(
 	// Add loading class
 	node.classList.add('lazy-loading');
 
-	const observer = createLazyObserver(
-		() => {
-			const dataSrc = node.getAttribute('data-src');
-			const dataSrcset = node.getAttribute('data-srcset');
+	const observer = createLazyObserver(() => {
+		const dataSrc = node.getAttribute('data-src');
+		const dataSrcset = node.getAttribute('data-srcset');
 
-			if (dataSrc) {
-				node.src = dataSrc;
-				node.removeAttribute('data-src');
-			}
+		if (dataSrc) {
+			node.src = dataSrc;
+			node.removeAttribute('data-src');
+		}
 
-			if (dataSrcset) {
-				node.srcset = dataSrcset;
-				node.removeAttribute('data-srcset');
-			}
+		if (dataSrcset) {
+			node.srcset = dataSrcset;
+			node.removeAttribute('data-srcset');
+		}
 
-			node.addEventListener('load', () => {
+		node.addEventListener(
+			'load',
+			() => {
 				node.classList.remove('lazy-loading');
 				node.classList.add('lazy-loaded');
-			}, { once: true });
+			},
+			{ once: true }
+		);
 
-			node.addEventListener('error', () => {
+		node.addEventListener(
+			'error',
+			() => {
 				node.classList.remove('lazy-loading');
 				node.classList.add('lazy-error');
-			}, { once: true });
-		},
-		observerOptions
-	);
+			},
+			{ once: true }
+		);
+	}, observerOptions);
 
 	if (observer) {
 		observer.observe(node);
@@ -153,12 +155,9 @@ export function useLazyLoad(options: LazyLoadOptions = {}): {
 
 	return {
 		observe(node: HTMLElement) {
-			observer = createLazyObserver(
-				() => {
-					visible = true;
-				},
-				options
-			);
+			observer = createLazyObserver(() => {
+				visible = true;
+			}, options);
 			observer?.observe(node);
 		},
 		unobserve(node: HTMLElement) {
@@ -234,6 +233,5 @@ export class LazyLoadManager {
 }
 
 // Global lazy load manager instance
-export const globalLazyLoader = typeof window !== 'undefined'
-	? new LazyLoadManager({ rootMargin: '100px', once: true })
-	: null;
+export const globalLazyLoader =
+	typeof window !== 'undefined' ? new LazyLoadManager({ rootMargin: '100px', once: true }) : null;

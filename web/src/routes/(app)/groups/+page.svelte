@@ -2,7 +2,13 @@
 	import { goto } from '$app/navigation';
 	import { Card, Icon } from '$lib/components/ui';
 	import { GroupsList, GroupFilters } from '$lib/components/groups';
-	import { groupsStore, groupsLoading, hasMoreGroups, groupsSortBy, groupsFilters } from '$lib/stores/groups';
+	import {
+		groupsStore,
+		groupsLoading,
+		hasMoreGroups,
+		groupsSortBy,
+		groupsFilters
+	} from '$lib/stores/groups';
 	import type { PageData } from './$types';
 	import type { EmailGroup } from '$lib/types/api';
 	import type { GroupSortBy, GroupFilters as GroupFiltersType } from '$lib/stores/groups';
@@ -20,13 +26,15 @@
 
 	// Filter groups locally by search term
 	$: displayGroups = searchTerm
-		? data.groups.filter(g => 
-				g.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-				g.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-				g.members.some(m => 
-					m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-					m.address.toLowerCase().includes(searchTerm.toLowerCase())
-				)
+		? data.groups.filter(
+				(g) =>
+					g.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+					g.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+					g.members.some(
+						(m) =>
+							m.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+							m.address.toLowerCase().includes(searchTerm.toLowerCase())
+					)
 			)
 		: data.groups;
 
@@ -68,9 +76,7 @@
 				<Icon name="Users" size={32} />
 				Email Groups
 			</h1>
-			<p class="text-text-secondary mt-1">
-				Follow conversations across multiple emails
-			</p>
+			<p class="text-text-secondary mt-1">Follow conversations across multiple emails</p>
 		</div>
 
 		<!-- Stats summary -->
@@ -81,7 +87,9 @@
 					<p class="text-xs text-text-muted">Total groups</p>
 				</div>
 				<div class="text-center px-4 py-2 bg-bg-secondary rounded-lg">
-					<p class="text-2xl font-bold text-text-primary">{data.stats.averageMessageCount.toFixed(1)}</p>
+					<p class="text-2xl font-bold text-text-primary">
+						{data.stats.averageMessageCount.toFixed(1)}
+					</p>
 					<p class="text-xs text-text-muted">Avg messages</p>
 				</div>
 			</div>
@@ -92,8 +100,19 @@
 	<div class="flex items-center gap-4">
 		<div class="flex-1 relative">
 			<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-				<svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+				<svg
+					class="w-5 h-5 text-text-muted"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+					/>
 				</svg>
 			</div>
 			<input
@@ -109,16 +128,21 @@
 
 		<!-- Toggle filters -->
 		<button
-			on:click={() => showFilters = !showFilters}
+			on:click={() => (showFilters = !showFilters)}
 			class="flex items-center gap-2 px-4 py-2.5 rounded-xl border
-				   {showFilters || hasActiveFilters 
-						? 'border-accent-blue bg-accent-blue/5 text-accent-blue' 
-						: 'border-bg-tertiary bg-bg-secondary text-text-secondary hover:bg-bg-tertiary'}
+				   {showFilters || hasActiveFilters
+				? 'border-accent-blue bg-accent-blue/5 text-accent-blue'
+				: 'border-bg-tertiary bg-bg-secondary text-text-secondary hover:bg-bg-tertiary'}
 				   transition-colors"
 			aria-expanded={showFilters}
 		>
 			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
+				/>
 			</svg>
 			Filters
 			{#if hasActiveFilters}
@@ -129,7 +153,7 @@
 
 	<!-- Filters panel -->
 	{#if showFilters}
-		<GroupFilters 
+		<GroupFilters
 			filters={$groupsFilters}
 			isExpanded={true}
 			on:filterChange={handleFilterChange}

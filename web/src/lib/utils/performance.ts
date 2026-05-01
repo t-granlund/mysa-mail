@@ -12,10 +12,10 @@ export interface PerformanceMetrics {
 	renderTimes: Map<string, number[]>;
 	slowOperations: PerformanceMark[];
 	webVitals: {
-		FCP?: number;  // First Contentful Paint
-		LCP?: number;  // Largest Contentful Paint
-		FID?: number;  // First Input Delay
-		CLS?: number;  // Cumulative Layout Shift
+		FCP?: number; // First Contentful Paint
+		LCP?: number; // Largest Contentful Paint
+		FID?: number; // First Input Delay
+		CLS?: number; // Cumulative Layout Shift
 		TTFB?: number; // Time to First Byte
 	};
 }
@@ -33,7 +33,8 @@ export class PerformanceMonitor {
 	private enabled: boolean;
 
 	constructor(options: { enabled?: boolean } = {}) {
-		this.enabled = options.enabled ?? (typeof window !== 'undefined' && process.env.NODE_ENV === 'development');
+		this.enabled =
+			options.enabled ?? (typeof window !== 'undefined' && process.env.NODE_ENV === 'development');
 	}
 
 	/**
@@ -147,7 +148,9 @@ export class PerformanceMonitor {
 		const vitals: PerformanceMetrics['webVitals'] = {};
 
 		// Try to get navigation timing
-		const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+		const navigation = performance.getEntriesByType('navigation')[0] as
+			| PerformanceNavigationTiming
+			| undefined;
 		if (navigation) {
 			vitals.TTFB = navigation.responseStart - navigation.requestStart;
 		}
@@ -176,7 +179,9 @@ export class PerformanceMonitor {
 		for (const [name, times] of this.renderTimes) {
 			const avg = times.reduce((a, b) => a + b, 0) / times.length;
 			const max = Math.max(...times);
-			console.log(`${name}: avg=${avg.toFixed(2)}ms, max=${max.toFixed(2)}ms (${times.length} samples)`);
+			console.log(
+				`${name}: avg=${avg.toFixed(2)}ms, max=${max.toFixed(2)}ms (${times.length} samples)`
+			);
 		}
 		console.groupEnd();
 

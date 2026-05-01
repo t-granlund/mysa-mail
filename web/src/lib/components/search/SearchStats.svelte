@@ -29,7 +29,9 @@
 	}
 </script>
 
-<div class="flex items-center justify-between py-3 px-4 bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border">
+<div
+	class="flex items-center justify-between py-3 px-4 bg-white dark:bg-dark-surface-secondary border-b border-bg-tertiary dark:border-dark-border"
+>
 	<!-- Results count -->
 	<div class="text-sm text-text-muted">
 		Found

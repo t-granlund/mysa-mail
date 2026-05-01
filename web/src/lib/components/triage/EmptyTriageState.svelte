@@ -35,10 +35,7 @@
 		</div>
 
 		<!-- Title -->
-		<h3
-			class="text-headline text-text-primary mb-2"
-			in:fly={{ y: 20, delay: 200, duration: 400 }}
-		>
+		<h3 class="text-headline text-text-primary mb-2" in:fly={{ y: 20, delay: 200, duration: 400 }}>
 			Breathe easy — you're all caught up ✨
 		</h3>
 
@@ -74,10 +71,7 @@
 		{/if}
 
 		<!-- Quick links -->
-		<div
-			class="grid grid-cols-3 gap-4"
-			in:fly={{ y: 20, delay: 500, duration: 400 }}
-		>
+		<div class="grid grid-cols-3 gap-4" in:fly={{ y: 20, delay: 500, duration: 400 }}>
 			{#each quickLinks as link}
 				<a
 					href={link.href}
@@ -93,10 +87,7 @@
 		</div>
 
 		<!-- Time-based message -->
-		<p
-			class="text-sm text-sage-500 mt-8"
-			in:fade={{ delay: 700, duration: 300 }}
-		>
+		<p class="text-sm text-sage-500 mt-8" in:fade={{ delay: 700, duration: 300 }}>
 			🌿 New items will gently appear here when they need your attention.
 		</p>
 	{/if}

@@ -37,7 +37,10 @@
 
 	// Reset email focused index when search results change
 	$: if ($searchResults) {
-		emailFocusedIndex = Math.min(emailFocusedIndex, Math.max(0, Math.min($searchResults.length, 5) - 1));
+		emailFocusedIndex = Math.min(
+			emailFocusedIndex,
+			Math.max(0, Math.min($searchResults.length, 5) - 1)
+		);
 	}
 
 	// Auto-focus input when palette opens
@@ -187,7 +190,7 @@
 
 	// Check if we should show the recent section
 	$: showRecent = !searchQuery.trim() && $recentCommands.length > 0;
-	
+
 	// Category order for rendering
 	const categoryOrder: CommandCategory[] = ['navigation', 'actions', 'quick-actions', 'search'];
 
@@ -218,6 +221,7 @@
 		<div
 			class="command-modal"
 			role="listbox"
+			tabindex="-1"
 			transition:scale={{ duration: 200, start: 0.95, easing: cubicOut }}
 			on:click|stopPropagation
 			on:keydown|stopPropagation
@@ -282,7 +286,9 @@
 									on:mouseenter={() => (emailFocusedIndex = i)}
 								>
 									<div class="email-from">
-										{result.from?.emailAddress?.name || result.from?.emailAddress?.address || 'Unknown'}
+										{result.from?.emailAddress?.name ||
+											result.from?.emailAddress?.address ||
+											'Unknown'}
 									</div>
 									<div class="email-subject">{result.subject || '(No subject)'}</div>
 									<div class="email-preview">{result.bodyPreview?.slice(0, 60) || ''}...</div>
@@ -290,7 +296,9 @@
 							{/each}
 						{:else if searchQuery.length > 2}
 							<div class="no-results">
-								<span class="no-results-icon"><Icon name="SearchX" size={32} strokeWidth={1.5} /></span>
+								<span class="no-results-icon"
+									><Icon name="SearchX" size={32} strokeWidth={1.5} /></span
+								>
 								<span>No emails found</span>
 								<button class="advanced-search-btn" on:click={goToSearchPage}>
 									Try advanced search
@@ -307,7 +315,9 @@
 					<!-- Command Mode -->
 					{#if $visibleCommandsList.length === 0}
 						<div class="no-results" in:fly={{ y: 8, duration: 150 }}>
-							<span class="no-results-icon"><Icon name="HelpCircle" size={32} strokeWidth={1.5} /></span>
+							<span class="no-results-icon"
+								><Icon name="HelpCircle" size={32} strokeWidth={1.5} /></span
+							>
 							<span>No commands found</span>
 							<span class="no-results-hint">Try a different search term</span>
 						</div>
@@ -538,7 +548,9 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		transition: background-color 150ms ease, color 150ms ease;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
 	}
 
 	.view-all-btn:hover {
@@ -577,11 +589,21 @@
 	}
 
 	/* Stagger animation for each result (accounting for header being first child) */
-	.email-result-item:nth-of-type(1) { animation-delay: 0ms; }
-	.email-result-item:nth-of-type(2) { animation-delay: 30ms; }
-	.email-result-item:nth-of-type(3) { animation-delay: 60ms; }
-	.email-result-item:nth-of-type(4) { animation-delay: 90ms; }
-	.email-result-item:nth-of-type(5) { animation-delay: 120ms; }
+	.email-result-item:nth-of-type(1) {
+		animation-delay: 0ms;
+	}
+	.email-result-item:nth-of-type(2) {
+		animation-delay: 30ms;
+	}
+	.email-result-item:nth-of-type(3) {
+		animation-delay: 60ms;
+	}
+	.email-result-item:nth-of-type(4) {
+		animation-delay: 90ms;
+	}
+	.email-result-item:nth-of-type(5) {
+		animation-delay: 120ms;
+	}
 
 	.email-result-item:hover {
 		background: var(--color-bg-secondary, #f9fafb);
@@ -644,8 +666,12 @@
 	}
 
 	@keyframes fadeIn {
-		from { opacity: 0; }
-		to { opacity: 1; }
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
 	}
 
 	.loading-spinner {
@@ -667,7 +693,9 @@
 	@media (prefers-reduced-motion: reduce) {
 		.email-result-item {
 			animation: none;
-			transition: background-color 150ms ease, border-color 150ms ease;
+			transition:
+				background-color 150ms ease,
+				border-color 150ms ease;
 		}
 
 		.email-result-item:hover {

@@ -40,6 +40,7 @@ export {
 
 // Brief
 export * from './brief';
+export * from './personalBriefing';
 
 // Calendar
 export {

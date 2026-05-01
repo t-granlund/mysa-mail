@@ -88,14 +88,17 @@
 	}
 </script>
 
-<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4" aria-labelledby="sender-heading">
+<section
+	class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4"
+	aria-labelledby="sender-heading"
+>
 	<h3 id="sender-heading" class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
 		Sender
 	</h3>
 
 	<!-- Avatar and info -->
 	<div class="flex items-center gap-3 mb-4">
-		<div 
+		<div
 			class="w-12 h-12 rounded-full {avatarColor} text-white flex items-center justify-center text-lg font-semibold"
 			aria-hidden="true"
 		>
@@ -103,8 +106,8 @@
 		</div>
 		<div class="flex-1 min-w-0">
 			<p class="font-medium text-text-primary truncate" title={senderName}>{senderName}</p>
-			<a 
-				href="mailto:{senderEmail}" 
+			<a
+				href="mailto:{senderEmail}"
 				class="text-sm text-accent-blue hover:underline truncate block"
 				title={senderEmail}
 			>
@@ -112,8 +115,19 @@
 			</a>
 			{#if senderDomain}
 				<p class="text-xs text-text-muted mt-0.5">
-					<svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+					<svg
+						class="w-3 h-3 inline mr-1"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+						/>
 					</svg>
 					{senderDomain}
 				</p>
@@ -128,8 +142,19 @@
 			class="flex items-center gap-2 px-2 py-1.5 text-sm text-text-secondary rounded-lg
 				   hover:bg-bg-secondary hover:text-accent-blue transition-colors"
 		>
-			<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+			<svg
+				class="w-4 h-4 flex-shrink-0"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+				/>
 			</svg>
 			View all from this sender
 		</a>
@@ -139,8 +164,19 @@
 			class="flex items-center gap-2 px-2 py-1.5 text-sm text-text-secondary rounded-lg
 				   hover:bg-bg-secondary hover:text-accent-blue transition-colors"
 		>
-			<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+			<svg
+				class="w-4 h-4 flex-shrink-0"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+				/>
 			</svg>
 			Create rule for sender
 		</a>
@@ -150,8 +186,19 @@
 			class="flex items-center gap-2 px-2 py-1.5 text-sm text-text-secondary rounded-lg
 				   hover:bg-bg-secondary hover:text-accent-blue transition-colors"
 		>
-			<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+			<svg
+				class="w-4 h-4 flex-shrink-0"
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+				/>
 			</svg>
 			Create rule for domain
 		</a>
@@ -168,13 +215,29 @@
 		>
 			{#if isBlocking}
 				<svg class="w-4 h-4 flex-shrink-0 animate-spin" fill="none" viewBox="0 0 24 24">
-					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"
+					></circle>
+					<path
+						class="opacity-75"
+						fill="currentColor"
+						d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+					></path>
 				</svg>
 				Blocking...
 			{:else}
-				<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+				<svg
+					class="w-4 h-4 flex-shrink-0"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"
+					/>
 				</svg>
 				Block sender
 			{/if}
@@ -183,35 +246,54 @@
 </section>
 
 <!-- Block Sender Confirmation Modal -->
-<Modal 
-	bind:open={showBlockConfirmModal} 
-	title="Block Sender" 
-	danger 
-	on:close={() => showBlockConfirmModal = false}
+<Modal
+	bind:open={showBlockConfirmModal}
+	title="Block Sender"
+	danger
+	on:close={() => (showBlockConfirmModal = false)}
 >
 	<div class="space-y-4">
 		<!-- Sender info -->
-		<div class="flex items-center gap-3 p-3 bg-bg-secondary dark:bg-dark-surface-tertiary rounded-lg">
-			<div 
+		<div
+			class="flex items-center gap-3 p-3 bg-bg-secondary dark:bg-dark-surface-tertiary rounded-lg"
+		>
+			<div
 				class="w-10 h-10 rounded-full {avatarColor} text-white flex items-center justify-center text-base font-semibold"
 				aria-hidden="true"
 			>
 				{senderInitial}
 			</div>
 			<div class="flex-1 min-w-0">
-				<p class="font-semibold text-text-primary dark:text-dark-text-primary truncate">{senderName}</p>
-				<p class="text-sm text-text-secondary dark:text-dark-text-secondary truncate">{senderEmail}</p>
+				<p class="font-semibold text-text-primary dark:text-dark-text-primary truncate">
+					{senderName}
+				</p>
+				<p class="text-sm text-text-secondary dark:text-dark-text-secondary truncate">
+					{senderEmail}
+				</p>
 			</div>
 		</div>
 
 		<!-- Warning info -->
 		<div class="p-3 bg-accent-red/5 border border-accent-red/20 rounded-lg">
 			<div class="flex items-start gap-2">
-				<svg class="w-5 h-5 text-accent-red flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+				<svg
+					class="w-5 h-5 text-accent-red flex-shrink-0 mt-0.5"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+					/>
 				</svg>
 				<div>
-					<p class="font-medium text-text-primary dark:text-dark-text-primary">What happens when you block?</p>
+					<p class="font-medium text-text-primary dark:text-dark-text-primary">
+						What happens when you block?
+					</p>
 					<p class="text-sm text-text-secondary dark:text-dark-text-secondary mt-1">
 						Future emails from this sender will be automatically archived and marked as read.
 					</p>
@@ -221,17 +303,14 @@
 
 		<!-- Confirmation text -->
 		<p class="text-sm text-text-secondary dark:text-dark-text-secondary">
-			Are you sure you want to block <strong class="text-text-primary dark:text-dark-text-primary">{senderName}</strong>?
-			You can unblock them later by removing the rule.
+			Are you sure you want to block <strong class="text-text-primary dark:text-dark-text-primary"
+				>{senderName}</strong
+			>? You can unblock them later by removing the rule.
 		</p>
 	</div>
 
 	<svelte:fragment slot="footer">
-		<Button variant="ghost" on:click={() => showBlockConfirmModal = false}>
-			Cancel
-		</Button>
-		<Button variant="danger" on:click={confirmBlockSender}>
-			Block Sender
-		</Button>
+		<Button variant="ghost" on:click={() => (showBlockConfirmModal = false)}>Cancel</Button>
+		<Button variant="danger" on:click={confirmBlockSender}>Block Sender</Button>
 	</svelte:fragment>
 </Modal>

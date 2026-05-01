@@ -2,7 +2,12 @@
 <script lang="ts">
 	import { createEventDispatcher, onMount } from 'svelte';
 	import Icon from '$lib/components/ui/Icon.svelte';
-	import { groupedChangelog, changelogStore, changelogLoading, type ChangelogEntry } from '$lib/stores/changelog';
+	import {
+		groupedChangelog,
+		changelogStore,
+		changelogLoading,
+		type ChangelogEntry
+	} from '$lib/stores/changelog';
 	import ChangeLogEntry from './ChangeLogEntry.svelte';
 
 	export let pageSize = 20;
@@ -94,8 +99,7 @@
 			<Icon name="Inbox" size={48} class="text-ink-muted mb-4 block" />
 			<h3 class="text-lg font-semibold text-text-primary mb-2">No activity yet</h3>
 			<p class="text-text-secondary">
-				Your actions will appear here as you triage emails, create rules, and manage
-				subscriptions.
+				Your actions will appear here as you triage emails, create rules, and manage subscriptions.
 			</p>
 		</div>
 	{:else}

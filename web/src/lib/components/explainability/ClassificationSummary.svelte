@@ -29,7 +29,10 @@
 		archive: { label: 'Archive', variant: 'default' }
 	};
 
-	$: config = bucketConfig[classification.bucket] || { label: classification.bucket, variant: 'default' };
+	$: config = bucketConfig[classification.bucket] || {
+		label: classification.bucket,
+		variant: 'default'
+	};
 	$: confidencePercent = Math.round(classification.confidence * 100);
 
 	// Determine confidence level description
@@ -48,7 +51,9 @@
 	<!-- Bucket Badge -->
 	<div class="flex items-center justify-between">
 		<div class="flex items-center gap-2">
-			<span class="text-2xl text-ink-secondary"><Icon name="Folder" size={26} strokeWidth={1.5} /></span>
+			<span class="text-2xl text-ink-secondary"
+				><Icon name="Folder" size={26} strokeWidth={1.5} /></span
+			>
 			<Badge variant={config.variant} size="lg">
 				{config.label}
 			</Badge>
@@ -79,7 +84,9 @@
 	{#if classification.reasonText}
 		<div class="p-3 bg-bg-secondary rounded-lg">
 			<div class="flex items-start gap-2">
-				<span class="text-lg flex-shrink-0 text-ink-secondary"><Icon name="Lightbulb" size={20} strokeWidth={1.5} /></span>
+				<span class="text-lg flex-shrink-0 text-ink-secondary"
+					><Icon name="Lightbulb" size={20} strokeWidth={1.5} /></span
+				>
 				<div>
 					<p class="text-sm text-text-primary font-medium">Why this classification?</p>
 					<p class="text-sm text-text-secondary mt-1">{classification.reasonText}</p>

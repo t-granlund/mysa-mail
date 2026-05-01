@@ -39,9 +39,13 @@
 </script>
 
 <span
-	class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full border {intensityClasses[intensity]}"
+	class="inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-full border {intensityClasses[
+		intensity
+	]}"
 	title="{messageCount} emails in last 30 days"
 >
-	<span aria-hidden="true" class="text-ink-secondary"><Icon name={frequencyIcons[frequency]} size={12} strokeWidth={1.5} /></span>
+	<span aria-hidden="true" class="text-ink-secondary"
+		><Icon name={frequencyIcons[frequency]} size={12} strokeWidth={1.5} /></span
+	>
 	{label}
 </span>

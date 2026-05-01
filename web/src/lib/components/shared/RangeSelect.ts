@@ -118,12 +118,10 @@ export function rangeSelect<T>(
  * Helper function to create a range select handler
  * that works with a selection store
  */
-export function createRangeSelectHandler<T extends { id: string }>(
-	selectionStore: {
-		selectRange: (targetId: string) => void;
-		toggle: (id: string) => void;
-	}
-) {
+export function createRangeSelectHandler<T extends { id: string }>(selectionStore: {
+	selectRange: (targetId: string) => void;
+	toggle: (id: string) => void;
+}) {
 	return {
 		onRangeSelect: (ids: string[]) => {
 			// Use the last ID in the range as the target for selectRange

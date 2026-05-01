@@ -1,8 +1,9 @@
 # 📊 Mysa Mail - Project Status Dashboard
 
-> **Last Updated:** 2025-01-17  
+> **Last Updated:** 2026-04-30  
 > **Current Version:** v1.2.0 (Multi-Provider & AI)  
-> **Status:** ✅ Production Ready
+> **Branch:** `dbos-migration/phase-1` (Phases 2, 3, 4-partial, 5-partial landed)  
+> **Status:** ✅ Production Ready · 🟡 DBOS migration in flight
 
 ---
 
@@ -300,6 +301,15 @@ cd web && npm run dev
 - [ ] Frontend account switcher UI
 - [ ] Frontend AI reply components
 
+### DBOS Durable Workflows Migration (`DBOS_MIGRATION_PLAN.md`)
+- [x] **Phase 1** — Drop-in DBOS integration (`DBOS(fastapi=app)` + lifespan launch)
+- [x] **Phase 2** — `ApprovalWorkflow` rewritten as DB-backed; durable expiry watcher via `@DBOS.workflow` + `DBOS.sleep`; +11 tests
+- [x] **Phase 3** — `SubscriptionManager` rewritten as DB-backed (`payload` JSON column added); +9 tests
+- [x] **Phase 4 (partial)** — All 5 signal detectors decorated `@DBOS.step`; classifier-as-workflow + triage-as-workflow deferred (would require launching DBOS in every test fixture)
+- [x] **Phase 5 (partial)** — `@DBOS.scheduled` engagement-rescore wired up & tested; daily-brief stub awaits service-principal auth refactor; +5 tests
+- [x] **News-Household absorption advanced** — Python-native `mysa_mail/briefing/` contracts, Weather/RSS/Calendar/Reminders/Email-intel seams, Graph email adapter, CalDAV calendar adapter, static HTML renderer/exporter, CLI (`mysa-mail briefing ...`), API (`/api/v1/briefing/today`, `/latest`), persisted `briefing_runs`, DBOS 3× daily hooks, Svelte `/today` page, golden-master parity helper; +55 focused backend tests
+- [ ] Conductor dashboard hookup + production deploy
+
 ### Medium Term (v1.3.0)
 - [ ] Custom bucket creation
 - [ ] Advanced analytics dashboard
@@ -345,7 +355,7 @@ cd web && npm run dev
 | **Signal Detectors** | 5 |
 | **Email Providers** | 3 (Microsoft, Google, Apple) |
 | **Svelte Stores** | 15 |
-| **Test Files** | 6 |
+| **Test Files** | 15+ (DBOS migration + News-Household briefing absorption tests added) |
 | **Documentation Files** | 13 |
 
 ---

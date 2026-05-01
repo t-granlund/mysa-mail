@@ -11,27 +11,32 @@ import type {
 } from '$lib/types/api';
 
 // Helper to search demo emails
-function searchDemoEmails(query: string, filters?: {
-	bucket?: StorageBucket;
-	tags?: OverlayTag[];
-	from?: string;
-	limit?: number;
-}): SearchResult {
+function searchDemoEmails(
+	query: string,
+	filters?: {
+		bucket?: StorageBucket;
+		tags?: OverlayTag[];
+		from?: string;
+		limit?: number;
+	}
+): SearchResult {
 	const startTime = Date.now();
 	const q = query.toLowerCase();
 
-	let results = demoEmails.filter(email => {
-		const matchesQuery = !q ||
+	let results = demoEmails.filter((email) => {
+		const matchesQuery =
+			!q ||
 			email.subject.toLowerCase().includes(q) ||
 			(email.preview ?? '').toLowerCase().includes(q) ||
 			email.from.email.toLowerCase().includes(q) ||
 			(email.from.name ?? '').toLowerCase().includes(q);
 
 		const matchesBucket = !filters?.bucket || email.classification?.bucket === filters.bucket;
-		const matchesTags = !filters?.tags?.length ||
-			filters.tags.some(tag => email.classification?.overlayTags.includes(tag));
-		const matchesFrom = !filters?.from ||
-			email.from.email.toLowerCase().includes(filters.from.toLowerCase());
+		const matchesTags =
+			!filters?.tags?.length ||
+			filters.tags.some((tag) => email.classification?.overlayTags.includes(tag));
+		const matchesFrom =
+			!filters?.from || email.from.email.toLowerCase().includes(filters.from.toLowerCase());
 
 		return matchesQuery && matchesBucket && matchesTags && matchesFrom;
 	});
@@ -48,17 +53,15 @@ function searchDemoEmails(query: string, filters?: {
 }
 
 /** Simple text search */
-export async function search(
-	query: string,
-	limit?: number
-): Promise<SearchResult> {
+export async function search(query: string, limit?: number): Promise<SearchResult> {
 	return apiWithDemoFallback(
-		() => api.get('/search', {
-			params: {
-				q: query,
-				limit: limit ?? 20
-			}
-		}),
+		() =>
+			api.get('/search', {
+				params: {
+					q: query,
+					limit: limit ?? 20
+				}
+			}),
 		() => searchDemoEmails(query, { limit })
 	);
 }
@@ -66,47 +69,50 @@ export async function search(
 /** Advanced search with filters */
 export async function advancedSearch(params: SearchQuery): Promise<SearchResult> {
 	return apiWithDemoFallback(
-		() => api.get('/search/advanced', {
-			params: {
-				q: params.q,
+		() =>
+			api.get('/search/advanced', {
+				params: {
+					q: params.q,
+					bucket: params.bucket,
+					tags: params.tags?.join(','),
+					from: params.from,
+					to: params.to,
+					start_date: params.startDate,
+					end_date: params.endDate,
+					has_attachments: params.hasAttachments,
+					is_read: params.isRead,
+					limit: params.limit ?? 20,
+					offset: params.offset ?? 0
+				}
+			}),
+		() =>
+			searchDemoEmails(params.q, {
 				bucket: params.bucket,
-				tags: params.tags?.join(','),
+				tags: params.tags,
 				from: params.from,
-				to: params.to,
-				start_date: params.startDate,
-				end_date: params.endDate,
-				has_attachments: params.hasAttachments,
-				is_read: params.isRead,
-				limit: params.limit ?? 20,
-				offset: params.offset ?? 0
-			}
-		}),
-		() => searchDemoEmails(params.q, {
-			bucket: params.bucket,
-			tags: params.tags,
-			from: params.from,
-			limit: params.limit
-		})
+				limit: params.limit
+			})
 	);
 }
 
 /** Get search facets for filtering */
 export async function getSearchFacets(query: string): Promise<SearchFacets> {
 	return apiWithDemoFallback(
-		() => api.get('/search/facets', {
-			params: { q: query }
-		}),
+		() =>
+			api.get('/search/facets', {
+				params: { q: query }
+			}),
 		() => {
 			// Generate facets from demo data
 			const bucketCounts = new Map<StorageBucket, number>();
 			const tagCounts = new Map<OverlayTag, number>();
 			const senderCounts = new Map<string, number>();
 
-			demoEmails.forEach(email => {
+			demoEmails.forEach((email) => {
 				const bucket = email.classification?.bucket;
 				if (bucket) bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1);
 
-				email.classification?.overlayTags.forEach(tag => {
+				email.classification?.overlayTags.forEach((tag) => {
 					tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
 				});
 
@@ -203,9 +209,10 @@ export async function getSearchSuggestions(
 	partialQuery: string
 ): Promise<{ suggestions: string[] }> {
 	return apiWithDemoFallback(
-		() => api.get('/search/suggestions', {
-			params: { q: partialQuery }
-		}),
+		() =>
+			api.get('/search/suggestions', {
+				params: { q: partialQuery }
+			}),
 		() => {
 			const q = partialQuery.toLowerCase();
 			const suggestions = [
@@ -217,7 +224,7 @@ export async function getSearchSuggestions(
 				'invoice',
 				'receipt',
 				'weekly report'
-			].filter(s => s.toLowerCase().includes(q));
+			].filter((s) => s.toLowerCase().includes(q));
 			return { suggestions: suggestions.slice(0, 5) };
 		}
 	);

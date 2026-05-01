@@ -24,9 +24,7 @@
 				{/if}
 			</h2>
 			{#if hasMore}
-				<a href="/inbox?tag=urgent" class="text-sm text-accent-blue hover:underline">
-					View all
-				</a>
+				<a href="/inbox?tag=urgent" class="text-sm text-accent-blue hover:underline"> View all </a>
 			{/if}
 		</div>
 	</div>

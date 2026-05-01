@@ -120,8 +120,12 @@
 				stroke="currentColor"
 				viewBox="0 0 24 24"
 			>
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-					  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+				/>
 			</svg>
 			<input
 				type="text"
@@ -138,7 +142,12 @@
 					aria-label="Clear search"
 				>
 					<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M6 18L18 6M6 6l12 12"
+						/>
 					</svg>
 				</button>
 			{/if}
@@ -152,8 +161,8 @@
 						on:click={() => (filterStatus = option.id)}
 						class="px-3 py-1.5 text-sm font-medium rounded-md transition-colors
 							   {filterStatus === option.id
-									? 'bg-white dark:bg-dark-surface-secondary text-text-primary shadow-sm'
-									: 'text-text-muted hover:text-text-secondary'}"
+							? 'bg-white dark:bg-dark-surface-secondary text-text-primary shadow-sm'
+							: 'text-text-muted hover:text-text-secondary'}"
 					>
 						{option.label}
 					</button>
@@ -185,8 +194,12 @@
 						stroke="currentColor"
 						viewBox="0 0 24 24"
 					>
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-							  d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
+						/>
 					</svg>
 				</button>
 			</div>
@@ -198,10 +211,7 @@
 		<p class="text-sm text-text-muted">
 			Showing {sortedRules.length} of {rules.length} rule{rules.length !== 1 ? 's' : ''}
 			{#if searchQuery.trim()}
-				<button
-					on:click={clearSearch}
-					class="ml-2 text-accent-blue hover:underline"
-				>
+				<button on:click={clearSearch} class="ml-2 text-accent-blue hover:underline">
 					Clear search
 				</button>
 			{/if}
@@ -214,21 +224,21 @@
 			<SkeletonList variant="rule" count={4} />
 		</div>
 
-	<!-- Empty state -->
+		<!-- Empty state -->
 	{:else if rules.length === 0}
 		<RulesEmptyState
 			on:create={() => dispatch('create')}
 			on:createExample={(e) => dispatch('createExample', e.detail)}
 		/>
 
-	<!-- No results -->
+		<!-- No results -->
 	{:else if sortedRules.length === 0}
 		<div class="text-center py-12">
-			<span class="text-4xl mb-4 block text-ink-secondary"><Icon name="SearchX" size={48} strokeWidth={1.5} /></span>
+			<span class="text-4xl mb-4 block text-ink-secondary"
+				><Icon name="SearchX" size={48} strokeWidth={1.5} /></span
+			>
 			<h3 class="text-lg font-medium text-text-primary mb-2">No rules found</h3>
-			<p class="text-text-muted mb-4">
-				No rules match your current filters.
-			</p>
+			<p class="text-text-muted mb-4">No rules match your current filters.</p>
 			<button
 				on:click={() => {
 					clearSearch();
@@ -240,7 +250,7 @@
 			</button>
 		</div>
 
-	<!-- Rules list -->
+		<!-- Rules list -->
 	{:else}
 		<div class="grid grid-cols-1 lg:grid-cols-2 gap-4" role="list">
 			{#each sortedRules as rule (rule.id)}

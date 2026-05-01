@@ -14,6 +14,8 @@ import re
 from dataclasses import dataclass
 from enum import StrEnum, auto
 
+from dbos import DBOS
+
 from mysa_mail.models.classification import SignalMatch
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.utils.logging import get_logger
@@ -303,6 +305,7 @@ class ActionabilitySignal:
             return message.body_preview
         return ""
 
+    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect actionability signals in an email.
 

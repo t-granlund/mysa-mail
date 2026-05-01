@@ -173,12 +173,9 @@
 		return colors[(level - 1) % colors.length];
 	}
 
-	$: parsedBlocks =
-		contentType === 'html' ? parseHtmlContent(content) : parseTextContent(content);
+	$: parsedBlocks = contentType === 'html' ? parseHtmlContent(content) : parseTextContent(content);
 	$: hasQuotes = hasQuotedContent(parsedBlocks);
-	$: visibleBlocks = showQuotes
-		? parsedBlocks
-		: parsedBlocks.filter((b) => b.type === 'content');
+	$: visibleBlocks = showQuotes ? parsedBlocks : parsedBlocks.filter((b) => b.type === 'content');
 	$: quoteCount = parsedBlocks.filter((b) => b.type === 'quote').length;
 </script>
 
@@ -191,9 +188,7 @@
 					{@html sanitizeEmailHtml(block.text)}
 				</div>
 			{:else}
-				<div
-					class="whitespace-pre-wrap text-sm text-text-secondary dark:text-dark-text-secondary"
-				>
+				<div class="whitespace-pre-wrap text-sm text-text-secondary dark:text-dark-text-secondary">
 					{block.text}
 				</div>
 			{/if}
@@ -204,7 +199,9 @@
 			>
 				{#if contentType === 'html'}
 					<!-- SECURITY: Quoted HTML content sanitized via DOMPurify -->
-					<div class="prose prose-sm max-w-none text-text-muted dark:text-dark-text-muted opacity-75">
+					<div
+						class="prose prose-sm max-w-none text-text-muted dark:text-dark-text-muted opacity-75"
+					>
 						{@html sanitizeEmailHtml(block.text)}
 					</div>
 				{:else}
@@ -234,7 +231,8 @@
 					d="M8 12h.01M12 12h.01M16 12h.01"
 				/>
 			</svg>
-			Show quoted text ({quoteCount} {quoteCount === 1 ? 'quote' : 'quotes'})
+			Show quoted text ({quoteCount}
+			{quoteCount === 1 ? 'quote' : 'quotes'})
 		</button>
 	{:else if hasQuotes && showQuotes}
 		<button
@@ -245,12 +243,7 @@
 			on:click={() => (showQuotes = false)}
 		>
 			<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					stroke-width="2"
-					d="M5 15l7-7 7 7"
-				/>
+				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
 			</svg>
 			Hide quoted text
 		</button>
@@ -259,6 +252,10 @@
 
 <style>
 	.quoted-content :global(blockquote) {
-		@apply border-l-2 border-accent/40 pl-3 my-2 text-ink-muted opacity-75;
+		border-left: 2px solid rgb(143 168 155 / 0.4);
+		margin-block: 0.5rem;
+		padding-left: 0.75rem;
+		color: #6f9b8c;
+		opacity: 0.75;
 	}
 </style>

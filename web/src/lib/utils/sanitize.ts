@@ -140,8 +140,7 @@ function getEmailSanitizeConfig(_options?: { allowImages?: boolean }) {
 		// Force all links to open in new tab safely
 		ADD_ATTR: ['target', 'rel'],
 		// Forbid dangerous protocols
-		ALLOWED_URI_REGEXP:
-			/^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
+		ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i,
 		// Remove empty attributes
 		KEEP_CONTENT: true,
 		// Prevent DOM clobbering attacks
@@ -205,18 +204,13 @@ setupDOMPurifyHooks();
  * {@html safeHtml}
  * ```
  */
-export function sanitizeEmailHtml(
-	html: string,
-	options?: { allowImages?: boolean }
-): string {
+export function sanitizeEmailHtml(html: string, options?: { allowImages?: boolean }): string {
 	if (!html) return '';
 
 	// In SSR context, return empty or escaped content
 	if (typeof window === 'undefined') {
 		// Basic escape for SSR - the real sanitization happens client-side
-		return html
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;');
+		return html.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 	}
 
 	const config = getEmailSanitizeConfig(options);

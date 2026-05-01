@@ -40,9 +40,7 @@
 					<li class="flex items-center gap-2 text-sm">
 						<span class="text-accent-blue"><Icon name="FileText" size={16} /></span>
 						<span class="text-text-primary">{rule}</span>
-						<a href="/rules" class="text-xs text-accent-blue hover:underline ml-auto">
-							Edit
-						</a>
+						<a href="/rules" class="text-xs text-accent-blue hover:underline ml-auto"> Edit </a>
 					</li>
 				{/each}
 			</ul>
@@ -78,7 +76,7 @@
 	{#if classification.reasonCode}
 		<div class="pt-2 border-t border-bg-tertiary">
 			<span class="text-xs text-text-muted">
-				Classification method: 
+				Classification method:
 				<span class="font-mono">{classification.reasonCode}</span>
 			</span>
 		</div>

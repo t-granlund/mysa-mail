@@ -48,11 +48,7 @@
 
 		// Don't capture if typing in an input
 		const target = e.target as HTMLElement;
-		if (
-			target.tagName === 'INPUT' ||
-			target.tagName === 'TEXTAREA' ||
-			target.isContentEditable
-		) {
+		if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
 			return;
 		}
 
@@ -190,9 +186,13 @@
 	</button>
 
 	<!-- Keyboard hint -->
-	<div class="hidden sm:flex items-center gap-1 ml-2 text-xs text-text-muted dark:text-dark-text-muted">
-		<kbd class="px-1.5 py-0.5 rounded bg-bg-tertiary dark:bg-dark-surface-tertiary font-mono">p</kbd>
+	<div
+		class="hidden sm:flex items-center gap-1 ml-2 text-xs text-text-muted dark:text-dark-text-muted"
+	>
+		<kbd class="px-1.5 py-0.5 rounded bg-bg-tertiary dark:bg-dark-surface-tertiary font-mono">p</kbd
+		>
 		<span>/</span>
-		<kbd class="px-1.5 py-0.5 rounded bg-bg-tertiary dark:bg-dark-surface-tertiary font-mono">n</kbd>
+		<kbd class="px-1.5 py-0.5 rounded bg-bg-tertiary dark:bg-dark-surface-tertiary font-mono">n</kbd
+		>
 	</div>
 </nav>

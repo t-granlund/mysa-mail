@@ -21,14 +21,14 @@
 
 <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
 	<!-- Icon -->
-	<div class="w-14 h-14 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center mb-4">
+	<div
+		class="w-14 h-14 rounded-full bg-sage-100 dark:bg-sage-900 flex items-center justify-center mb-4"
+	>
 		<Icon name="Search" size={28} strokeWidth={1.5} class="text-sage-500" />
 	</div>
 
 	<!-- Title -->
-	<h3 class="text-headline text-text-primary mb-2">
-		Let's widen our search
-	</h3>
+	<h3 class="text-headline text-text-primary mb-2">Let's widen our search</h3>
 
 	<!-- Description -->
 	<p class="text-body text-sage-600 dark:text-sage-400 max-w-sm mb-4">
@@ -46,12 +46,21 @@
 	</p>
 
 	<!-- Suggestions -->
-	<div class="bg-cream-100 dark:bg-sage-900/30 rounded-lg p-4 max-w-md w-full mb-6 border border-cream-200 dark:border-sage-700">
-		<h4 class="text-sm font-medium text-sage-700 dark:text-sage-300 mb-3 text-left">Gentle suggestions:</h4>
+	<div
+		class="bg-cream-100 dark:bg-sage-900/30 rounded-lg p-4 max-w-md w-full mb-6 border border-cream-200 dark:border-sage-700"
+	>
+		<h4 class="text-sm font-medium text-sage-700 dark:text-sage-300 mb-3 text-left">
+			Gentle suggestions:
+		</h4>
 		<ul class="space-y-2 text-left">
 			{#each suggestions as suggestion}
 				<li class="flex items-start gap-2 text-sm text-sage-600 dark:text-sage-400">
-					<Icon name="ArrowRight" size={16} strokeWidth={2} class="mt-0.5 text-sage-500 flex-shrink-0" />
+					<Icon
+						name="ArrowRight"
+						size={16}
+						strokeWidth={2}
+						class="mt-0.5 text-sage-500 flex-shrink-0"
+					/>
 					{suggestion}
 				</li>
 			{/each}

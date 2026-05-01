@@ -56,24 +56,40 @@
 			label: `Tag: ${tagNames[t]}`
 		})),
 		...(filters.startDate
-			? [{ type: 'startDate' as const, value: undefined, label: `From: ${formatDate(filters.startDate)}` }]
+			? [
+					{
+						type: 'startDate' as const,
+						value: undefined,
+						label: `From: ${formatDate(filters.startDate)}`
+					}
+				]
 			: []),
 		...(filters.endDate
-			? [{ type: 'endDate' as const, value: undefined, label: `To: ${formatDate(filters.endDate)}` }]
+			? [
+					{
+						type: 'endDate' as const,
+						value: undefined,
+						label: `To: ${formatDate(filters.endDate)}`
+					}
+				]
 			: []),
 		...(filters.hasAttachments !== null
-			? [{
-					type: 'hasAttachments' as const,
-					value: undefined,
-					label: filters.hasAttachments ? 'Has attachments' : 'No attachments'
-				}]
+			? [
+					{
+						type: 'hasAttachments' as const,
+						value: undefined,
+						label: filters.hasAttachments ? 'Has attachments' : 'No attachments'
+					}
+				]
 			: []),
 		...(filters.isUnread !== null
-			? [{
-					type: 'isUnread' as const,
-					value: undefined,
-					label: filters.isUnread ? 'Unread only' : 'Read only'
-				}]
+			? [
+					{
+						type: 'isUnread' as const,
+						value: undefined,
+						label: filters.isUnread ? 'Unread only' : 'Read only'
+					}
+				]
 			: []),
 		...(filters.sender
 			? [{ type: 'sender' as const, value: undefined, label: `From: ${filters.sender}` }]
@@ -84,7 +100,9 @@
 </script>
 
 {#if hasFilters}
-	<div class="flex flex-wrap items-center gap-2 px-4 py-2 bg-bg-secondary border-b border-bg-tertiary">
+	<div
+		class="flex flex-wrap items-center gap-2 px-4 py-2 bg-bg-secondary border-b border-bg-tertiary"
+	>
 		<span class="text-xs text-text-muted font-medium">Active filters:</span>
 
 		{#each activeChips as chip}
@@ -101,7 +119,12 @@
 					stroke="currentColor"
 					viewBox="0 0 24 24"
 				>
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M6 18L18 6M6 6l12 12"
+					/>
 				</svg>
 			</button>
 		{/each}

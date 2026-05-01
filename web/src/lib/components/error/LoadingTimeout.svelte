@@ -85,28 +85,18 @@
 	});
 
 	// Format elapsed time
-	$: elapsedDisplay = elapsedSeconds < 60
-		? `${elapsedSeconds}s`
-		: `${Math.floor(elapsedSeconds / 60)}m ${elapsedSeconds % 60}s`;
+	$: elapsedDisplay =
+		elapsedSeconds < 60
+			? `${elapsedSeconds}s`
+			: `${Math.floor(elapsedSeconds / 60)}m ${elapsedSeconds % 60}s`;
 </script>
 
 {#if loading}
 	<div class="flex flex-col items-center justify-center p-8" role="status" aria-live="polite">
 		<!-- Spinner -->
 		<div class="relative mb-4">
-			<svg
-				class="w-12 h-12 animate-spin text-primary-500"
-				viewBox="0 0 24 24"
-				fill="none"
-			>
-				<circle
-					class="opacity-25"
-					cx="12"
-					cy="12"
-					r="10"
-					stroke="currentColor"
-					stroke-width="4"
-				/>
+			<svg class="w-12 h-12 animate-spin text-primary-500" viewBox="0 0 24 24" fill="none">
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
 				<path
 					class="opacity-75"
 					fill="currentColor"
@@ -116,7 +106,9 @@
 
 			{#if isSlow}
 				<!-- Warning indicator -->
-				<div class="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+				<div
+					class="absolute -top-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center text-white text-xs font-bold"
+				>
 					!
 				</div>
 			{/if}
@@ -145,21 +137,18 @@
 					</Button>
 				{/if}
 				{#if showCancel}
-					<Button variant="ghost" size="sm" on:click={handleCancel}>
-						✕ Cancel
-					</Button>
+					<Button variant="ghost" size="sm" on:click={handleCancel}>✕ Cancel</Button>
 				{/if}
 			</div>
 		{:else if showCancel}
-			<Button variant="ghost" size="sm" on:click={handleCancel}>
-				✕ Cancel
-			</Button>
+			<Button variant="ghost" size="sm" on:click={handleCancel}>✕ Cancel</Button>
 		{/if}
 
 		<!-- Helpful tip when slow -->
 		{#if isSlow}
 			<p class="text-xs text-sage-500 mt-4 max-w-xs text-center">
-				<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> 🌿 Take a breath. The server is doing its best. You can retry or wait peacefully.
+				<Icon name="Lightbulb" size={14} class="inline-block mr-1" /> 🌿 Take a breath. The server is
+				doing its best. You can retry or wait peacefully.
 			</p>
 		{/if}
 	</div>

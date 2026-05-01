@@ -3,6 +3,7 @@
 Manual testing checklist for User Acceptance Testing (UAT).
 
 > **Quick Start:** Run automated checks first:
+>
 > ```bash
 > npx ts-node scripts/qa-checklist.ts
 > ```
@@ -108,66 +109,66 @@ Manual testing checklist for User Acceptance Testing (UAT).
 
 ### Global Navigation (`g` + key)
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `g d` | Go to Dashboard | [ ] |
-| `g t` | Go to Triage | [ ] |
-| `g i` | Go to Inbox | [ ] |
-| `g r` | Go to Rules | [ ] |
-| `g s` | Go to Subscriptions | [ ] |
-| `g a` | Go to Automations | [ ] |
-| `g c` | Go to Changelog | [ ] |
+| Shortcut | Action              | Test |
+| -------- | ------------------- | ---- |
+| `g d`    | Go to Dashboard     | [ ]  |
+| `g t`    | Go to Triage        | [ ]  |
+| `g i`    | Go to Inbox         | [ ]  |
+| `g r`    | Go to Rules         | [ ]  |
+| `g s`    | Go to Subscriptions | [ ]  |
+| `g a`    | Go to Automations   | [ ]  |
+| `g c`    | Go to Changelog     | [ ]  |
 
 ### List Navigation
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `j` | Move down | [ ] |
-| `k` | Move up | [ ] |
-| `x` | Toggle selection | [ ] |
-| `Enter` | Open selected | [ ] |
-| `Ctrl/⌘ + a` | Select all | [ ] |
+| Shortcut     | Action           | Test |
+| ------------ | ---------------- | ---- |
+| `j`          | Move down        | [ ]  |
+| `k`          | Move up          | [ ]  |
+| `x`          | Toggle selection | [ ]  |
+| `Enter`      | Open selected    | [ ]  |
+| `Ctrl/⌘ + a` | Select all       | [ ]  |
 
 ### Triage Actions (on `/triage`)
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `a` | Accept classification | [ ] |
-| `s` | Skip item | [ ] |
-| `c` | Open reclassify | [ ] |
-| `u` | Undo last action | [ ] |
+| Shortcut | Action                | Test |
+| -------- | --------------------- | ---- |
+| `a`      | Accept classification | [ ]  |
+| `s`      | Skip item             | [ ]  |
+| `c`      | Open reclassify       | [ ]  |
+| `u`      | Undo last action      | [ ]  |
 
 ### Message Actions (on `/messages/[id]`)
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `r` | Reply | [ ] |
-| `Shift + r` | Reply all | [ ] |
-| `f` | Forward | [ ] |
-| `e` | Archive | [ ] |
-| `#` | Delete | [ ] |
+| Shortcut    | Action    | Test |
+| ----------- | --------- | ---- |
+| `r`         | Reply     | [ ]  |
+| `Shift + r` | Reply all | [ ]  |
+| `f`         | Forward   | [ ]  |
+| `e`         | Archive   | [ ]  |
+| `#`         | Delete    | [ ]  |
 
 ### Thread Navigation (in thread view)
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `n` | Next message | [ ] |
-| `p` | Previous message | [ ] |
-| `e` | Expand message | [ ] |
-| `c` | Collapse message | [ ] |
-| `Shift + e` | Expand all | [ ] |
-| `Shift + c` | Collapse all | [ ] |
+| Shortcut    | Action           | Test |
+| ----------- | ---------------- | ---- |
+| `n`         | Next message     | [ ]  |
+| `p`         | Previous message | [ ]  |
+| `e`         | Expand message   | [ ]  |
+| `c`         | Collapse message | [ ]  |
+| `Shift + e` | Expand all       | [ ]  |
+| `Shift + c` | Collapse all     | [ ]  |
 
 ### Global Shortcuts
 
-| Shortcut | Action | Test |
-|----------|--------|------|
-| `?` | Show shortcuts modal | [ ] |
-| `/` | Focus search | [ ] |
-| `Ctrl/⌘ + k` | Command palette | [ ] |
-| `Ctrl/⌘ + z` | Undo | [ ] |
-| `Escape` | Close modal/panel | [ ] |
-| `[` | Toggle sidebar | [ ] |
+| Shortcut     | Action               | Test |
+| ------------ | -------------------- | ---- |
+| `?`          | Show shortcuts modal | [ ]  |
+| `/`          | Focus search         | [ ]  |
+| `Ctrl/⌘ + k` | Command palette      | [ ]  |
+| `Ctrl/⌘ + z` | Undo                 | [ ]  |
+| `Escape`     | Close modal/panel    | [ ]  |
+| `[`          | Toggle sidebar       | [ ]  |
 
 ---
 
@@ -211,13 +212,13 @@ Manual testing checklist for User Acceptance Testing (UAT).
 
 ### Responsive Breakpoints
 
-| Width | Device | Test |
-|-------|--------|------|
-| 320px | Small phone | [ ] |
-| 375px | iPhone SE | [ ] |
-| 414px | iPhone 14 | [ ] |
-| 768px | iPad | [ ] |
-| 1024px | iPad Pro | [ ] |
+| Width  | Device      | Test |
+| ------ | ----------- | ---- |
+| 320px  | Small phone | [ ]  |
+| 375px  | iPhone SE   | [ ]  |
+| 414px  | iPhone 14   | [ ]  |
+| 768px  | iPad        | [ ]  |
+| 1024px | iPad Pro    | [ ]  |
 
 ### Mobile Navigation
 
@@ -297,25 +298,26 @@ Manual testing checklist for User Acceptance Testing (UAT).
 
 ## ✅ Final Sign-Off
 
-| Category | Status | Tester | Date |
-|----------|--------|--------|------|
-| Dashboard | ⬜ | | |
-| Triage | ⬜ | | |
-| Messages | ⬜ | | |
-| Rules | ⬜ | | |
-| Subscriptions | ⬜ | | |
-| Keyboard Shortcuts | ⬜ | | |
-| Dark Mode | ⬜ | | |
-| Mobile | ⬜ | | |
-| Accessibility | ⬜ | | |
+| Category           | Status | Tester | Date |
+| ------------------ | ------ | ------ | ---- |
+| Dashboard          | ⬜     |        |      |
+| Triage             | ⬜     |        |      |
+| Messages           | ⬜     |        |      |
+| Rules              | ⬜     |        |      |
+| Subscriptions      | ⬜     |        |      |
+| Keyboard Shortcuts | ⬜     |        |      |
+| Dark Mode          | ⬜     |        |      |
+| Mobile             | ⬜     |        |      |
+| Accessibility      | ⬜     |        |      |
 
 **UAT Approved:** ⬜ Yes / ⬜ No
 
 **Notes:**
+
 ```
 
 ```
 
 ---
 
-*Generated by code-puppy 🐶 for Mysa Mail*
+_Generated by code-puppy 🐶 for Mysa Mail_

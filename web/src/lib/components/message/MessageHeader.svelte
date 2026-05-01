@@ -22,8 +22,18 @@
 	};
 
 	// Map buckets to Badge variants (bucket colors)
-	type BadgeVariant = 'httBrands' | 'frenchies' | 'lashLounge' | 'bishops' | 'automations' | 'receipts' | 'urgent' | 'action' | 'fyi' | 'default';
-	
+	type BadgeVariant =
+		| 'httBrands'
+		| 'frenchies'
+		| 'lashLounge'
+		| 'bishops'
+		| 'automations'
+		| 'receipts'
+		| 'urgent'
+		| 'action'
+		| 'fyi'
+		| 'default';
+
 	const bucketVariants: Record<StorageBucket, BadgeVariant> = {
 		htt_brands: 'httBrands',
 		frenchies: 'frenchies',
@@ -70,10 +80,10 @@
 		class="inline-flex items-center gap-1 text-sm text-text-muted hover:text-text-primary transition-colors mb-4 group"
 		aria-label="Go back to {backLabel}"
 	>
-		<svg 
-			class="w-4 h-4 transition-transform group-hover:-translate-x-0.5" 
-			fill="none" 
-			stroke="currentColor" 
+		<svg
+			class="w-4 h-4 transition-transform group-hover:-translate-x-0.5"
+			fill="none"
+			stroke="currentColor"
 			viewBox="0 0 24 24"
 			aria-hidden="true"
 		>
@@ -103,8 +113,19 @@
 
 		{#if message.hasAttachments}
 			<Badge variant="default" size="md">
-				<svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+				<svg
+					class="w-3 h-3 mr-1"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
+					/>
 				</svg>
 				Attachments
 			</Badge>
@@ -122,7 +143,9 @@
 		{#if message.flag?.flagStatus === 'flagged'}
 			<Badge variant="action" size="md">
 				<svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+					<path
+						d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
+					/>
 				</svg>
 				Flagged
 			</Badge>

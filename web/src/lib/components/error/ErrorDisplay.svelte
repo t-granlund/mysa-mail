@@ -99,14 +99,14 @@
 			</p>
 
 			<!-- Reassuring message -->
-			<p class="text-sm text-sage-500 mb-4">Don't worry — these things happen. We're here to help.</p>
+			<p class="text-sm text-sage-500 mb-4">
+				Don't worry — these things happen. We're here to help.
+			</p>
 
 			<!-- Actions -->
 			<div class="flex gap-3">
 				{#if onRetry && error.retryable}
-					<Button on:click={onRetry} variant="primary">
-						Let's Try Again
-					</Button>
+					<Button on:click={onRetry} variant="primary">Let's Try Again</Button>
 				{/if}
 
 				{#if showDetails && error.details}

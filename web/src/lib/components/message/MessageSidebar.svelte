@@ -69,8 +69,15 @@
 	};
 
 	// Map buckets to Badge variants
-	type BadgeVariant = 'httBrands' | 'frenchies' | 'lashLounge' | 'bishops' | 'automations' | 'receipts' | 'default';
-	
+	type BadgeVariant =
+		| 'httBrands'
+		| 'frenchies'
+		| 'lashLounge'
+		| 'bishops'
+		| 'automations'
+		| 'receipts'
+		| 'default';
+
 	const bucketVariants: Record<StorageBucket, BadgeVariant> = {
 		htt_brands: 'httBrands',
 		frenchies: 'frenchies',
@@ -103,8 +110,14 @@
 
 	<!-- Classification -->
 	{#if classification}
-		<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4" aria-labelledby="classification-heading">
-			<h3 id="classification-heading" class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+		<section
+			class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4"
+			aria-labelledby="classification-heading"
+		>
+			<h3
+				id="classification-heading"
+				class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3"
+			>
 				Classification
 			</h3>
 
@@ -139,7 +152,9 @@
 				<!-- Signals -->
 				{#if Object.keys(signals).length > 0}
 					<details class="text-sm">
-						<summary class="text-text-muted cursor-pointer hover:text-text-secondary transition-colors">
+						<summary
+							class="text-text-muted cursor-pointer hover:text-text-secondary transition-colors"
+						>
 							View classification signals
 						</summary>
 						<div class="mt-2 p-2 bg-bg-secondary rounded text-xs font-mono space-y-1">
@@ -147,10 +162,16 @@
 								<div><span class="text-text-muted">Domain:</span> {signals.senderDomain}</div>
 							{/if}
 							{#if signals.subjectKeywords?.length}
-								<div><span class="text-text-muted">Keywords:</span> {signals.subjectKeywords.join(', ')}</div>
+								<div>
+									<span class="text-text-muted">Keywords:</span>
+									{signals.subjectKeywords.join(', ')}
+								</div>
 							{/if}
 							{#if signals.hasAttachments !== undefined}
-								<div><span class="text-text-muted">Has attachments:</span> {signals.hasAttachments ? 'Yes' : 'No'}</div>
+								<div>
+									<span class="text-text-muted">Has attachments:</span>
+									{signals.hasAttachments ? 'Yes' : 'No'}
+								</div>
 							{/if}
 						</div>
 					</details>
@@ -160,7 +181,10 @@
 	{/if}
 
 	<!-- Tags -->
-	<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4" aria-labelledby="tags-heading">
+	<section
+		class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4"
+		aria-labelledby="tags-heading"
+	>
 		<h3 id="tags-heading" class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
 			Tags
 		</h3>
@@ -178,14 +202,19 @@
 						aria-label="Remove tag: {tag.replace(/_/g, ' ')}"
 					>
 						<span>{tag.replace(/_/g, ' ')}</span>
-						<svg 
-							class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" 
-							fill="none" 
-							stroke="currentColor" 
+						<svg
+							class="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity"
+							fill="none"
+							stroke="currentColor"
 							viewBox="0 0 24 24"
 							aria-hidden="true"
 						>
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
 						</svg>
 					</button>
 				{/each}
@@ -216,19 +245,36 @@
 
 	<!-- Matched Rules -->
 	{#if matchedRules.length > 0}
-		<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4" aria-labelledby="rules-heading">
-			<h3 id="rules-heading" class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+		<section
+			class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4"
+			aria-labelledby="rules-heading"
+		>
+			<h3
+				id="rules-heading"
+				class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3"
+			>
 				Matched Rules
 			</h3>
 			<ul class="space-y-2">
 				{#each matchedRules as rule}
 					<li class="flex items-center gap-2 text-sm">
-						<svg class="w-4 h-4 text-accent-blue flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+						<svg
+							class="w-4 h-4 text-accent-blue flex-shrink-0"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+							/>
 						</svg>
 						<span class="text-text-primary flex-1">{rule}</span>
-						<a 
-							href="/rules" 
+						<a
+							href="/rules"
 							class="text-xs text-accent-blue hover:underline"
 							aria-label="Edit rule: {rule}"
 						>
@@ -242,14 +288,31 @@
 
 	<!-- Thread info -->
 	{#if threadCount > 1}
-		<section class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4" aria-labelledby="thread-heading">
-			<h3 id="thread-heading" class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3">
+		<section
+			class="bg-white dark:bg-dark-surface-secondary rounded-lg border border-bg-tertiary dark:border-dark-border p-4"
+			aria-labelledby="thread-heading"
+		>
+			<h3
+				id="thread-heading"
+				class="text-xs font-medium text-text-muted uppercase tracking-wider mb-3"
+			>
 				Conversation
 			</h3>
 			<div class="flex items-center gap-3">
 				<div class="w-10 h-10 rounded-full bg-accent-blue/10 flex items-center justify-center">
-					<svg class="w-5 h-5 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+					<svg
+						class="w-5 h-5 text-accent-blue"
+						fill="none"
+						stroke="currentColor"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+					>
+						<path
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							stroke-width="2"
+							d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+						/>
 					</svg>
 				</div>
 				<div>
@@ -262,8 +325,19 @@
 				class="mt-3 w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-sm rounded-lg
 					   bg-bg-secondary text-text-secondary hover:bg-accent-blue/10 hover:text-accent-blue transition-colors"
 			>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+				<svg
+					class="w-4 h-4"
+					fill="none"
+					stroke="currentColor"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M4 6h16M4 10h16M4 14h16M4 18h16"
+					/>
 				</svg>
 				View full thread
 			</a>

@@ -4,7 +4,12 @@
 
 	export let criteria: RuleMatchingCriteria = {};
 
-	type CriteriaType = 'senderDomain' | 'senderContains' | 'isFrom' | 'subjectContains' | 'bodyContains';
+	type CriteriaType =
+		| 'senderDomain'
+		| 'senderContains'
+		| 'isFrom'
+		| 'subjectContains'
+		| 'bodyContains';
 	type Operator = 'contains' | 'equals' | 'startsWith' | 'regex';
 
 	interface CriteriaRow {
@@ -41,7 +46,12 @@
 
 		if (c.senderDomain) {
 			c.senderDomain.forEach((v) => {
-				result.push({ id: crypto.randomUUID(), type: 'senderDomain', operator: 'equals', value: v });
+				result.push({
+					id: crypto.randomUUID(),
+					type: 'senderDomain',
+					operator: 'equals',
+					value: v
+				});
 			});
 		}
 		if (c.isFrom) {
@@ -51,17 +61,32 @@
 		}
 		if (c.senderContains) {
 			c.senderContains.forEach((v) => {
-				result.push({ id: crypto.randomUUID(), type: 'senderContains', operator: 'contains', value: v });
+				result.push({
+					id: crypto.randomUUID(),
+					type: 'senderContains',
+					operator: 'contains',
+					value: v
+				});
 			});
 		}
 		if (c.subjectContains) {
 			c.subjectContains.forEach((v) => {
-				result.push({ id: crypto.randomUUID(), type: 'subjectContains', operator: 'contains', value: v });
+				result.push({
+					id: crypto.randomUUID(),
+					type: 'subjectContains',
+					operator: 'contains',
+					value: v
+				});
 			});
 		}
 		if (c.bodyContains) {
 			c.bodyContains.forEach((v) => {
-				result.push({ id: crypto.randomUUID(), type: 'bodyContains', operator: 'contains', value: v });
+				result.push({
+					id: crypto.randomUUID(),
+					type: 'bodyContains',
+					operator: 'contains',
+					value: v
+				});
 			});
 		}
 
@@ -211,7 +236,12 @@
 						title="Remove condition"
 					>
 						<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
 						</svg>
 					</button>
 				</div>
@@ -226,15 +256,20 @@
 					   transition-colors flex items-center justify-center gap-2"
 			>
 				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						stroke-width="2"
+						d="M12 4v16m8-8H4"
+					/>
 				</svg>
 				Add Condition
 			</button>
 
 			<!-- Helper text -->
 			<p class="text-xs text-text-muted">
-				Multiple conditions are matched with AND logic.
-				Add multiple values of the same type for OR logic.
+				Multiple conditions are matched with AND logic. Add multiple values of the same type for OR
+				logic.
 			</p>
 		</div>
 	{/if}

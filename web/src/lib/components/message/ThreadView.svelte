@@ -103,11 +103,7 @@
 
 		// Don't capture if typing in an input
 		const target = e.target as HTMLElement;
-		if (
-			target.tagName === 'INPUT' ||
-			target.tagName === 'TEXTAREA' ||
-			target.isContentEditable
-		) {
+		if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
 			return;
 		}
 
@@ -183,7 +179,8 @@
 			</svg>
 			Conversation
 			<span class="text-text-muted dark:text-dark-text-muted font-normal">
-				({messages.length} {messages.length === 1 ? 'message' : 'messages'})
+				({messages.length}
+				{messages.length === 1 ? 'message' : 'messages'})
 			</span>
 		</h3>
 
@@ -236,18 +233,12 @@
 	{#if isLoading}
 		<div class="space-y-3">
 			{#each Array(3) as _, i}
-				<div
-					class="rounded-lg border border-bg-tertiary dark:border-dark-border p-4 animate-pulse"
-				>
+				<div class="rounded-lg border border-bg-tertiary dark:border-dark-border p-4 animate-pulse">
 					<div class="flex items-start gap-3">
 						<div class="w-9 h-9 rounded-full bg-bg-tertiary dark:bg-dark-surface-tertiary" />
 						<div class="flex-1 space-y-2">
-							<div
-								class="h-4 bg-bg-tertiary dark:bg-dark-surface-tertiary rounded w-1/4"
-							/>
-							<div
-								class="h-3 bg-bg-tertiary dark:bg-dark-surface-tertiary rounded w-3/4"
-							/>
+							<div class="h-4 bg-bg-tertiary dark:bg-dark-surface-tertiary rounded w-1/4" />
+							<div class="h-3 bg-bg-tertiary dark:bg-dark-surface-tertiary rounded w-3/4" />
 						</div>
 					</div>
 				</div>
@@ -289,14 +280,8 @@
 							/>
 						{/if}
 
-						<div class="{sortedMessages.length > 1 ? 'ml-10' : ''}">
-							<ThreadMessage
-								{message}
-								{isExpanded}
-								{isCurrent}
-								{index}
-								on:toggle={handleToggle}
-							/>
+						<div class={sortedMessages.length > 1 ? 'ml-10' : ''}>
+							<ThreadMessage {message} {isExpanded} {isCurrent} {index} on:toggle={handleToggle} />
 						</div>
 					</div>
 				{/each}
@@ -306,7 +291,7 @@
 
 	<!-- Inline Reply -->
 	{#if showInlineReply && latestMessage && !isLoading}
-		<div class="{sortedMessages.length > 1 ? 'ml-10' : ''}">
+		<div class={sortedMessages.length > 1 ? 'ml-10' : ''}>
 			<InlineReply message={latestMessage} />
 		</div>
 	{/if}

@@ -46,7 +46,9 @@
 	{/if}
 
 	<a href="/rules">
-		<Button variant="ghost"><Icon name="ClipboardList" size={16} class="inline-block mr-1" /> Manage Rules</Button>
+		<Button variant="ghost"
+			><Icon name="ClipboardList" size={16} class="inline-block mr-1" /> Manage Rules</Button
+		>
 	</a>
 </div>
 
@@ -63,24 +65,24 @@
 		font-size: 0.875rem;
 		gap: 0.5rem;
 		transition: all 150ms ease-out;
-		background: #8FA89B; /* Nordic Sage */
-		color: #1A3A32; /* Spruce Deep - good contrast on sage */
+		background: #8fa89b; /* Nordic Sage */
+		color: #1a3a32; /* Spruce Deep - good contrast on sage */
 		border: none;
 		cursor: pointer;
 		touch-action: manipulation;
 	}
 
 	.triage-btn:hover {
-		background: #7A9589; /* Slightly darker sage */
-		color: #0F251E; /* Darker spruce */
+		background: #7a9589; /* Slightly darker sage */
+		color: #0f251e; /* Darker spruce */
 	}
 
 	.triage-btn:active {
-		background: #6B8678;
+		background: #6b8678;
 	}
 
 	.triage-btn:focus-visible {
-		outline: 2px solid #1A3A32;
+		outline: 2px solid #1a3a32;
 		outline-offset: 2px;
 	}
 
@@ -89,23 +91,23 @@
 		padding: 0.125rem 0.375rem;
 		font-size: 0.75rem;
 		background: rgba(26, 58, 50, 0.2); /* Spruce Deep with transparency */
-		color: #0F251E;
+		color: #0f251e;
 		border-radius: 9999px;
 	}
 
 	/* Dark mode adjustments */
 	:global(.dark) .triage-btn {
-		background: #8FA89B;
-		color: #1A3A32;
+		background: #8fa89b;
+		color: #1a3a32;
 	}
 
 	:global(.dark) .triage-btn:hover {
-		background: #A3B8AD; /* Lighter in dark mode */
-		color: #0F251E;
+		background: #a3b8ad; /* Lighter in dark mode */
+		color: #0f251e;
 	}
 
 	:global(.dark) .triage-badge {
 		background: rgba(26, 58, 50, 0.3);
-		color: #0F251E;
+		color: #0f251e;
 	}
 </style>

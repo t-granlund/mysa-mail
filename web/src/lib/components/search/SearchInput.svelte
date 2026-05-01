@@ -76,15 +76,13 @@
 	<!-- Search Icon -->
 	<div class="absolute left-4 text-text-muted pointer-events-none" aria-hidden="true">
 		{#if loading}
-			<svg class="{iconSizes[size]} animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-				<circle
-					class="opacity-25"
-					cx="12"
-					cy="12"
-					r="10"
-					stroke="currentColor"
-					stroke-width="4"
-				/>
+			<svg
+				class="{iconSizes[size]} animate-spin"
+				fill="none"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
+				<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
 				<path
 					class="opacity-75"
 					fill="currentColor"
@@ -92,7 +90,13 @@
 				/>
 			</svg>
 		{:else}
-			<svg class={iconSizes[size]} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+			<svg
+				class={iconSizes[size]}
+				fill="none"
+				stroke="currentColor"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+			>
 				<path
 					stroke-linecap="round"
 					stroke-linejoin="round"
@@ -108,12 +112,13 @@
 		bind:this={inputEl}
 		bind:value
 		type="search"
-		role="searchbox"
 		{placeholder}
 		autocomplete="off"
 		autocapitalize="off"
 		spellcheck="false"
-		class="w-full {sizeClasses[size]} pl-12 pr-10 bg-white dark:bg-dark-surface-tertiary border border-bg-tertiary dark:border-dark-border rounded-xl
+		class="w-full {sizeClasses[
+			size
+		]} pl-12 pr-10 bg-white dark:bg-dark-surface-tertiary border border-bg-tertiary dark:border-dark-border rounded-xl
 			   text-text-primary dark:text-dark-text-primary placeholder-text-muted dark:placeholder-dark-text-muted
 			   focus:outline-none focus:ring-2 focus:ring-accent-blue focus:border-transparent
 			   transition-all duration-200 min-h-[44px]"
@@ -125,7 +130,7 @@
 		aria-busy={loading}
 		aria-describedby={loading ? 'search-status' : undefined}
 	/>
-	
+
 	<!-- Loading status for screen readers -->
 	{#if loading}
 		<span id="search-status" class="sr-only">Searching...</span>
@@ -135,9 +140,9 @@
 	{#if value}
 		<button
 			type="button"
-			class="absolute right-3 p-2 text-text-muted dark:text-dark-text-muted 
+			class="absolute right-3 p-2 text-text-muted dark:text-dark-text-muted
 			       hover:text-text-primary dark:hover:text-dark-text-primary
-			       rounded-full hover:bg-bg-secondary dark:hover:bg-dark-surface-secondary 
+			       rounded-full hover:bg-bg-secondary dark:hover:bg-dark-surface-secondary
 			       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue
 			       transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
 			on:click={clearInput}

@@ -5,9 +5,16 @@
 	import { browser } from '$app/environment';
 	import { BucketHeader, EmailList, FilterBar } from '$lib/components/buckets';
 	import { BulkSelectionBar, BulkActionModal, SelectAllCheckbox } from '$lib/components/shared';
-import { messagesStore, messagesLoading, unreadCounts, createSelectionStore, emailFilters, toast } from '$lib/stores';
-import { getDemoMessages } from '$lib/api/demoData';
-import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/api';
+	import {
+		messagesStore,
+		messagesLoading,
+		unreadCounts,
+		createSelectionStore,
+		emailFilters,
+		toast
+	} from '$lib/stores';
+	import { getDemoMessages } from '$lib/api/demoData';
+	import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/api';
 
 	export let data;
 
@@ -51,12 +58,12 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 		// Must have valid sender info (at least name OR address)
 		const hasSender = !!(msg.from?.emailAddress?.name || msg.from?.emailAddress?.address);
 		if (!hasSender) return false;
-		
+
 		// Must have valid date
 		if (!msg.receivedDateTime) return false;
 		const dateObj = new Date(msg.receivedDateTime);
 		if (isNaN(dateObj.getTime())) return false;
-		
+
 		return true;
 	}
 
@@ -67,20 +74,23 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 		}
 
 		// Subscribe to store updates
-		unsubscribe = messagesStore.subscribe(state => {
+		unsubscribe = messagesStore.subscribe((state) => {
 			// CRITICAL FIX: Validate messages before using them
 			const validMessages = state.messages.filter(isValidMessage);
-			
+
 			// CRITICAL: Fall back to demo data if:
 			// 1. API returned empty data (state.messages.length === 0)
 			// 2. API returned data but ALL of it is invalid
 			// 3. Loading is complete and we still have nothing
-			const shouldUseDemoData = 
-				!state.isLoading && 
-				(state.messages.length === 0 || validMessages.length === 0);
-			
+			const shouldUseDemoData =
+				!state.isLoading && (state.messages.length === 0 || validMessages.length === 0);
+
 			if (shouldUseDemoData) {
-				console.info('[Bucket Page] Using demo data for bucket:', bucket, '- empty or invalid API response');
+				console.info(
+					'[Bucket Page] Using demo data for bucket:',
+					bucket,
+					'- empty or invalid API response'
+				);
 				const demoResponse = getDemoMessages(bucket, 1, 50);
 				messages = applyLocalFilters(demoResponse.items);
 			} else if (!state.isLoading) {
@@ -110,14 +120,14 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 
 		// Status filter
 		if (statusFilter === 'unread') {
-			filtered = filtered.filter(m => !m.isRead);
+			filtered = filtered.filter((m) => !m.isRead);
 		} else if (statusFilter === 'read') {
-			filtered = filtered.filter(m => m.isRead);
+			filtered = filtered.filter((m) => m.isRead);
 		}
 
 		// Tag filter
 		if (tagFilter !== 'all') {
-			filtered = filtered.filter(m => 
+			filtered = filtered.filter((m) =>
 				m.classification?.overlayTags?.includes(tagFilter as OverlayTag)
 			);
 		}
@@ -126,23 +136,23 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 		const now = new Date();
 		if (dateFilter === 'today') {
 			const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-			filtered = filtered.filter(m => new Date(m.receivedDateTime) >= today);
+			filtered = filtered.filter((m) => new Date(m.receivedDateTime) >= today);
 		} else if (dateFilter === 'week') {
 			const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-			filtered = filtered.filter(m => new Date(m.receivedDateTime) >= weekAgo);
+			filtered = filtered.filter((m) => new Date(m.receivedDateTime) >= weekAgo);
 		} else if (dateFilter === 'month') {
 			const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-			filtered = filtered.filter(m => new Date(m.receivedDateTime) >= monthAgo);
+			filtered = filtered.filter((m) => new Date(m.receivedDateTime) >= monthAgo);
 		}
 
 		// Sort
 		if (sortBy === 'newest') {
-			filtered.sort((a, b) => 
-				new Date(b.receivedDateTime).getTime() - new Date(a.receivedDateTime).getTime()
+			filtered.sort(
+				(a, b) => new Date(b.receivedDateTime).getTime() - new Date(a.receivedDateTime).getTime()
 			);
 		} else if (sortBy === 'oldest') {
-			filtered.sort((a, b) => 
-				new Date(a.receivedDateTime).getTime() - new Date(b.receivedDateTime).getTime()
+			filtered.sort(
+				(a, b) => new Date(a.receivedDateTime).getTime() - new Date(b.receivedDateTime).getTime()
 			);
 		} else if (sortBy === 'sender') {
 			filtered.sort((a, b) => {
@@ -156,15 +166,22 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 	}
 
 	// Handle filter changes
-	function handleFilterChange(e: CustomEvent<{ status: typeof statusFilter; tag: typeof tagFilter; date: typeof dateFilter; sort: typeof sortBy }>) {
+	function handleFilterChange(
+		e: CustomEvent<{
+			status: typeof statusFilter;
+			tag: typeof tagFilter;
+			date: typeof dateFilter;
+			sort: typeof sortBy;
+		}>
+	) {
 		statusFilter = e.detail.status;
 		tagFilter = e.detail.tag;
 		dateFilter = e.detail.date;
 		sortBy = e.detail.sort;
-		
+
 		// Use get() for synchronous state access instead of creating subscription
 		const state = get(messagesStore);
-		
+
 		// Apply same validation as in subscription
 		const validMessages = state.messages.filter(isValidMessage);
 		if (state.messages.length > 0 && validMessages.length === 0) {
@@ -203,7 +220,7 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 	// Header actions
 	async function handleMarkAllRead() {
 		// Mark all visible messages as read
-		for (const msg of messages.filter(m => !m.isRead)) {
+		for (const msg of messages.filter((m) => !m.isRead)) {
 			await messagesStore.markAsRead(msg.id);
 		}
 	}
@@ -365,7 +382,7 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 	<EmailList
 		{messages}
 		{bucket}
-		selectedIndex={selectedIndex}
+		{selectedIndex}
 		isLoading={$messagesLoading}
 		{checkedIds}
 		on:select={handleSelect}
@@ -379,8 +396,8 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 
 <!-- Bulk Selection Bar -->
 <BulkSelectionBar
-	selectedCount={selectedCount}
-	totalCount={totalCount}
+	{selectedCount}
+	{totalCount}
 	isProcessing={bulkIsProcessing}
 	on:selectAllOnPage={handleSelectAll}
 	on:selectAllTotal={handleSelectAll}
@@ -392,7 +409,12 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 			class="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm font-medium"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+				/>
 			</svg>
 			Archive
 		</button>
@@ -401,7 +423,12 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 			class="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm font-medium"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5"
+				/>
 			</svg>
 			Mark Read
 		</button>
@@ -410,7 +437,12 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 			class="flex items-center gap-1.5 px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm font-medium"
 		>
 			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+				<path
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					stroke-width="2"
+					d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+				/>
 			</svg>
 			Mark Unread
 		</button>
@@ -420,9 +452,17 @@ import type { ClassifiedMessage, StorageBucket, OverlayTag } from '$lib/types/ap
 <!-- Bulk Action Modal -->
 <BulkActionModal
 	open={bulkModalOpen}
-	actionName={bulkModalAction === 'archive' ? 'Archive' : bulkModalAction === 'markRead' ? 'Mark as Read' : bulkModalAction === 'markUnread' ? 'Mark as Unread' : 'Move'}
+	actionName={bulkModalAction === 'archive'
+		? 'Archive'
+		: bulkModalAction === 'markRead'
+			? 'Mark as Read'
+			: bulkModalAction === 'markUnread'
+				? 'Mark as Unread'
+				: 'Move'}
 	itemCount={selectedCount}
-	itemPreviews={messages.filter((m) => checkedIds.has(m.id)).map((m) => m.subject || '(No subject)')}
+	itemPreviews={messages
+		.filter((m) => checkedIds.has(m.id))
+		.map((m) => m.subject || '(No subject)')}
 	destructive={bulkModalAction === 'archive'}
 	isProcessing={bulkIsProcessing}
 	progress={bulkProgress}

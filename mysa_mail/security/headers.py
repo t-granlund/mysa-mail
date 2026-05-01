@@ -31,13 +31,15 @@ def get_csp_policy(nonce: str | None = None, report_only: bool = False) -> str:
     Returns:
         CSP header value string
     """
+    script_nonce = f" 'nonce-{nonce}'" if nonce else ""
+
     # Base policy - strict but allows necessary operations
     directives = [
         # Default: deny everything not explicitly allowed
         "default-src 'self'",
         
         # Scripts: self + nonce for inline (SvelteKit hydration)
-        f"script-src 'self'{f" 'nonce-{nonce}'" if nonce else ''} 'strict-dynamic'",
+        f"script-src 'self'{script_nonce} 'strict-dynamic'",
         
         # Styles: self + inline (needed for Tailwind/Svelte)
         "style-src 'self' 'unsafe-inline'",

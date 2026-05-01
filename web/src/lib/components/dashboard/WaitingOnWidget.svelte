@@ -26,11 +26,14 @@
 
 	// Handle nudge - navigate to message with reply intent
 	function handleNudge(message: ClassifiedMessage) {
-		const recipients = message.toRecipients?.map(r => r.emailAddress?.name || r.emailAddress?.address).join(', ') || 'recipient';
-		
+		const recipients =
+			message.toRecipients
+				?.map((r) => r.emailAddress?.name || r.emailAddress?.address)
+				.join(', ') || 'recipient';
+
 		// Navigate to message page with reply intent
 		goto(`/messages/${message.id}?action=reply`);
-		
+
 		// Show a helpful toast
 		toast.info(`Nudging ${recipients}`, {
 			description: 'Opening message to send a follow-up'
@@ -46,7 +49,9 @@
 <Card padding="none">
 	<div class="p-4 border-b border-bg-tertiary dark:border-dark-border">
 		<div class="flex items-center justify-between">
-			<h2 class="font-semibold text-text-primary dark:text-dark-text-primary flex items-center gap-2">
+			<h2
+				class="font-semibold text-text-primary dark:text-dark-text-primary flex items-center gap-2"
+			>
 				<Icon name="Clock" size={16} class="text-accent-blue" />
 				<span>Waiting On</span>
 				{#if messages.length > 0}
@@ -65,22 +70,32 @@
 
 	{#if displayMessages.length === 0}
 		<div class="p-8 text-center">
-			<Icon name="MailOpen" size={32} class="text-text-muted dark:text-dark-text-muted mx-auto mb-2" />
+			<Icon
+				name="MailOpen"
+				size={32}
+				class="text-text-muted dark:text-dark-text-muted mx-auto mb-2"
+			/>
 			<p class="text-text-muted dark:text-dark-text-muted text-sm">Not waiting on anything</p>
 		</div>
 	{:else}
 		<div class="divide-y divide-bg-tertiary dark:divide-dark-border">
 			{#each displayMessages as message (message.id)}
 				{@const daysWaiting = getDaysWaiting(message.receivedDateTime)}
-				{@const recipients = message.toRecipients?.map(r => r.emailAddress?.name || r.emailAddress?.address).join(', ') || 'Unknown'}
+				{@const recipients =
+					message.toRecipients
+						?.map((r) => r.emailAddress?.name || r.emailAddress?.address)
+						.join(', ') || 'Unknown'}
 				{@const urgencyClass = getUrgencyClass(daysWaiting)}
-				<div class="p-3 flex items-center gap-3 hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary transition-colors group">
-					<button 
-						class="flex-1 min-w-0 text-left"
-						on:click={() => handleViewMessage(message)}
-					>
-						<p class="text-sm font-medium text-text-primary dark:text-dark-text-primary truncate">{recipients}</p>
-						<p class="text-xs text-text-secondary dark:text-dark-text-secondary truncate">{message.subject}</p>
+				<div
+					class="p-3 flex items-center gap-3 hover:bg-bg-secondary dark:hover:bg-dark-surface-tertiary transition-colors group"
+				>
+					<button class="flex-1 min-w-0 text-left" on:click={() => handleViewMessage(message)}>
+						<p class="text-sm font-medium text-text-primary dark:text-dark-text-primary truncate">
+							{recipients}
+						</p>
+						<p class="text-xs text-text-secondary dark:text-dark-text-secondary truncate">
+							{message.subject}
+						</p>
 						<p class="text-xs mt-0.5 {urgencyClass}">
 							{#if daysWaiting === 0}
 								Sent today

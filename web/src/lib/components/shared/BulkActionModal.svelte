@@ -39,7 +39,8 @@
 	let previousActiveElement: HTMLElement | null = null;
 
 	// Computed
-	$: displayConfirmText = confirmText || `${actionName} ${itemCount} item${itemCount !== 1 ? 's' : ''}`;
+	$: displayConfirmText =
+		confirmText || `${actionName} ${itemCount} item${itemCount !== 1 ? 's' : ''}`;
 	$: maxPreviews = 5;
 	$: displayPreviews = itemPreviews.slice(0, maxPreviews);
 	$: hiddenCount = Math.max(0, itemPreviews.length - maxPreviews);
@@ -139,18 +140,44 @@
 			on:keydown|stopPropagation
 		>
 			<!-- Header -->
-			<div class="flex items-center justify-between px-6 py-4 border-b border-paper-cream-400 dark:border-spruce-deep-600">
+			<div
+				class="flex items-center justify-between px-6 py-4 border-b border-paper-cream-400 dark:border-spruce-deep-600"
+			>
 				<div class="flex items-center gap-3">
 					{#if destructive}
-						<span class="w-10 h-10 rounded-full bg-ember-coral-100 dark:bg-ember-coral-900/30 flex items-center justify-center">
-							<svg class="w-5 h-5 text-ember-coral-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+						<span
+							class="w-10 h-10 rounded-full bg-ember-coral-100 dark:bg-ember-coral-900/30 flex items-center justify-center"
+						>
+							<svg
+								class="w-5 h-5 text-ember-coral-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+								/>
 							</svg>
 						</span>
 					{:else}
-						<span class="w-10 h-10 rounded-full bg-nordic-sage-100 dark:bg-nordic-sage-900/30 flex items-center justify-center">
-							<svg class="w-5 h-5 text-nordic-sage-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-								<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+						<span
+							class="w-10 h-10 rounded-full bg-nordic-sage-100 dark:bg-nordic-sage-900/30 flex items-center justify-center"
+						>
+							<svg
+								class="w-5 h-5 text-nordic-sage-600"
+								fill="none"
+								stroke="currentColor"
+								viewBox="0 0 24 24"
+							>
+								<path
+									stroke-linecap="round"
+									stroke-linejoin="round"
+									stroke-width="2"
+									d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+								/>
 							</svg>
 						</span>
 					{/if}
@@ -158,12 +185,16 @@
 					<div>
 						<h2
 							id="bulk-action-title"
-							class="text-lg font-semibold {destructive ? 'text-ember-coral-600' : 'text-spruce-deep dark:text-paper-cream'}"
+							class="text-lg font-semibold {destructive
+								? 'text-ember-coral-600'
+								: 'text-spruce-deep dark:text-paper-cream'}"
 						>
 							{complete ? 'Complete' : `${actionName} Items`}
 						</h2>
 						<p class="text-sm text-spruce-deep-700 dark:text-spruce-deep-300">
-							{complete ? completionSummary || `${itemCount} items processed` : `${itemCount} item${itemCount !== 1 ? 's' : ''} selected`}
+							{complete
+								? completionSummary || `${itemCount} items processed`
+								: `${itemCount} item${itemCount !== 1 ? 's' : ''} selected`}
 						</p>
 					</div>
 				</div>
@@ -177,7 +208,12 @@
 						aria-label="Close modal"
 					>
 						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+							<path
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								stroke-width="2"
+								d="M6 18L18 6M6 6l12 12"
+							/>
 						</svg>
 					</button>
 				{/if}
@@ -200,14 +236,24 @@
 					<!-- Confirmation state -->
 					{#if displayPreviews.length > 0}
 						<div class="space-y-2">
-						<p class="text-sm font-medium text-spruce-deep-700 dark:text-spruce-deep-300">
-							Affected items:
+							<p class="text-sm font-medium text-spruce-deep-700 dark:text-spruce-deep-300">
+								Affected items:
 							</p>
 							<ul class="space-y-1.5">
 								{#each displayPreviews as preview}
 									<li class="flex items-start gap-2 text-sm text-spruce-deep dark:text-paper-cream">
-										<svg class="w-4 h-4 mt-0.5 shrink-0 text-spruce-deep-400 dark:text-spruce-deep-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-											<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+										<svg
+											class="w-4 h-4 mt-0.5 shrink-0 text-spruce-deep-400 dark:text-spruce-deep-400"
+											fill="none"
+											stroke="currentColor"
+											viewBox="0 0 24 24"
+										>
+											<path
+												stroke-linecap="round"
+												stroke-linejoin="round"
+												stroke-width="2"
+												d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+											/>
 										</svg>
 										<span class="line-clamp-1">{preview}</span>
 									</li>
@@ -222,7 +268,9 @@
 					{/if}
 
 					{#if destructive}
-						<div class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+						<div
+							class="mt-4 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+						>
 							<p class="text-sm text-red-700 dark:text-red-300">
 								⚠️ This action cannot be easily undone. Please confirm you want to proceed.
 							</p>
@@ -235,7 +283,9 @@
 			</div>
 
 			<!-- Footer -->
-			<div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-paper-cream-400 dark:border-spruce-deep-600 bg-white dark:bg-spruce-deep-800">
+			<div
+				class="flex items-center justify-end gap-3 px-6 py-4 border-t border-paper-cream-400 dark:border-spruce-deep-600 bg-white dark:bg-spruce-deep-800"
+			>
 				{#if complete}
 					{#if canUndo}
 						<button
@@ -278,8 +328,8 @@
 						on:click={handleConfirm}
 						class="px-4 py-2 text-sm font-medium rounded-lg transition-colors
 							   {destructive
-								? 'bg-ember-coral-600 text-white hover:bg-ember-coral-700'
-								: 'bg-nordic-sage-500 text-white hover:bg-nordic-sage-600'}"
+							? 'bg-ember-coral-600 text-white hover:bg-ember-coral-700'
+							: 'bg-nordic-sage-500 text-white hover:bg-nordic-sage-600'}"
 					>
 						{displayConfirmText}
 					</button>

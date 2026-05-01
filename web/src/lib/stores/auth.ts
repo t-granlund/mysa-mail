@@ -100,7 +100,4 @@ export const isAuthenticated = derived(authStore, ($auth) => $auth.isAuthenticat
 export const currentUser = derived(authStore, ($auth) => $auth.user);
 
 /** Derived store for loading state */
-export const isAuthLoading = derived(
-	authStore,
-	($auth) => $auth.isLoading || !$auth.isInitialized
-);
+export const isAuthLoading = derived(authStore, ($auth) => $auth.isLoading || !$auth.isInitialized);

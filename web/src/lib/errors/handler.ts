@@ -230,7 +230,10 @@ export function handleError(error: unknown, options: HandleErrorOptions = {}): A
 // ============================================================================
 
 /** Calculate delay for a retry attempt */
-export function calculateRetryDelay(attempt: number, config: RetryConfig = DEFAULT_RETRY_CONFIG): number {
+export function calculateRetryDelay(
+	attempt: number,
+	config: RetryConfig = DEFAULT_RETRY_CONFIG
+): number {
 	const delay = config.baseDelay * Math.pow(config.backoffFactor, attempt - 1);
 	return Math.min(delay, config.maxDelay);
 }
@@ -266,7 +269,7 @@ export async function withRetry<T>(
 
 			// Calculate delay and notify
 			const delay = calculateRetryDelay(attempt, fullConfig);
-			
+
 			if (onStateChange) {
 				onStateChange({
 					attempt,

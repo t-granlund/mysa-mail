@@ -168,9 +168,7 @@ async function withRetry<T>(
 			}
 
 			// Check if error is retryable
-			const shouldRetry = customIsRetryable
-				? customIsRetryable(error)
-				: isRetryable(error);
+			const shouldRetry = customIsRetryable ? customIsRetryable(error) : isRetryable(error);
 
 			if (!shouldRetry || attempt === maxRetries) {
 				throw error;
@@ -215,10 +213,7 @@ export const retryApi = {
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
 	): Promise<T | null> {
-		return withRetry(
-			(signal) => api.get<T>(endpoint, { ...options, signal }),
-			retryOptions
-		);
+		return withRetry((signal) => api.get<T>(endpoint, { ...options, signal }), retryOptions);
 	},
 
 	/** POST request with retry */
@@ -228,10 +223,7 @@ export const retryApi = {
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
 	): Promise<T | null> {
-		return withRetry(
-			(signal) => api.post<T>(endpoint, body, { ...options, signal }),
-			retryOptions
-		);
+		return withRetry((signal) => api.post<T>(endpoint, body, { ...options, signal }), retryOptions);
 	},
 
 	/** PUT request with retry */
@@ -241,10 +233,7 @@ export const retryApi = {
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
 	): Promise<T | null> {
-		return withRetry(
-			(signal) => api.put<T>(endpoint, body, { ...options, signal }),
-			retryOptions
-		);
+		return withRetry((signal) => api.put<T>(endpoint, body, { ...options, signal }), retryOptions);
 	},
 
 	/** PATCH request with retry */
@@ -266,10 +255,7 @@ export const retryApi = {
 		options?: RequestOptions,
 		retryOptions?: RetryOptions
 	): Promise<T | null> {
-		return withRetry(
-			(signal) => api.delete<T>(endpoint, { ...options, signal }),
-			retryOptions
-		);
+		return withRetry((signal) => api.delete<T>(endpoint, { ...options, signal }), retryOptions);
 	}
 };
 

@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { createEventDispatcher, onMount, onDestroy } from 'svelte';
 	import { fade, scale } from 'svelte/transition';
-	import { trapFocus, generateId, prefersReducedMotion, announceToScreenReader } from '$lib/utils/a11y';
+	import {
+		trapFocus,
+		generateId,
+		prefersReducedMotion,
+		announceToScreenReader
+	} from '$lib/utils/a11y';
 	import type { FocusTrapResult } from '$lib/utils/a11y';
 
 	export let open = false;
@@ -19,11 +24,11 @@
 	let modalElement: HTMLDivElement;
 	let previousActiveElement: HTMLElement | null = null;
 	let focusTrap: FocusTrapResult | null = null;
-	
+
 	// Generate unique IDs for ARIA relationships
 	const titleId = generateId('modal-title');
 	const contentDescriptionId = descriptionId ?? generateId('modal-desc');
-	
+
 	// Check for reduced motion preference
 	$: reducedMotion = prefersReducedMotion();
 	$: transitionDuration = reducedMotion ? 0 : 150;
@@ -45,7 +50,7 @@
 			close();
 		}
 	}
-	
+
 	function handleBackdropKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter' || event.key === ' ') {
 			if (closeOnBackdrop) {
@@ -59,7 +64,7 @@
 		if (open) {
 			previousActiveElement = document.activeElement as HTMLElement;
 			document.body.style.overflow = 'hidden';
-			
+
 			// Set up focus trap after modal renders
 			setTimeout(() => {
 				if (modalElement) {
@@ -69,7 +74,7 @@
 						onEscape: close
 					});
 				}
-				
+
 				// Announce modal opening to screen readers
 				if (title) {
 					announceToScreenReader(`${title} dialog opened`);
@@ -95,7 +100,7 @@
 			}
 		};
 	});
-	
+
 	onDestroy(() => {
 		if (focusTrap) {
 			focusTrap.deactivate(false);
@@ -130,24 +135,34 @@
 		>
 			<!-- Header -->
 			{#if title}
-				<div class="flex items-center justify-between px-6 py-4 border-b border-paper-cream-400 dark:border-spruce-deep-600">
+				<div
+					class="flex items-center justify-between px-6 py-4 border-b border-paper-cream-400 dark:border-spruce-deep-600"
+				>
 					<h2
 						id={titleId}
-						class="text-lg font-semibold {danger ? 'text-ember-coral-600' : 'text-spruce-deep dark:text-paper-cream'}"
+						class="text-lg font-semibold {danger
+							? 'text-ember-coral-600'
+							: 'text-spruce-deep dark:text-paper-cream'}"
 					>
 						{title}
 					</h2>
 					<button
 						on:click={close}
-						class="p-2 rounded-lg text-spruce-deep-400 dark:text-spruce-deep-400 
-						       hover:text-spruce-deep dark:hover:text-paper-cream 
-						       hover:bg-paper-cream-200 dark:hover:bg-spruce-deep-800 
+						class="p-2 rounded-lg text-spruce-deep-400 dark:text-spruce-deep-400
+						       hover:text-spruce-deep dark:hover:text-paper-cream
+						       hover:bg-paper-cream-200 dark:hover:bg-spruce-deep-800
 						       focus:outline-none focus-visible:ring-2 focus-visible:ring-nordic-sage
 						       transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
 						aria-label="Close dialog"
 						type="button"
 					>
-						<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+						<svg
+							class="w-5 h-5"
+							fill="none"
+							stroke="currentColor"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+						>
 							<path
 								stroke-linecap="round"
 								stroke-linejoin="round"
@@ -166,7 +181,9 @@
 
 			<!-- Footer -->
 			{#if $$slots.footer}
-				<div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-paper-cream-400 dark:border-spruce-deep-600 bg-white dark:bg-spruce-deep-800">
+				<div
+					class="flex items-center justify-end gap-3 px-6 py-4 border-t border-paper-cream-400 dark:border-spruce-deep-600 bg-white dark:bg-spruce-deep-800"
+				>
 					<slot name="footer" />
 				</div>
 			{/if}

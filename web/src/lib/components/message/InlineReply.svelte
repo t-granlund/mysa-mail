@@ -12,7 +12,7 @@
 	import { composeStore } from '$lib/stores';
 
 	export let message: ClassifiedMessage;
-	export let replyAll = false;
+	export const replyAll = false;
 
 	let isExpanded = false;
 	let replyText = '';

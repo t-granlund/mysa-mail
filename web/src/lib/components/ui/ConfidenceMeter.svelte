@@ -30,7 +30,13 @@
 	$: sizeConfig = sizeClasses[size];
 </script>
 
-<div class="flex items-center gap-2" role="meter" aria-valuenow={clampedConfidence} aria-valuemin={0} aria-valuemax={100}>
+<div
+	class="flex items-center gap-2"
+	role="meter"
+	aria-valuenow={clampedConfidence}
+	aria-valuemin={0}
+	aria-valuemax={100}
+>
 	<!-- Bar -->
 	<div class="flex-1 bg-bg-tertiary rounded-full overflow-hidden {sizeConfig.bar}">
 		<div

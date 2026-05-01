@@ -44,7 +44,11 @@ export interface UnifiedInboxResponse {
 
 // Default empty responses for demo mode
 const emptyAccountsList: AccountsListResponse = { accounts: [], defaultAccountId: null };
-const emptyAccountResponse: AccountResponse = { success: false, accountId: null, message: 'Demo mode' };
+const emptyAccountResponse: AccountResponse = {
+	success: false,
+	accountId: null,
+	message: 'Demo mode'
+};
 const emptyOAuthResponse: OAuthUrlResponse = { authUrl: '', state: '', provider: '' };
 const emptyUnifiedInbox: UnifiedInboxResponse = { messages: [], total: 0 };
 
@@ -60,7 +64,9 @@ export async function listAccounts(): Promise<AccountsListResponse> {
  */
 export async function getMicrosoftOAuthUrl(state?: string): Promise<OAuthUrlResponse> {
 	const params = state ? `?state=${encodeURIComponent(state)}` : '';
-	return (await api.get<OAuthUrlResponse>(`/accounts/oauth/microsoft${params}`)) ?? emptyOAuthResponse;
+	return (
+		(await api.get<OAuthUrlResponse>(`/accounts/oauth/microsoft${params}`)) ?? emptyOAuthResponse
+	);
 }
 
 /**
@@ -74,34 +80,42 @@ export async function getGoogleOAuthUrl(state?: string): Promise<OAuthUrlRespons
 /**
  * Add Microsoft account with tokens
  */
-export async function addMicrosoftAccount(request: AddMicrosoftAccountRequest): Promise<AccountResponse> {
-	return (await api.post<AccountResponse>('/accounts/microsoft', {
-		access_token: request.accessToken,
-		refresh_token: request.refreshToken,
-		email: request.email
-	})) ?? emptyAccountResponse;
+export async function addMicrosoftAccount(
+	request: AddMicrosoftAccountRequest
+): Promise<AccountResponse> {
+	return (
+		(await api.post<AccountResponse>('/accounts/microsoft', {
+			access_token: request.accessToken,
+			refresh_token: request.refreshToken,
+			email: request.email
+		})) ?? emptyAccountResponse
+	);
 }
 
 /**
  * Add Google account with tokens
  */
 export async function addGoogleAccount(request: AddGoogleAccountRequest): Promise<AccountResponse> {
-	return (await api.post<AccountResponse>('/accounts/google', {
-		access_token: request.accessToken,
-		refresh_token: request.refreshToken,
-		email: request.email
-	})) ?? emptyAccountResponse;
+	return (
+		(await api.post<AccountResponse>('/accounts/google', {
+			access_token: request.accessToken,
+			refresh_token: request.refreshToken,
+			email: request.email
+		})) ?? emptyAccountResponse
+	);
 }
 
 /**
  * Add Apple iCloud account
  */
 export async function addAppleAccount(request: AddAppleAccountRequest): Promise<AccountResponse> {
-	return (await api.post<AccountResponse>('/accounts/apple', {
-		email: request.email,
-		app_password: request.appPassword,
-		display_name: request.displayName
-	})) ?? emptyAccountResponse;
+	return (
+		(await api.post<AccountResponse>('/accounts/apple', {
+			email: request.email,
+			app_password: request.appPassword,
+			display_name: request.displayName
+		})) ?? emptyAccountResponse
+	);
 }
 
 /**
@@ -115,7 +129,9 @@ export async function removeAccount(accountId: string): Promise<AccountResponse>
  * Set default account
  */
 export async function setDefaultAccount(accountId: string): Promise<AccountResponse> {
-	return (await api.post<AccountResponse>(`/accounts/${accountId}/default`, {})) ?? emptyAccountResponse;
+	return (
+		(await api.post<AccountResponse>(`/accounts/${accountId}/default`, {})) ?? emptyAccountResponse
+	);
 }
 
 /**
@@ -129,14 +145,22 @@ export async function verifyAccount(accountId: string): Promise<AccountResponse>
  * Get unified inbox from all accounts
  */
 export async function getUnifiedInbox(limit: number = 50): Promise<UnifiedInboxResponse> {
-	return (await api.get<UnifiedInboxResponse>(`/accounts/unified/inbox?limit=${limit}`)) ?? emptyUnifiedInbox;
+	return (
+		(await api.get<UnifiedInboxResponse>(`/accounts/unified/inbox?limit=${limit}`)) ??
+		emptyUnifiedInbox
+	);
 }
 
 /**
  * Search across all accounts
  */
-export async function unifiedSearch(query: string, limit: number = 50): Promise<UnifiedInboxResponse> {
-	return (await api.get<UnifiedInboxResponse>(
-		`/accounts/unified/search?q=${encodeURIComponent(query)}&limit=${limit}`
-	)) ?? emptyUnifiedInbox;
+export async function unifiedSearch(
+	query: string,
+	limit: number = 50
+): Promise<UnifiedInboxResponse> {
+	return (
+		(await api.get<UnifiedInboxResponse>(
+			`/accounts/unified/search?q=${encodeURIComponent(query)}&limit=${limit}`
+		)) ?? emptyUnifiedInbox
+	);
 }

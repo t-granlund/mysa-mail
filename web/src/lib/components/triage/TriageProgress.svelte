@@ -10,11 +10,8 @@
 	$: remaining = total - processed;
 
 	// Color based on progress
-	$: barColor = percentage >= 100
-		? 'bg-accent-green'
-		: percentage >= 50
-			? 'bg-accent-blue'
-			: 'bg-accent-amber';
+	$: barColor =
+		percentage >= 100 ? 'bg-accent-green' : percentage >= 50 ? 'bg-accent-blue' : 'bg-accent-amber';
 </script>
 
 <div class="flex items-center gap-3">

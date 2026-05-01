@@ -12,10 +12,10 @@
 		// Theme class is applied by the store, but we can add transition class here
 		if (typeof document !== 'undefined') {
 			const root = document.documentElement;
-			
+
 			// Add transition class for smooth color changes
 			root.classList.add('theme-transition');
-			
+
 			// Remove transition class after animation completes
 			// This prevents transitions during initial page load
 			setTimeout(() => {
