@@ -4,10 +4,17 @@
 	import { get } from 'svelte/store';
 
 	import { onMount } from 'svelte';
+	import { env } from '$env/dynamic/public';
+	import { setAuthToken } from '$lib/api/client';
 	import { authStore, isAuthLoading, isAuthenticated } from '$lib/stores';
 	import { Icon } from '$lib/components/ui';
-	import { initializeMsal, getActiveAccount, getUserProfile, isMsalInitialized } from '$lib/auth';
-	import { env } from '$env/dynamic/public';
+	import {
+		getAccessToken,
+		getActiveAccount,
+		getUserProfile,
+		initializeMsal,
+		isMsalInitialized
+	} from '$lib/auth';
 
 	export let redirectTo = '/login';
 
@@ -46,6 +53,14 @@
 		return false;
 	}
 
+	async function syncBackendToken(): Promise<void> {
+		const token = await getAccessToken();
+		if (token) {
+			localStorage.removeItem('demo_mode');
+			setAuthToken(token);
+		}
+	}
+
 	/**
 	 * Set up a mock user for demo mode.
 	 */
@@ -73,7 +88,8 @@
 		// This prevents the "checking authentication" flash on page navigation
 		const currentState = authStore.getState();
 		if (currentState.isAuthenticated && currentState.user) {
-			console.info('[AuthGuard] Already authenticated, skipping MSAL check');
+			console.info('[AuthGuard] Already authenticated, syncing backend token');
+			await syncBackendToken();
 			checking = false;
 			return;
 		}
@@ -86,6 +102,7 @@
 				if (profile) {
 					console.info('[AuthGuard] Found existing MSAL session, syncing to store');
 					authStore.setUser(profile);
+					await syncBackendToken();
 					authStore.setInitialized();
 					checking = false;
 					return;
@@ -102,6 +119,7 @@
 				const profile = getUserProfile();
 				if (profile) {
 					authStore.setUser(profile);
+					await syncBackendToken();
 				}
 			} else {
 				// Not authenticated - redirect to login

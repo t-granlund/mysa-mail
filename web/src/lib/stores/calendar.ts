@@ -5,7 +5,7 @@
  */
 
 import { writable, derived, get } from 'svelte/store';
-import { checkDemoMode } from '$lib/api/client';
+import { API_BASE_URL, checkDemoMode, fetchWithAuth } from '$lib/api/client';
 import type { CalendarEvent, Calendar, CalendarAccount } from '$lib/types/calendar';
 import { isToday, isHappeningNow, isUpcoming } from '$lib/types/calendar';
 
@@ -124,10 +124,10 @@ export async function loadCalendarEvents(accountId?: string): Promise<void> {
 		}
 
 		const url = accountId
-			? `/api/v1/calendar/events?account_id=${encodeURIComponent(accountId)}`
-			: '/api/v1/calendar/events';
+			? `${API_BASE_URL}/calendar/events?account_id=${encodeURIComponent(accountId)}`
+			: `${API_BASE_URL}/calendar/events`;
 
-		const res = await fetch(url);
+		const res = await fetchWithAuth(url);
 
 		if (!res.ok) {
 			throw new Error(`Failed to load calendar events: ${res.statusText}`);
@@ -155,10 +155,10 @@ export async function loadCalendars(accountId?: string): Promise<void> {
 		}
 
 		const url = accountId
-			? `/api/v1/calendar/calendars?account_id=${encodeURIComponent(accountId)}`
-			: '/api/v1/calendar/calendars';
+			? `${API_BASE_URL}/calendar/calendars?account_id=${encodeURIComponent(accountId)}`
+			: `${API_BASE_URL}/calendar/calendars`;
 
-		const res = await fetch(url);
+		const res = await fetchWithAuth(url);
 
 		if (!res.ok) {
 			throw new Error(`Failed to load calendars: ${res.statusText}`);
@@ -181,7 +181,7 @@ export async function loadCalendarAccounts(): Promise<void> {
 			return;
 		}
 
-		const res = await fetch('/api/v1/calendar/accounts');
+		const res = await fetchWithAuth(`${API_BASE_URL}/calendar/accounts`);
 
 		if (!res.ok) {
 			throw new Error(`Failed to load calendar accounts: ${res.statusText}`);
@@ -203,7 +203,7 @@ export async function createCalendarEvent(
 	try {
 		if (checkDemoMode()) return null;
 
-		const res = await fetch('/api/v1/calendar/events', {
+		const res = await fetchWithAuth(`${API_BASE_URL}/calendar/events`, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(eventData)
@@ -236,7 +236,7 @@ export async function updateCalendarEvent(
 	try {
 		if (checkDemoMode()) return null;
 
-		const res = await fetch(`/api/v1/calendar/events/${eventId}`, {
+		const res = await fetchWithAuth(`${API_BASE_URL}/calendar/events/${eventId}`, {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(updates)
@@ -266,7 +266,7 @@ export async function deleteCalendarEvent(eventId: string): Promise<boolean> {
 	try {
 		if (checkDemoMode()) return false;
 
-		const res = await fetch(`/api/v1/calendar/events/${eventId}`, {
+		const res = await fetchWithAuth(`${API_BASE_URL}/calendar/events/${eventId}`, {
 			method: 'DELETE'
 		});
 

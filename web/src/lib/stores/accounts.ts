@@ -1,6 +1,6 @@
 // Accounts Store - Multi-account state management
 import { writable, derived, get } from 'svelte/store';
-import { browser } from '$app/environment';
+import { authStore } from './auth';
 
 /** Email provider types */
 export type ProviderType = 'microsoft' | 'google' | 'apple';
@@ -184,7 +184,29 @@ export async function loadAccounts(): Promise<void> {
 
 		const { listAccounts } = await import('$lib/api/endpoints/accounts');
 		const response = await listAccounts();
-		accountsStore.setAccounts(response.accounts, response.defaultAccountId ?? null);
+		const accounts = response.accounts;
+
+		if (accounts.length === 0) {
+			const user = authStore.getState().user;
+			if (user) {
+				accountsStore.setAccounts(
+					[
+						{
+							id: user.id,
+							email: user.email,
+							displayName: user.displayName,
+							providerType: 'microsoft',
+							isDefault: true
+						}
+					],
+					user.id
+				);
+				accountsStore.setInitialized();
+				return;
+			}
+		}
+
+		accountsStore.setAccounts(accounts, response.defaultAccountId ?? null);
 		accountsStore.setInitialized();
 	} catch (error) {
 		accountsStore.setError(error instanceof Error ? error.message : 'Failed to load accounts');

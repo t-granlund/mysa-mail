@@ -11,7 +11,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from mysa_mail.services.auth import AuthService
+from mysa_mail.api.deps import get_token_from_header
 from mysa_mail.services.calendar import CalendarService
 from mysa_mail.services.caldav_client import CalDAVClient
 from mysa_mail.utils.logging import get_logger
@@ -100,13 +100,10 @@ class RespondToEventRequest(BaseModel):
 
 # --- Dependency ---
 
-async def get_calendar_service() -> CalendarService:
-    """Get calendar service for the current user."""
-    # Use the default auth service to get token
-    auth = AuthService()
-    token = await auth.get_access_token()
-    if not token:
-        raise HTTPException(status_code=401, detail="Not authenticated")
+async def get_calendar_service(
+    token: str = Depends(get_token_from_header),
+) -> CalendarService:
+    """Get calendar service using the frontend's Microsoft Graph token."""
     return CalendarService(access_token=token)
 
 

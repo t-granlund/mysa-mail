@@ -3,6 +3,7 @@
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
 	import { Card, ThemeToggle } from '$lib/components/ui';
+	import { setAuthToken } from '$lib/api/client';
 	import { authStore, isAuthenticated, themeStore } from '$lib/stores';
 	import { login, logAuthConfig, msalConfig } from '$lib/auth';
 
@@ -47,6 +48,11 @@
 			const result = await Promise.race([login(), createTimeout(LOGIN_TIMEOUT_MS)]);
 
 			if (result?.account) {
+				localStorage.removeItem('demo_mode');
+				if (result.accessToken) {
+					setAuthToken(result.accessToken);
+				}
+
 				authStore.setUser({
 					id: result.account.localAccountId,
 					displayName: result.account.name || result.account.username.split('@')[0],

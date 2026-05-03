@@ -109,6 +109,12 @@ class ActionItemResponse(BaseModel):
 # =============================================================================
 
 
+@router.get("/status")
+async def get_ai_status() -> dict[str, dict[str, bool]]:
+    """Return lightweight AI availability status for the frontend."""
+    return {"status": {"available": True, "blockedByGPC": False}}
+
+
 @router.post("/replies", response_model=GenerateRepliesResponse)
 async def generate_replies(
     request: GenerateRepliesRequest,

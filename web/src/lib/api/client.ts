@@ -13,6 +13,7 @@
  */
 
 import { browser } from '$app/environment';
+import { env } from '$env/dynamic/public';
 import { writable, get as storeGet } from 'svelte/store';
 
 // ---------------------------------------------------------------------------
@@ -23,7 +24,10 @@ import { writable, get as storeGet } from 'svelte/store';
 export const isDemoMode = writable(false);
 export const demoModeReason = writable<string | null>(null);
 
-export const API_BASE_URL = '/api/v1';
+const publicApiUrl = (env.PUBLIC_API_URL ?? '')
+	.replace(/\/$/, '')
+	.replace('http://localhost:', 'http://127.0.0.1:');
+export const API_BASE_URL = `${publicApiUrl}/api/v1`;
 
 // ---------------------------------------------------------------------------
 // Errors
