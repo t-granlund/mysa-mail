@@ -491,11 +491,12 @@ class OutputFormatter:
                 unread_count += 1
 
         # Top senders
-        top_senders = sorted(
-            [{"email": k, "count": v} for k, v in sender_counts.items()],
-            key=lambda x: x["count"],
-            reverse=True,
-        )[:10]
+        top_senders = [
+            {"email": email, "count": count}
+            for email, count in sorted(
+                sender_counts.items(), key=lambda item: item[1], reverse=True
+            )[:10]
+        ]
 
         return Summary(
             total_messages=len(messages),

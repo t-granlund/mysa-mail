@@ -360,7 +360,9 @@ def test(
                 icon = (
                     "🔥"
                     if ActionBucket.URGENT in result.action_buckets
-                    else "🎯" if ActionBucket.ACTION_REQUIRED in result.action_buckets else "📧"
+                    else "🎯"
+                    if ActionBucket.ACTION_REQUIRED in result.action_buckets
+                    else "📧"
                 )
                 console.print(f"{icon} {msg.subject[:50]}")
                 console.print(
@@ -1234,7 +1236,9 @@ def scan(
                 icon = (
                     "🔥"
                     if item.priority.value == "critical"
-                    else "⚡" if item.priority.value == "high" else "📌"
+                    else "⚡"
+                    if item.priority.value == "high"
+                    else "📌"
                 )
                 table.add_row(
                     icon,
@@ -1393,7 +1397,7 @@ def owed_replies(
 
             async with GraphClient(auth) as graph:
                 user = await graph.get_me()
-                user_email = user.get("mail") or user.get("userPrincipalName")
+                user_email = str(user.get("mail") or user.get("userPrincipalName") or "")
 
                 index_service = InboxIndexService(user_email=user_email)
 
@@ -1482,7 +1486,7 @@ def waiting_on(
 
             async with GraphClient(auth) as graph:
                 user = await graph.get_me()
-                user_email = user.get("mail") or user.get("userPrincipalName")
+                user_email = str(user.get("mail") or user.get("userPrincipalName") or "")
 
                 index_service = InboxIndexService(user_email=user_email)
 

@@ -98,7 +98,8 @@
 		{ href: '/rules', label: 'Rules', icon: 'FileText' },
 		{ href: '/subscriptions', label: 'Subscription Manager', icon: 'Mail' },
 		{ href: '/groups', label: 'Groups', icon: 'Users' },
-		{ href: '/changelog', label: 'Change Log', icon: 'ScrollText' }
+		{ href: '/changelog', label: 'Change Log', icon: 'ScrollText' },
+		{ href: '/launch', label: 'Launch Guide', icon: 'Zap' }
 	];
 
 	$: currentPath = $page.url.pathname;

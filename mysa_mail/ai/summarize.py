@@ -25,14 +25,14 @@ ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 @dataclass
 class EmailSummary:
     """Summary of an email."""
-    
+
     summary: str  # 1-2 sentence summary
     key_points: list[str]  # Bullet points
     action_items: list[str]  # Things that need to be done
     sentiment: str  # positive, negative, neutral
     urgency: str  # high, medium, low
     topics: list[str]  # Main topics discussed
-    
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "summary": self.summary,
@@ -47,7 +47,7 @@ class EmailSummary:
 @dataclass
 class ActionItem:
     """An action item extracted from an email."""
-    
+
     description: str
     owner: str | None = None
     due_date: str | None = None
@@ -57,7 +57,7 @@ class ActionItem:
 @dataclass
 class ThreadSummary:
     """Summary of an email thread."""
-    
+
     summary: str  # Overall thread summary
     participants: list[str]  # Who's involved
     key_decisions: list[str]  # Decisions made
@@ -65,7 +65,7 @@ class ThreadSummary:
     action_items: list[str]  # Outstanding action items
     timeline: list[dict[str, str]]  # Key events in chronological order
     status: str  # resolved, pending, awaiting_response
-    
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "summary": self.summary,
@@ -84,20 +84,20 @@ async def summarize_email(
 ) -> EmailSummary:
     """
     Generate a summary of a single email.
-    
+
     Args:
         email: The email to summarize
         api_key: Anthropic API key (defaults to env var)
-    
+
     Returns:
         EmailSummary with key information
     """
     api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-    
+
     if not api_key:
         logger.warning("No API key for summarization, returning basic summary")
         return _basic_summary(email)
-    
+
     prompt = f"""Analyze this email and provide a structured summary.
 
 EMAIL:
@@ -116,7 +116,7 @@ Provide a JSON response with:
 }}
 
 Respond ONLY with JSON."""
-    
+
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
@@ -134,10 +134,10 @@ Respond ONLY with JSON."""
             )
             response.raise_for_status()
             result = response.json()
-            
+
             content = result.get("content", [{}])[0].get("text", "")
             data = json.loads(content)
-            
+
             return EmailSummary(
                 summary=data.get("summary", ""),
                 key_points=data.get("key_points", []),
@@ -146,7 +146,7 @@ Respond ONLY with JSON."""
                 urgency=data.get("urgency", "medium"),
                 topics=data.get("topics", []),
             )
-            
+
     except Exception as e:
         logger.error("Email summarization failed", error=str(e))
         return _basic_summary(email)
@@ -158,27 +158,29 @@ async def summarize_thread(
 ) -> ThreadSummary:
     """
     Generate a summary of an email thread.
-    
+
     Args:
         messages: List of messages in the thread (chronological order)
         api_key: Anthropic API key
-    
+
     Returns:
         ThreadSummary with key information
     """
     api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-    
+
     if not api_key or not messages:
         return _basic_thread_summary(messages)
-    
+
     # Build thread representation
-    thread_text = "\n\n".join([
-        f"From: {m.from_address.email if m.from_address else 'Unknown'}\n"
-        f"Date: {m.received_at.isoformat() if m.received_at else 'Unknown'}\n"
-        f"Content: {(m.body_preview or '')[:500]}"
-        for m in messages[-10:]  # Limit to last 10 messages
-    ])
-    
+    thread_text = "\n\n".join(
+        [
+            f"From: {m.from_address.email if m.from_address else 'Unknown'}\n"
+            f"Date: {m.received_at.isoformat() if m.received_at else 'Unknown'}\n"
+            f"Content: {(m.body_preview or '')[:500]}"
+            for m in messages[-10:]  # Limit to last 10 messages
+        ]
+    )
+
     prompt = f"""Analyze this email thread and provide a structured summary.
 
 THREAD ({len(messages)} messages):
@@ -196,7 +198,7 @@ Provide a JSON response with:
 }}
 
 Respond ONLY with JSON."""
-    
+
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
@@ -214,10 +216,10 @@ Respond ONLY with JSON."""
             )
             response.raise_for_status()
             result = response.json()
-            
+
             content = result.get("content", [{}])[0].get("text", "")
             data = json.loads(content)
-            
+
             return ThreadSummary(
                 summary=data.get("summary", ""),
                 participants=data.get("participants", []),
@@ -227,7 +229,7 @@ Respond ONLY with JSON."""
                 timeline=data.get("timeline", []),
                 status=data.get("status", "pending"),
             )
-            
+
     except Exception as e:
         logger.error("Thread summarization failed", error=str(e))
         return _basic_thread_summary(messages)
@@ -239,19 +241,19 @@ async def extract_action_items(
 ) -> list[dict[str, Any]]:
     """
     Extract action items from an email.
-    
+
     Args:
         email: The email to analyze
         api_key: Anthropic API key
-    
+
     Returns:
         List of action items with owner, due date, description
     """
     api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-    
+
     if not api_key:
         return []
-    
+
     prompt = f"""Extract action items from this email.
 
 EMAIL:
@@ -273,7 +275,7 @@ Provide a JSON response with:
 
 If no action items are found, return {{"action_items": []}}.
 Respond ONLY with JSON."""
-    
+
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
@@ -291,12 +293,17 @@ Respond ONLY with JSON."""
             )
             response.raise_for_status()
             result = response.json()
-            
+
             content = result.get("content", [{}])[0].get("text", "")
             data = json.loads(content)
-            
-            return data.get("action_items", [])
-            
+            if not isinstance(data, dict):
+                return []
+
+            action_items = data.get("action_items", [])
+            if not isinstance(action_items, list):
+                return []
+
+            return [item for item in action_items if isinstance(item, dict)]
     except Exception as e:
         logger.error("Action item extraction failed", error=str(e))
         return []
@@ -306,7 +313,7 @@ def _basic_summary(email: EmailMessage) -> EmailSummary:
     """Generate basic summary without AI."""
     subject = email.subject or "No subject"
     sender = email.from_address.email if email.from_address else "Unknown sender"
-    
+
     return EmailSummary(
         summary=f"Email from {sender} about: {subject}",
         key_points=[],
@@ -329,14 +336,13 @@ def _basic_thread_summary(messages: list[EmailMessage]) -> ThreadSummary:
             timeline=[],
             status="pending",
         )
-    
-    participants = list(set(
-        m.from_address.email for m in messages 
-        if m.from_address and m.from_address.email
-    ))
-    
+
+    participants = list(
+        set(m.from_address.email for m in messages if m.from_address and m.from_address.email)
+    )
+
     subject = messages[0].subject or "No subject"
-    
+
     return ThreadSummary(
         summary=f"Thread about: {subject} ({len(messages)} messages)",
         participants=participants,

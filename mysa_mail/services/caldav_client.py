@@ -144,7 +144,7 @@ class CalDAVClient:
         username: str,
         password: str,  # App-specific password
         base_url: str = ICLOUD_CALDAV_URL,
-    ):
+    ) -> None:
         """
         Initialize CalDAV client.
 
@@ -318,9 +318,13 @@ class CalDAVClient:
             </d:propfind>
         """
 
+        calendar_home = self._calendar_home
+        if calendar_home is None:
+            raise RuntimeError("CalDAV discovery did not provide a calendar home")
+
         response = await self._request(
             "PROPFIND",
-            self._calendar_home,
+            calendar_home,
             headers={"Depth": "1"},
             content=propfind,
         )
@@ -350,14 +354,16 @@ class CalDAVClient:
             tz_elem = resp.find(".//c:calendar-timezone", NAMESPACES)
             ctag_elem = resp.find(".//cs:getctag", NAMESPACES)
 
-            calendars.append(CalDAVCalendar(
-                href=href,
-                name=name_elem.text if name_elem is not None else "Unnamed",
-                color=color_elem.text if color_elem is not None else None,
-                description=desc_elem.text if desc_elem is not None else None,
-                timezone=tz_elem.text if tz_elem is not None else None,
-                ctag=ctag_elem.text if ctag_elem is not None else None,
-            ))
+            calendars.append(
+                CalDAVCalendar(
+                    href=href,
+                    name=name_elem.text if name_elem is not None and name_elem.text else "Unnamed",
+                    color=color_elem.text if color_elem is not None else None,
+                    description=desc_elem.text if desc_elem is not None else None,
+                    timezone=tz_elem.text if tz_elem is not None else None,
+                    ctag=ctag_elem.text if ctag_elem is not None else None,
+                )
+            )
 
         logger.info("Listed calendars", count=len(calendars))
         return calendars

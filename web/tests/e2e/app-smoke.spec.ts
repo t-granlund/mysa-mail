@@ -10,6 +10,7 @@ const appRoutes = [
 	{ path: '/groups', title: /Groups|Mysa Mail/ },
 	{ path: '/search', title: /Search|Mysa Mail/ },
 	{ path: '/changelog', title: /Change Log|Mysa Mail/ },
+	{ path: '/launch', title: /Launch Guide|Mysa Mail/ },
 	{ path: '/buckets', title: /Groves|Mysa Mail/ },
 	{ path: '/buckets/htt-brands', title: /HTT Brands|Mysa Mail/ }
 ];

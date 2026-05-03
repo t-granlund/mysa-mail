@@ -37,7 +37,7 @@ router = APIRouter(prefix="/ai")
 
 class GenerateRepliesRequest(BaseModel):
     """Request to generate reply suggestions."""
-    
+
     message_id: str = Field(..., description="ID of the message to reply to")
     user_name: str = Field("User", description="User's name for signature")
     user_title: str | None = Field(None, description="User's title")
@@ -48,7 +48,7 @@ class GenerateRepliesRequest(BaseModel):
 
 class ReplySuggestionResponse(BaseModel):
     """A single reply suggestion."""
-    
+
     id: str
     content: str
     tone: str
@@ -60,21 +60,21 @@ class ReplySuggestionResponse(BaseModel):
 
 class GenerateRepliesResponse(BaseModel):
     """Response with reply suggestions."""
-    
+
     message_id: str
     suggestions: list[ReplySuggestionResponse]
 
 
 class SummarizeRequest(BaseModel):
     """Request to summarize content."""
-    
-    message_id: str = Field(None, description="Single message ID")
-    conversation_id: str = Field(None, description="Conversation/thread ID")
+
+    message_id: str | None = Field(None, description="Single message ID")
+    conversation_id: str | None = Field(None, description="Conversation/thread ID")
 
 
 class SummaryResponse(BaseModel):
     """Summary response."""
-    
+
     summary: str
     key_points: list[str] = Field(default_factory=list)
     action_items: list[str] = Field(default_factory=list)
@@ -85,7 +85,7 @@ class SummaryResponse(BaseModel):
 
 class ThreadSummaryResponse(BaseModel):
     """Thread summary response."""
-    
+
     summary: str
     participants: list[str] = Field(default_factory=list)
     key_decisions: list[str] = Field(default_factory=list)
@@ -97,7 +97,7 @@ class ThreadSummaryResponse(BaseModel):
 
 class ActionItemResponse(BaseModel):
     """An extracted action item."""
-    
+
     description: str
     owner: str | None = None
     due_date: str | None = None
@@ -116,8 +116,8 @@ async def generate_replies(
 ) -> GenerateRepliesResponse:
     """
     Generate smart reply suggestions for an email.
-    
-    Uses AI to analyze the email and generate contextual, 
+
+    Uses AI to analyze the email and generate contextual,
     tone-appropriate reply options.
     """
     try:
@@ -127,7 +127,7 @@ async def generate_replies(
             include_body=True,
             include_headers=True,
         )
-        
+
         # Optionally fetch thread context
         thread_messages = []
         if request.include_thread_context and message.conversation_id:
@@ -135,13 +135,13 @@ async def generate_replies(
                 thread_messages = await graph.get_thread_messages(message.conversation_id)
             except Exception as e:
                 logger.warning("Failed to fetch thread context", error=str(e))
-        
+
         # Build context
         try:
             tone = ReplyTone(request.preferred_tone)
         except ValueError:
             tone = ReplyTone.PROFESSIONAL
-        
+
         context = ReplyContext(
             email=message,
             thread_messages=thread_messages,
@@ -149,14 +149,14 @@ async def generate_replies(
             user_title=request.user_title,
             preferred_tone=tone,
         )
-        
+
         # Generate replies
         service = get_ai_reply_service()
         suggestions = await service.generate_replies(
             context,
             num_suggestions=request.num_suggestions,
         )
-        
+
         return GenerateRepliesResponse(
             message_id=request.message_id,
             suggestions=[
@@ -172,12 +172,12 @@ async def generate_replies(
                 for s in suggestions
             ],
         )
-        
+
     except Exception as e:
         logger.error("Failed to generate replies", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate replies: {e}"
+            detail=f"Failed to generate replies: {e}",
         )
 
 
@@ -192,7 +192,7 @@ async def summarize_message(
     try:
         message = await graph.get_message(message_id, include_body=True)
         summary = await summarize_email(message)
-        
+
         return SummaryResponse(
             summary=summary.summary,
             key_points=summary.key_points,
@@ -201,12 +201,12 @@ async def summarize_message(
             urgency=summary.urgency,
             topics=summary.topics,
         )
-        
+
     except Exception as e:
         logger.error("Failed to summarize message", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to summarize message: {e}"
+            detail=f"Failed to summarize message: {e}",
         )
 
 
@@ -221,7 +221,7 @@ async def summarize_conversation(
     try:
         messages = await graph.get_thread_messages(conversation_id)
         summary = await summarize_thread(messages)
-        
+
         return ThreadSummaryResponse(
             summary=summary.summary,
             participants=summary.participants,
@@ -231,12 +231,12 @@ async def summarize_conversation(
             timeline=summary.timeline,
             status=summary.status,
         )
-        
+
     except Exception as e:
         logger.error("Failed to summarize thread", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to summarize thread: {e}"
+            detail=f"Failed to summarize thread: {e}",
         )
 
 
@@ -251,7 +251,7 @@ async def get_action_items(
     try:
         message = await graph.get_message(message_id, include_body=True)
         items = await extract_action_items(message)
-        
+
         return [
             ActionItemResponse(
                 description=item.get("description", ""),
@@ -261,12 +261,12 @@ async def get_action_items(
             )
             for item in items
         ]
-        
+
     except Exception as e:
         logger.error("Failed to extract action items", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to extract action items: {e}"
+            detail=f"Failed to extract action items: {e}",
         )
 
 
@@ -277,19 +277,20 @@ async def analyze_message(
 ) -> dict[str, Any]:
     """
     Get comprehensive AI analysis of an email.
-    
+
     Combines summary, action items, and metadata.
     """
     try:
         message = await graph.get_message(message_id, include_body=True)
-        
+
         # Run analyses in parallel
         import asyncio
+
         summary_task = summarize_email(message)
         actions_task = extract_action_items(message)
-        
+
         summary, actions = await asyncio.gather(summary_task, actions_task)
-        
+
         return {
             "message_id": message_id,
             "subject": message.subject,
@@ -298,10 +299,10 @@ async def analyze_message(
             "action_items": actions,
             "requires_response": len(actions) > 0 or summary.urgency == "high",
         }
-        
+
     except Exception as e:
         logger.error("Failed to analyze message", error=str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to analyze message: {e}"
+            detail=f"Failed to analyze message: {e}",
         )

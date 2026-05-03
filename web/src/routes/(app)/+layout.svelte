@@ -32,6 +32,7 @@
 		'/receipts': 'Receipts',
 		'/groups': 'Groups',
 		'/changelog': 'Change Log',
+		'/launch': 'Launch Guide',
 		'/settings': 'Settings',
 		'/search': 'Search',
 		'/buckets': 'Groves'
@@ -93,7 +94,8 @@
 		'/automations': 'list',
 		'/receipts': 'list',
 		'/groups': 'list',
-		'/changelog': 'list'
+		'/changelog': 'list',
+		'/launch': 'global'
 	};
 
 	// Update page title and keyboard context based on route
