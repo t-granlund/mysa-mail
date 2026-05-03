@@ -171,7 +171,7 @@ async def _approval_expiry_watcher(approval_id: str, expires_at_iso: str) -> Non
     expires_at = _ensure_utc(datetime.fromisoformat(expires_at_iso))
     seconds_remaining = (expires_at - datetime.now(UTC)).total_seconds()
     if seconds_remaining > 0:
-        await DBOS.sleep(seconds_remaining)
+        DBOS.sleep(seconds_remaining)
     await _mark_expired_if_pending(approval_id)
 
 
@@ -203,7 +203,7 @@ def _maybe_start_expiry_watcher(approval: PendingApproval) -> None:
             str(approval.id),
             approval.expires_at.isoformat(),
         )
-    except Exception as exc:  # noqa: BLE001 — broad on purpose, logged below
+    except Exception as exc:
         # Common case: DBOS.launch() never ran (dev/test). Log at debug
         # so production misconfigurations still surface via the
         # expiry-watcher-not-firing symptom rather than spamming logs.
@@ -297,9 +297,8 @@ class ApprovalWorkflow:
             if rec is None:
                 return None
 
-            if (
-                rec.status == ApprovalStatus.PENDING.value
-                and datetime.now(UTC) > _ensure_utc(rec.expires_at)
+            if rec.status == ApprovalStatus.PENDING.value and datetime.now(UTC) > _ensure_utc(
+                rec.expires_at
             ):
                 rec.status = ApprovalStatus.EXPIRED.value
 
@@ -345,9 +344,7 @@ class ApprovalWorkflow:
         note: str | None = None,
     ) -> PendingApproval:
         """Approve a pending request."""
-        return await self._review(
-            approval_id, user_id, note, target_status=ApprovalStatus.APPROVED
-        )
+        return await self._review(approval_id, user_id, note, target_status=ApprovalStatus.APPROVED)
 
     async def reject(
         self,
@@ -356,9 +353,7 @@ class ApprovalWorkflow:
         note: str | None = None,
     ) -> PendingApproval:
         """Reject a pending request."""
-        return await self._review(
-            approval_id, user_id, note, target_status=ApprovalStatus.REJECTED
-        )
+        return await self._review(approval_id, user_id, note, target_status=ApprovalStatus.REJECTED)
 
     async def cancel(
         self,

@@ -17,6 +17,8 @@ Or use dependency injection:
 
 """
 
+from fastapi import FastAPI
+
 from mysa_mail.api.deps import (
     AuthDep,
     BriefServiceDep,
@@ -43,7 +45,7 @@ __all__ = [
 ]
 
 
-def get_app():
+def get_app() -> FastAPI:
     """Get the FastAPI application instance.
 
     This is a function to avoid circular imports.

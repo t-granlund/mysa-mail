@@ -21,12 +21,10 @@ _use_structlog = False
 # Try to import structlog, fallback to standard logging
 try:
     import structlog
-    from structlog.typing import Processor
 
     _use_structlog = True
 except ImportError:
     structlog = None  # type: ignore[assignment]
-    Processor = Any  # type: ignore[assignment,misc]
 
 
 @runtime_checkable
@@ -86,7 +84,7 @@ def configure_logging(
         level: Logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL).
         json_output: If True, output JSON instead of pretty console.
     """
-    global _configured
+    global _configured  # noqa: PLW0603
 
     if _configured:
         return

@@ -85,7 +85,7 @@ Repo-wide MyPy is still not a passing gate:
 
 ```bash
 poetry run mypy mysa_mail
-# Found 130 errors in 25 files
+# Found 114 errors in 17 files
 ```
 
 Recommended next step: continue burning MyPy down by package/module, prioritizing provider/service seams.

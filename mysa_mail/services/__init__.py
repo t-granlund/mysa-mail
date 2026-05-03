@@ -11,6 +11,8 @@ Note: Some services require optional dependencies (msal, httpx).
 Use lazy imports when accessing auth/graph services.
 """
 
+from typing import Any
+
 # Output contract (no external deps)
 from mysa_mail.services.output_formatter import (
     ActionItem,
@@ -37,7 +39,7 @@ __all__ = [
 
 
 # Lazy imports for services requiring msal
-def __getattr__(name: str):
+def __getattr__(name: str) -> Any:
     """Lazy import for services requiring external dependencies."""
     if name == "AuthService":
         from mysa_mail.services.auth import AuthService
