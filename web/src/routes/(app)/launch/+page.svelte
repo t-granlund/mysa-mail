@@ -54,7 +54,7 @@
 
 	const gates = [
 		{ label: 'Backend tests', value: '374 passed', tone: 'green' },
-		{ label: 'Frontend E2E', value: '14 passed', tone: 'blue' },
+		{ label: 'Frontend E2E', value: '15 passed', tone: 'blue' },
 		{ label: 'Svelte check', value: '0 warnings', tone: 'violet' },
 		{ label: 'Repo MyPy debt', value: '106 remaining', tone: 'amber' }
 	];

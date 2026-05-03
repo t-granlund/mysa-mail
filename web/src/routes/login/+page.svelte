@@ -2,9 +2,9 @@
 	import { goto } from '$app/navigation';
 	import { browser } from '$app/environment';
 	import { onMount } from 'svelte';
-	import { Button, Card, ThemeToggle } from '$lib/components/ui';
+	import { Card, ThemeToggle } from '$lib/components/ui';
 	import { authStore, isAuthenticated, themeStore } from '$lib/stores';
-	import { login, isAuthenticated as checkAuth } from '$lib/auth';
+	import { login, logAuthConfig, msalConfig } from '$lib/auth';
 
 	let isLoggingIn = false;
 	let errorMessage = '';
@@ -42,6 +42,7 @@
 		authStore.setLoading(true);
 
 		try {
+			logAuthConfig();
 			// Race the login against a timeout
 			const result = await Promise.race([login(), createTimeout(LOGIN_TIMEOUT_MS)]);
 
@@ -59,7 +60,9 @@
 		} catch (error) {
 			console.error('[Login] Error:', error);
 			const message = error instanceof Error ? error.message : 'An error occurred during sign in';
-			resetLoginState(message);
+			resetLoginState(
+				`${message}\n\nCheck that Azure has this exact SPA redirect URI: ${msalConfig.auth.redirectUri}`
+			);
 		} finally {
 			// Ensure state is always reset (in case of unexpected paths)
 			if (isLoggingIn) {
@@ -67,6 +70,11 @@
 				authStore.setLoading(false);
 			}
 		}
+	}
+
+	function continueInDemoMode() {
+		localStorage.setItem('demo_mode', 'true');
+		goto('/launch?demo=true');
 	}
 </script>
 
@@ -103,12 +111,30 @@
 				<!-- Error Message -->
 				{#if errorMessage}
 					<div
-						class="mb-4 p-3 bg-ember-coral/10 border border-ember-coral/20 rounded-lg text-ember-coral-600 text-sm"
+						class="mb-4 whitespace-pre-line p-3 bg-ember-coral/10 border border-ember-coral/20 rounded-lg text-ember-coral-600 text-sm"
 						role="alert"
 					>
 						{errorMessage}
 					</div>
 				{/if}
+
+				<div
+					class="mb-4 rounded-lg border border-nordic-sage/25 bg-nordic-sage/10 p-3 text-left text-xs text-spruce-deep-700 dark:text-spruce-deep-200"
+				>
+					<p class="font-semibold text-spruce-deep dark:text-paper-cream">Local auth checklist</p>
+					<ul class="mt-2 list-disc space-y-1 pl-4">
+						<li>
+							Open the app at <code>http://localhost:5173</code>, not <code>127.0.0.1</code>, unless
+							Azure has both redirect URIs.
+						</li>
+						<li>
+							Azure app type must be SPA/public client with redirect URI <code
+								>{msalConfig.auth.redirectUri}</code
+							>.
+						</li>
+						<li>Permissions needed: User.Read, Mail.Read, Mail.ReadWrite.</li>
+					</ul>
+				</div>
 
 				<!-- Microsoft Sign In Button -->
 				<button
@@ -150,8 +176,17 @@
 					{/if}
 				</button>
 
+				<button
+					type="button"
+					on:click={continueInDemoMode}
+					class="mt-3 w-full rounded-lg border border-nordic-sage/35 px-4 py-3 font-medium text-spruce-deep transition-colors hover:bg-nordic-sage/10 dark:text-paper-cream"
+				>
+					Continue in Demo Mode
+				</button>
+
 				<p class="mt-6 text-xs text-ink-muted dark:text-spruce-deep-400">
-					By signing in, you agree to grant Mysa Mail read access to your emails.
+					By signing in, you agree to grant Mysa Mail read access to your emails. Demo mode uses
+					local mock data only.
 				</p>
 			</div>
 		</Card>
@@ -162,4 +197,3 @@
 		</p>
 	</div>
 </main>
-// Deploy timestamp: 1768840827

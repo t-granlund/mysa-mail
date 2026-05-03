@@ -80,6 +80,9 @@ export async function initializeMsal(): Promise<PublicClientApplication> {
 			const response = await msalInstance.handleRedirectPromise();
 			if (response) {
 				console.info('[Auth] Redirect login successful');
+				if (response.account) {
+					msalInstance.setActiveAccount(response.account);
+				}
 				updateTokenExpiry(response.accessToken);
 			}
 

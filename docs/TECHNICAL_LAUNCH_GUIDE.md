@@ -27,7 +27,7 @@ Known passing gates from the latest cleanup pass:
 
 ```txt
 Backend tests:          374 passed, 17 skipped
-Frontend E2E smoke:     14 passed
+Frontend E2E smoke:     15 passed
 Svelte check:           0 errors, 0 warnings
 Frontend lint:          exits 0, 72 warnings remain
 Repo-wide MyPy:         106 errors in 12 files remain

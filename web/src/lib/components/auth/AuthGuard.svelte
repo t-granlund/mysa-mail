@@ -26,7 +26,14 @@
 		const urlParams = new URLSearchParams(window.location.search);
 		const demoParam = urlParams.get('demo');
 		if (demoParam === 'true') {
+			localStorage.setItem('demo_mode', 'true');
 			console.info('[AuthGuard] Demo mode enabled via URL param');
+			return true;
+		}
+
+		// Check persisted demo-mode opt-in from the login page.
+		if (localStorage.getItem('demo_mode') === 'true') {
+			console.info('[AuthGuard] Demo mode enabled via localStorage');
 			return true;
 		}
 
