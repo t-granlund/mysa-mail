@@ -93,6 +93,16 @@ develop branch is now authorized for merge to main.
   tracked (was gitignored); the stale `uv.lock` has been deleted. A fresh
   clone now reproduces the secure dependency tree with `poetry install`.
   Closes round-3 C-R3-1 (HIGH severity supply-chain integrity finding).
+- **PEP 621 migration (`Personal-Assistant-1qr`):** `pyproject.toml` metadata
+  fields (`name`, `version`, `description`, `authors`, `readme`, `license`,
+  `keywords`, `classifiers`, `requires-python`) moved from `[tool.poetry]` to
+  the PEP 621 `[project]` table. Entry points moved from
+  `[tool.poetry.scripts]` to `[project.scripts]`. Dependencies remain in
+  `[tool.poetry.dependencies]` (Poetry caret/tilde format) with
+  `dependencies` declared in `[project.dynamic]`. `poetry check` now
+  reports zero warnings (was 9). Poetry-specific config (`packages`)
+  stays in `[tool.poetry]`. `pip install .` still works; `poetry.lock`
+  regenerated.
 
 ### Documentation
 
@@ -112,7 +122,7 @@ track). Run `bd ready` to see what's currently unblocked.
 | Bead ID | P | Title | Origin |
 |---|---|---|---|
 | ✅ `Personal-Assistant-gct` | P1 | ~~C-R3-4: SecretBox strict-mode reader~~ — **CLOSED this session, see Security above** | Round-3 verdict caveat |
-| `Personal-Assistant-1qr` | P2 | PEP 621 migration (replace `[tool.poetry]` metadata fields with `[project]` table) | Poetry deprecation |
+| ✅ `Personal-Assistant-1qr` | P2 | ~~PEP 621 migration~~ — **CLOSED this session, see Supply chain above** | Poetry deprecation |
 | `Personal-Assistant-y44` | P2 | OAuth token-rotation lifecycle audit (rotation, refresh-on-401, refresh-failure-rollback, revocation) | AC-P3-13/14 extension |
 | `Personal-Assistant-89p` | P3 | pytest hangs ~minutes post-summary on integration suite (aiosqlite/honker daemon-thread leak) | Discovered during commit 560bb4e |
 

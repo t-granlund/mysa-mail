@@ -2,25 +2,43 @@
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
-[tool.poetry]
+# ── PEP 621 metadata (Personal-Assistant-1qr) ──────────────────────────────
+# Poetry 2.2+ reads these from [project] instead of [tool.poetry]. The
+# deprecated [tool.poetry] metadata fields have been removed; Poetry-specific
+# config (packages, dependencies with caret/tilde ranges) stays in [tool.poetry].
+
+[project]
 name = "mysa-mail"
 version = "0.1.0"
 description = "Mysa Mail - Find your calm in the chaos. Intelligent email triage and classification for Microsoft 365"
-authors = ["Your Name <you@example.com>"]
+authors = [
+    {name = "Tyler Granlund"},
+]
 readme = "README.md"
 license = "MIT"
-packages = [{include = "mysa_mail"}]
+requires-python = ">=3.11"
 keywords = ["email", "microsoft-365", "graph-api", "automation", "classification"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Framework :: FastAPI",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Communications :: Email",
     "Typing :: Typed",
 ]
+# Dependencies are resolved by the build backend (poetry-core) from
+# [tool.poetry.dependencies] which uses Poetry-specific caret/tilde
+# ranges. PEP 621 consumers are told they're dynamic.
+dynamic = ["dependencies"]
+
+[project.scripts]
+mysa-mail = "mysa_mail.cli.commands:app"
+
+# ── Poetry-specific config (PEP 621 doesn't cover these) ───────────────────
+
+[tool.poetry]
+packages = [{include = "mysa_mail"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -42,9 +60,6 @@ slowapi = "^0.1.9"  # Rate limiting middleware
 email-validator = "^2.1.0"  # For Pydantic EmailStr
 honker = "^0.2.5"
 cryptography = ">=46.0.6"  # Fernet symmetric encryption for OAuth tokens at rest (P3 prereq, gate caveat AC-P3-13/14). Floor of 46.0.6 closes CVE-2024-12797, CVE-2026-26007, PYSEC-2026-35.
-
-[tool.poetry.scripts]
-mysa-mail = "mysa_mail.cli.commands:app"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
