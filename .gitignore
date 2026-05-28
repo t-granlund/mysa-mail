@@ -288,3 +288,7 @@ openapi.json
 -e 
 # GitHub Pages build output
 _site/
+
+# Beads / Dolt files (added by bd init)
+.dolt/
+.beads-credential-key
