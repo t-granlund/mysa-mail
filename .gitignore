@@ -286,3 +286,6 @@ openapi.json
 
 # DBOS local runtime state (workflow cache, etc.)
 .dbos/
+-e 
+# GitHub Pages build output
+_site/
