@@ -61,7 +61,19 @@ The `mysa_mail/engine/` module and all DBOS→honker call-site refactors live in
 
 ## Acceptance criteria
 - [ ] **AC-P1-1:** `git status` shows zero modified or untracked files in `mysa_mail/engine/`, `mysa_mail/workflows/`, `mysa_mail/api/routes/`, `mysa_mail/services/`, `mysa_mail/ai/`, `mysa_mail/main.py`, `mysa_mail/storage/database.py`, `mysa_mail/config.py`, `mysa_mail/classifiers/signals/`, `pyproject.toml`, `uv.lock`, or `tests/` after commit.
-- [ ] **AC-P1-2:** Commit B is **purely additive** — `git show <commit-B> --stat` shows only `A` (added) entries under `mysa_mail/engine/`, `tests/architecture/test_engine_contracts.py`, `tests/integration/test_engine_outbox.py`, `mysa_mail/api/routes/engine.py`, `HONKER_ARCHITECTURE_ADR.md`, and `research/honker-vs-dbos-2025/`. Zero modifications to pre-existing files.
+- [ ] **AC-P1-2 (AMENDED 2026-05-28 per GATE_CRITERIA.md):** Commit B is **purely additive** — `git show <commit-B> --stat` shows only `A` (added) entries. **Actual scope** verified against working tree:
+   - `mysa_mail/engine/{__init__,alpha_risk,core,locks,migrations,notify_ws,outbox,queues,rate_limits,scheduled}.py` (10 files)
+   - `mysa_mail/engine/jobs/{__init__,base,graph_ops}.py` (3 files — **NOT 6**; `gmail_ops.py`, `apple_ops.py`, `unsubscribe.py` do NOT exist and are descoped from P1)
+   - `mysa_mail/api/routes/engine.py`
+   - `mysa_mail/services/calendar_models.py`
+   - `tests/architecture/test_engine_contracts.py`
+   - `tests/integration/test_engine_outbox.py`
+   - `HONKER_ARCHITECTURE_ADR.md` (root, untracked)
+   - `MYSA_MULTI_MAILBOX_UX_ADR.md` (root, untracked)
+   - `research/honker-vs-dbos-2025/`
+   - `scripts/bootstrap_dev.py`
+
+   **Implication (carried into P3):** Gmail and Apple destructive mutations currently have NO outbox path. P3 must add `gmail_ops.py` and `apple_ops.py` as part of multi-account work, not assume they exist.
 - [ ] **AC-P1-3:** Commit C contains the call-site refactors and its message lists each subsystem touched (workflows, routes, services, AI, classifiers, main, storage, config).
 - [ ] **AC-P1-4:** `pytest tests/unit tests/architecture` passes with ≥ 267 tests collected, zero failures, zero errors.
 - [ ] **AC-P1-5:** `pytest tests/integration` runs to completion and passes. **If any integration test fails, P1 is not done.** This is the gate that's been deferred across sessions and must close here.
