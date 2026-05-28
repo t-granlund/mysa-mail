@@ -1,6 +1,12 @@
 # DBOS Migration Plan — Mysa Mail 🧘‍♀️📧 → Durable Workflows
 
-> **Status:** Proposed · **Author:** Richard (via code-puppy-2b49dc) · **Date:** 2026-04-23
+> **⚠️ STATUS: COMPLETE — DBOS has been fully removed.**
+> This document is retained for historical reference. The migration was
+> completed on 2026-05-28 by replacing DBOS with **honker** (v0.2.5),
+> a SQLite-native task queue, scheduler, and transactional outbox.
+> See `HONKER_ARCHITECTURE_ADR.md` for the current architecture.
+>
+> **Original status:** Proposed · **Author:** Richard (via code-puppy-2b49dc) · **Date:** 2026-04-23
 > **Target app:** `mysa_mail` (FastAPI 0.115 + SQLAlchemy async + Python 3.11+)
 > **Deployment target:** DBOS Cloud (Conductor-enabled)
 
