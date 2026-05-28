@@ -18,10 +18,52 @@ from fastapi import APIRouter, HTTPException, Query, status, BackgroundTasks
 from pydantic import BaseModel, Field, EmailStr, field_validator
 
 from mysa_mail.api.deps import GraphDep, SettingsDep
+from mysa_mail.security.audit import AuditEventType, get_audit_logger
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/drafts")
+
+
+async def _emit_audit_safe(
+    event_type: AuditEventType,
+    *,
+    resource_id: str,
+    action: str,
+    details: dict[str, Any] | None = None,
+    endpoint: str,
+    method: str = "POST",
+) -> None:
+    """Non-blocking audit emission for draft mutations.
+
+    Mirror of the helper in `api/routes/messages.py`. Kept duplicated
+    intentionally — a shared helper across modules would invite over-
+    abstraction; the two functions are the same shape but the *meaning*
+    of each call site is module-local. Per Zen of Python: explicit is
+    better than implicit. If a third route grows this same helper,
+    *then* we extract.
+
+    SAFETY: subject/body/recipient PII must NEVER be passed in details.
+    Pass `recipient_count` (integer) instead of recipient addresses.
+    """
+    try:
+        audit = get_audit_logger()
+        await audit.log_event(
+            event_type,
+            resource_type="draft",
+            resource_id=resource_id,
+            action=action,
+            details=details or {},
+            endpoint=endpoint,
+            method=method,
+        )
+    except Exception as e:
+        logger.warning(
+            "Audit emission failed (non-blocking)",
+            event_type=str(event_type),
+            resource_id=resource_id,
+            error=str(e),
+        )
 
 
 # =============================================================================
@@ -506,13 +548,31 @@ async def send_draft(
             f"/me/messages/{request.draft_id}/send",
         )
         
+        recipient_count = len(draft_check.get("toRecipients", []))
         logger.info(
             "Sent draft",
             draft_id=request.draft_id,
             subject=draft_check.get("subject"),
-            recipient_count=len(draft_check.get("toRecipients", [])),
+            recipient_count=recipient_count,
         )
-        
+
+        # AC-P2 follow-up + gate-arbiter caveat: EMAIL_SEND is the most
+        # safety-critical mutation per requirements.md §1.1. Emit AFTER
+        # the Graph POST succeeds, BEFORE returning the SendResponse.
+        # Details contain recipient_count (integer) only — never addresses,
+        # subject, or body. The audit row is a forensic record that a send
+        # happened, not a copy of what was sent.
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_SEND,
+            resource_id=request.draft_id,
+            action="sent",
+            details={
+                "recipient_count": recipient_count,
+                "confirm": True,  # Reached this branch only if explicit confirm=true
+            },
+            endpoint="/drafts/send",
+        )
+
         return SendResponse(
             status=SendStatus.SENT,
             draft_id=request.draft_id,

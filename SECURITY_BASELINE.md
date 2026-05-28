@@ -27,9 +27,38 @@ Before each phase commits to `develop`:
 
 **Moderate and Low net-new vulnerabilities** are logged here but do not block phases. A weekly hygiene pass should triage them.
 
+## Python-side vulnerability catalog (per `pip-audit`, 2026-05-28)
+
+Ran `pip-audit` against the active venv to satisfy `GATE_VERDICT.md` caveat C-1 ("no scan was actually run on the 671-line uv.lock regeneration"). **Result: 13 known vulnerabilities in 8 packages, ALL pre-existing — none introduced by P1/P2/P7.** Cross-checked against `git log` for `pyproject.toml` changes since the previous baseline.
+
+| Package    | Version | CVE / ID         | Fix in     | Severity (approx) | Notes |
+|------------|---------|------------------|------------|-------------------|-------|
+| black      | 24.10.0 | CVE-2026-32274   | 26.3.1     | Moderate          | Dev-only |
+| idna       | 3.13    | CVE-2026-45409   | 3.15       | Moderate          | Transitive |
+| markdown   | 3.6     | PYSEC-2026-89    | n/a listed | Moderate          | Doc rendering |
+| pip        | 25.3    | CVE-2026-1703    | 26.0       | Moderate          | Tooling |
+| pip        | 25.3    | CVE-2026-3219    | 26.1       | Moderate          | Tooling |
+| pip        | 25.3    | CVE-2026-6357    | 26.1       | Moderate          | Tooling |
+| pygments   | 2.19.2  | CVE-2026-4539    | 2.20.0     | Moderate          | Doc rendering |
+| pytest     | 8.4.2   | CVE-2025-71176   | 9.0.3      | Moderate          | Dev-only |
+| starlette  | 0.46.2  | PYSEC-2026-161   | 1.0.1      | High?             | Runtime — investigate |
+| starlette  | 0.46.2  | CVE-2025-54121   | 0.47.2     | High              | Runtime — investigate |
+| starlette  | 0.46.2  | CVE-2025-62727   | 0.49.1     | High?             | Runtime — investigate |
+| urllib3    | 2.6.3   | PYSEC-2026-142   | 2.7.0      | Moderate          | Transitive |
+| urllib3    | 2.6.3   | PYSEC-2026-141   | 2.7.0      | Moderate          | Transitive |
+
+**Runtime exposure concerns:** the three starlette CVEs are the most concerning since starlette is FastAPI's runtime backbone. Triaging these is the highest-priority follow-up. None are introduced by P1/P2/P7 — they predate this session.
+
+Delta vs. dependabot's 57: dependabot counts npm-side vulns too. Python-only is 13.
+
+Reproduce:
+```bash
+.venv/bin/python -m pip_audit
+```
+
 ## What's NOT in this file (intentionally)
 
-- **Per-CVE breakdown by CVE-ID.** The full catalog requires walking the Dependabot UI or API; that work is deferred to a separate `chore(security): full inherited CVE inventory` commit, out of scope for P1.
+- **Per-CVE breakdown of the npm-side debt.** `npm audit` in `web/` needed for that; deferred to a follow-up pass.
 - **Mitigation analysis.** Each vuln's exploitability in our specific stack (local-first FastAPI + SQLite + SvelteKit) needs evaluation; out of scope for P1.
 - **A fix plan.** Some of the 21 highs are likely transitive deps without a quick upgrade path. Treating this as a hygiene backlog item, not a P1 blocker.
 

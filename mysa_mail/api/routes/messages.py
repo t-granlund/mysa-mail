@@ -61,8 +61,10 @@ async def _emit_audit_safe(
             endpoint=endpoint,
             method="POST" if event_type != AuditEventType.EMAIL_DELETE else "DELETE",
         )
-    except Exception as e:  # pragma: no cover — exercised by test_audit_wiring
+    except Exception as e:
         # Non-blocking by design — the mutation already succeeded.
+        # Exercised by tests/unit/test_audit_wiring.py::
+        #   test_audit_emission_failure_does_not_raise
         logger.warning(
             "Audit emission failed (non-blocking, mutation already complete)",
             event_type=str(event_type),
@@ -657,6 +659,10 @@ async def categorize_message(
     categories: list[str] = Query(..., description="Categories to apply"),
     graph: GraphDep = None,  # type: ignore[assignment]
 ) -> dict[str, Any]:
+    # TODO(audit): emit AuditEventType.EMAIL_CATEGORIZE in the success path.
+    # Tracked as a P2 follow-up — not destructive, but auditable. The shape
+    # is the same as EMAIL_MOVE: resource_id=message_id, action='categorized',
+    # details={'categories': categories, 'change_log_id': str(cl_id)}.
     """Set categories on a message.
 
     Uses the transactional outbox pattern: the change is written to
@@ -724,6 +730,11 @@ async def batch_action(
     request: BatchActionRequest,
     graph: GraphDep,
 ) -> BatchActionResponse:
+    # TODO(audit): emit one EMAIL_MOVE / EMAIL_DELETE per item in the
+    # successful-results list (per requirements.md §1 — every destructive
+    # mutation gets an audit row, including those inside a batch). Use
+    # _emit_audit_safe in a loop over `results.successes`. Deferred as a
+    # P2 follow-up to keep the initial wiring commit small and reviewable.
     """Perform batch operations on multiple messages.
 
     Supported actions:

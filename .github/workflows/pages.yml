@@ -25,6 +25,7 @@ on:
       - 'PROJECT_STATUS.md'
       - 'BUILD_GOALS.md'
       - 'GATE_CRITERIA.md'
+      - 'GATE_VERDICT.md'
       - 'HONKER_ARCHITECTURE_*.md'
       - 'SECURITY_BASELINE.md'
       - 'MYSA_*.md'

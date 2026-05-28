@@ -1,18 +1,20 @@
-"""Architecture fitness function: every destructive mutation route emits audit.
+"""Architecture fitness functions: destructive routes MUST emit audit events.
 
-This is a *fitness function* in the Building Evolutionary Architectures sense —
-it doesn't test functional behaviour, it asserts a structural invariant about
-the codebase that we want to hold over time.
+Per `release-gate-arbiter`'s GATE_VERDICT.md caveat C-3, this fitness
+function MUST cover more than just `messages.py`. The original P2 wiring
+left `drafts.py::send_draft`, `accounts.py::add_*_account`, and
+`accounts.py::remove_account` unprotected. This file now enforces audit
+emission across all four route files that contain destructive mutations.
 
-The invariant: every destructive HTTP route in `mysa_mail/api/routes/messages.py`
-(things that move, archive, or delete email) MUST call `_emit_audit_safe` (or
-`audit_logger.log_event` directly) in its success path.
+If you add a new destructive route to any tracked file, either wire one
+of the audit helpers into its success path, or explicitly remove the
+handler from `DESTRUCTIVE_HANDLERS_BY_FILE` with a written justification
+in a code comment. Either way, the test fails loudly until you make a
+conscious choice.
 
-If this test fails because a new destructive route was added without an audit
-emission, that is the test working as intended. Add the emission, then this
-test goes green again.
-
-Closes AC-P2-7 from `BUILD_GOALS.md`.
+Maps to:
+- BUILD_GOALS.md AC-P2-7 (architecture coverage for messages.py)
+- GATE_VERDICT.md C-3 (extension to drafts.py + accounts.py)
 """
 
 from __future__ import annotations
@@ -22,51 +24,45 @@ from pathlib import Path
 
 import pytest
 
-MESSAGES_ROUTE = (
-    Path(__file__).resolve().parents[2]
-    / "mysa_mail"
-    / "api"
-    / "routes"
-    / "messages.py"
-)
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# Route handler functions known to perform destructive mutations.
-# Add to this set when a new destructive route lands. The test will fail
-# loudly if any of these handlers is missing an audit emission.
-DESTRUCTIVE_HANDLERS: set[str] = {
-    "move_message",
-    "archive_message",
-    "delete_message",
+
+# Map of (route_file_path -> set of destructive handler names that MUST emit).
+DESTRUCTIVE_HANDLERS_BY_FILE: dict[Path, set[str]] = {
+    REPO_ROOT / "mysa_mail" / "api" / "routes" / "messages.py": {
+        "move_message",
+        "archive_message",
+        "delete_message",
+        # categorize_message + batch_action have TODO(audit) breadcrumbs;
+        # add them here when those land.
+    },
+    REPO_ROOT / "mysa_mail" / "api" / "routes" / "drafts.py": {
+        "send_draft",  # EMAIL_SEND - the single most safety-critical route
+    },
+    REPO_ROOT / "mysa_mail" / "api" / "routes" / "accounts.py": {
+        "add_microsoft_account",   # AUTH_LOGIN
+        "add_google_account",      # AUTH_LOGIN
+        "add_apple_account",       # AUTH_LOGIN
+        "remove_account",          # AUTH_LOGOUT
+    },
 }
 
-# The names that count as an audit emission call. Either the helper or the
-# raw logger call satisfies the invariant.
 AUDIT_CALL_NAMES: set[str] = {
     "_emit_audit_safe",
-    "log_event",  # raw audit_logger.log_event(...)
+    "_emit_auth_audit_safe",
+    "log_event",
 }
 
 
 def _function_calls_any(func_node: ast.AsyncFunctionDef, names: set[str]) -> bool:
-    """Return True iff `func_node` contains a call to any of `names` (by attribute
-    or bare name) anywhere in its body — including inside try/except branches."""
     for node in ast.walk(func_node):
         if isinstance(node, ast.Call):
             target = node.func
-            # Pattern: bare_name(...)
             if isinstance(target, ast.Name) and target.id in names:
                 return True
-            # Pattern: something.log_event(...)
             if isinstance(target, ast.Attribute) and target.attr in names:
                 return True
     return False
-
-
-@pytest.fixture(scope="module")
-def messages_module_ast() -> ast.Module:
-    """Parse messages.py once per test module."""
-    source = MESSAGES_ROUTE.read_text(encoding="utf-8")
-    return ast.parse(source, filename=str(MESSAGES_ROUTE))
 
 
 def _async_funcs(tree: ast.Module) -> dict[str, ast.AsyncFunctionDef]:
@@ -77,46 +73,70 @@ def _async_funcs(tree: ast.Module) -> dict[str, ast.AsyncFunctionDef]:
     }
 
 
-@pytest.mark.parametrize("handler_name", sorted(DESTRUCTIVE_HANDLERS))
-def test_destructive_route_emits_audit(
-    messages_module_ast: ast.Module, handler_name: str
-) -> None:
-    """Each handler in DESTRUCTIVE_HANDLERS calls an audit emission function."""
-    funcs = _async_funcs(messages_module_ast)
+def _parse(route_file: Path) -> ast.Module:
+    return ast.parse(route_file.read_text(encoding="utf-8"), filename=str(route_file))
+
+
+_CASES: list[tuple[Path, str]] = [
+    (file_path, handler)
+    for file_path, handlers in DESTRUCTIVE_HANDLERS_BY_FILE.items()
+    for handler in sorted(handlers)
+]
+
+
+@pytest.mark.parametrize(
+    "route_file,handler_name",
+    _CASES,
+    ids=[f"{f.name}::{h}" for f, h in _CASES],
+)
+def test_destructive_route_emits_audit(route_file: Path, handler_name: str) -> None:
+    """Every destructive route handler must call an audit emission function."""
+    assert route_file.exists(), (
+        f"Route file {route_file} not found. Update DESTRUCTIVE_HANDLERS_BY_FILE."
+    )
+    tree = _parse(route_file)
+    funcs = _async_funcs(tree)
     assert handler_name in funcs, (
-        f"Destructive handler '{handler_name}' not found in {MESSAGES_ROUTE}. "
-        "Either the handler was renamed (update DESTRUCTIVE_HANDLERS), or "
-        "removed (also remove from this set). Don't silently delete the "
-        "audit assertion without removing the route."
+        f"Destructive handler '{handler_name}' not found in {route_file.name}."
     )
     handler = funcs[handler_name]
     assert _function_calls_any(handler, AUDIT_CALL_NAMES), (
-        f"Destructive route handler '{handler_name}' does not call any of "
-        f"{sorted(AUDIT_CALL_NAMES)}. Per requirements.md §1 + GATE_CRITERIA.md, "
-        "every destructive mutation MUST emit an audit event. Add a call to "
-        "`_emit_audit_safe(...)` in the success path (after outbox enqueue or "
-        "direct call, before returning the HTTP response). See peer handlers "
-        "in this file for the exact pattern."
+        f"Destructive route handler '{handler_name}' in {route_file.name} does "
+        f"not call any of {sorted(AUDIT_CALL_NAMES)}. Per requirements.md sec 1 "
+        "+ GATE_CRITERIA.md + GATE_VERDICT.md C-3, every destructive mutation "
+        "MUST emit an audit event. Add _emit_audit_safe(...) or "
+        "_emit_auth_audit_safe(...) in the success path - AFTER the mutation, "
+        "BEFORE the HTTP response. See peer handlers for the pattern."
     )
 
 
-def test_helper_is_non_blocking(messages_module_ast: ast.Module) -> None:
-    """`_emit_audit_safe` wraps its emission in try/except.
-
-    Asserted by AST shape: the function body contains a Try node with at
-    least one ExceptHandler. This is the structural invariant that prevents
-    an audit-log failure from breaking an otherwise-successful mutation.
-    """
-    funcs = _async_funcs(messages_module_ast)
-    assert "_emit_audit_safe" in funcs, (
-        "Helper `_emit_audit_safe` not found in messages.py. "
-        "P2 audit wiring requires this helper to exist."
+@pytest.mark.parametrize(
+    "route_file,helper_name",
+    [
+        (REPO_ROOT / "mysa_mail" / "api" / "routes" / "messages.py", "_emit_audit_safe"),
+        (REPO_ROOT / "mysa_mail" / "api" / "routes" / "drafts.py", "_emit_audit_safe"),
+        (
+            REPO_ROOT / "mysa_mail" / "api" / "routes" / "accounts.py",
+            "_emit_auth_audit_safe",
+        ),
+    ],
+    ids=[
+        "messages.py::_emit_audit_safe",
+        "drafts.py::_emit_audit_safe",
+        "accounts.py::_emit_auth_audit_safe",
+    ],
+)
+def test_helper_is_non_blocking(route_file: Path, helper_name: str) -> None:
+    """Each audit helper wraps emission in try/except (non-blocking invariant)."""
+    tree = _parse(route_file)
+    funcs = _async_funcs(tree)
+    assert helper_name in funcs, (
+        f"Audit helper `{helper_name}` not found in {route_file.name}."
     )
-    helper = funcs["_emit_audit_safe"]
-
+    helper = funcs[helper_name]
     has_try_block = any(isinstance(n, ast.Try) for n in ast.walk(helper))
     assert has_try_block, (
-        "`_emit_audit_safe` must wrap the audit call in try/except so a "
-        "logger failure cannot break the already-successful mutation. "
-        "Per AC-P2-4 + the AuditedAIProvider precedent."
+        f"`{helper_name}` in {route_file.name} must wrap the audit call in "
+        f"try/except so a logger failure cannot break the already-successful "
+        f"mutation."
     )

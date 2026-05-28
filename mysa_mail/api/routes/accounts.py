@@ -20,10 +20,49 @@ from mysa_mail.providers import (
     ProviderManager,
     get_provider_manager,
 )
+from mysa_mail.security.audit import AuditEventType, get_audit_logger
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/accounts")
+
+
+async def _emit_auth_audit_safe(
+    event_type: AuditEventType,
+    *,
+    account_id: str,
+    provider: str,
+    user_email: str | None = None,
+    endpoint: str,
+    method: str = "POST",
+) -> None:
+    """Non-blocking audit emission for auth lifecycle events.
+
+    Mirror of the helper in messages.py / drafts.py for the auth surface.
+    Per `release-gate-arbiter` caveat C-3: every `add_*_account` and
+    `remove_account` route MUST emit. AUTH_LOGIN on add, AUTH_LOGOUT on
+    remove. Failure is non-blocking — the auth operation already
+    succeeded; an audit-log hiccup must not roll it back.
+    """
+    try:
+        audit = get_audit_logger()
+        await audit.log_event(
+            event_type,
+            resource_type="account",
+            resource_id=account_id,
+            user_email=user_email,
+            action="added" if event_type == AuditEventType.AUTH_LOGIN else "removed",
+            details={"provider": provider},
+            endpoint=endpoint,
+            method=method,
+        )
+    except Exception as e:
+        logger.warning(
+            "Audit emission failed (non-blocking)",
+            event_type=str(event_type),
+            account_id=account_id,
+            error=str(e),
+        )
 
 
 # =============================================================================
@@ -249,6 +288,13 @@ async def add_microsoft_account(
         actual_email = provider.config.email_address
         
         logger.info("Added Microsoft account", email=actual_email)
+        await _emit_auth_audit_safe(
+            AuditEventType.AUTH_LOGIN,
+            account_id=account_id,
+            provider="microsoft",
+            user_email=actual_email,
+            endpoint="/accounts/microsoft",
+        )
         
         return AccountResponse(
             success=True,
@@ -290,6 +336,13 @@ async def add_google_account(
         actual_email = provider.config.email_address
         
         logger.info("Added Google account", email=actual_email)
+        await _emit_auth_audit_safe(
+            AuditEventType.AUTH_LOGIN,
+            account_id=account_id,
+            provider="google",
+            user_email=actual_email,
+            endpoint="/accounts/google",
+        )
         
         return AccountResponse(
             success=True,
@@ -332,6 +385,13 @@ async def add_apple_account(
         provider = await manager.get_provider(account_id)
         
         logger.info("Added Apple iCloud account", email=request.email)
+        await _emit_auth_audit_safe(
+            AuditEventType.AUTH_LOGIN,
+            account_id=account_id,
+            provider="apple",
+            user_email=request.email,
+            endpoint="/accounts/apple",
+        )
         
         return AccountResponse(
             success=True,
@@ -370,6 +430,14 @@ async def remove_account(account_id: str) -> AccountResponse:
         await manager.remove_account(account_id)
         
         logger.info("Removed account", account_id=account_id, email=account["email"])
+        await _emit_auth_audit_safe(
+            AuditEventType.AUTH_LOGOUT,
+            account_id=account_id,
+            provider=str(account.get("provider", "unknown")),
+            user_email=account.get("email"),
+            endpoint="/accounts/{account_id}",
+            method="DELETE",
+        )
         
         return AccountResponse(
             success=True,

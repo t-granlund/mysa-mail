@@ -44,6 +44,7 @@ PAGES: tuple[tuple[str, str, str], ...] = (
     ("index",           "PROJECT_STATUS.md",              "Project Status"),
     ("goals",           "BUILD_GOALS.md",                 "Build Goals (Wiggum Loop)"),
     ("gate",            "GATE_CRITERIA.md",               "Gate Criteria (Adversarial)"),
+    ("verdict",         "GATE_VERDICT.md",                 "Gate Verdict (P1/P2/P7)"),
     ("phases",          "HONKER_ARCHITECTURE_IMPL.md",    "Phase Tracker (IMPL)"),
     ("adr",             "HONKER_ARCHITECTURE_ADR.md",     "Honker ADR (002)"),
     ("adr-003",         "HONKER_ARCHITECTURE_ADR_003_APPLESCRIPT_BRIDGE.md", "ADR-003 AppleScript Bridge (Draft)"),
