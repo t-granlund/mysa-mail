@@ -2,6 +2,28 @@
 
 These tests verify the critical invariant: a change_log row and a queue
 job are committed together (both or neither).
+
+.. note:: TODO(P3) — pytest-asyncio state-leak under full-suite ordering.
+
+   When this module is invoked **standalone** (``pytest test_engine_outbox.py``)
+   all 4 tests pass cleanly. When invoked as part of the full integration suite
+   (``pytest tests/integration/ -m 'not network'``), 3 of the 4 fail because
+   an earlier test in the order pollutes a global engine / pytest-asyncio event
+   loop fixture. Affected tests:
+
+     - TestTransactionalOutbox::test_enqueue_and_change_log_commit_together
+     - TestTransactionalOutbox::test_rollback_prevents_both
+     - TestTransactionalOutbox::test_multiple_operations_in_sequence
+
+   The arbiter round-3 verdict (`GATE_VERDICT_R3.md`) and the planning-agent's
+   pre-merge brief both flagged these as P3-intake. Triage options once P3
+   opens: (a) make ``reset_engine`` idempotent across loops, (b) move to
+   ``pytest-asyncio`` ``asyncio_mode="strict"`` with per-test loops, (c) mark
+   xfail(strict=False) with a Beads-tracked link.
+
+   This is **not** a regression introduced by P1/P2/P7 closure — it predates
+   the session — but it must be resolved before P3 ships its own engine-pipe
+   changes, because right now it silently masks any new state-leak we add.
 """
 
 from __future__ import annotations

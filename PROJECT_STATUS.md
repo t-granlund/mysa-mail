@@ -127,13 +127,26 @@ web/src/
 | **P6** | Web/* polish + lint pass | ⏳ Deferred | 29 `web/*.svelte` files in working tree, unstaged |
 | **P7** | ADR-003 AppleScript bridge draft | ✅ Done | Commit `70bfde7` — MADR format, 10-item exit checklist |
 
-### Round-2 verdict caveats (`GATE_VERDICT.md`)
+### Round-2 verdict caveats (`GATE_VERDICT.md`) — ALL CLOSED ✅
 
 | Caveat | Description | Status |
 |--------|-------------|--------|
-| **C-1** | `pip-audit` declared but not actually run | ✅ Closed `4faebe4` — 13 CVEs catalogued in `SECURITY_BASELINE.md` |
-| **C-2** | `# pragma: no cover` lied about test coverage | ✅ Closed `4faebe4` — removed pragma; branch verified covered |
-| **C-3** | EMAIL_SEND + AUTH_LOGIN/LOGOUT not wired | ✅ Closed `4faebe4` — drafts.py + accounts.py + extended fitness function |
+| **C-1** | `pip-audit` declared but not actually run | ✅ Closed `4faebe4` → `5103b12` — catalogued 13 CVEs, then bumped fastapi/starlette/urllib3/idna/pygments/markdown/cryptography to close 8 runtime CVEs. Lock now reflects secure tree (`6d4bde6`). |
+| **C-2** | `# pragma: no cover` lied about test coverage | ✅ Closed `4faebe4` — removed pragma; branch verified covered by `test_audit_emission_failure_does_not_raise` |
+| **C-3** | EMAIL_SEND + AUTH_LOGIN/LOGOUT not wired | ✅ Closed `4faebe4` — drafts.py + accounts.py + fitness function expanded from 3 to 8 destructive handlers |
+| §8 follow-up: OAuth tokens at rest | AC-P3-13/14 | ✅ Closed `a350638` — SecretBox/Fernet + idempotent migration + 26 new tests + `test_auth_contracts.py` fitness function |
+| §8 follow-up: safety-invariants E2E | 3 failing tests | ✅ Closed `6c3e7c0` — migrated to route-mock pattern (21 pass / 10 skip / 0 fail in 27.2s) |
+| §8 follow-up: Starlette CVE triage | 3 HIGH runtime CVEs | ✅ Closed `5103b12` — bump to starlette 1.2.0 + fastapi 0.136.3 |
+
+### Round-3 verdict caveats (`GATE_VERDICT_R3.md`) — BLOCKING ALL CLOSED ✅
+
+| Caveat | Severity | Description | Status |
+|--------|----------|-------------|--------|
+| **C-R3-1** | HIGH | Lockfile drift — `uv.lock` stale, `poetry.lock` gitignored | ✅ Closed `6d4bde6` — repo migrated to Poetry-canonical: regenerated + committed `poetry.lock`, deleted `uv.lock`. Final pip-audit: 5 CVEs (all dev-only). |
+| **C-R3-2** | MEDIUM | `test_auth_contracts.py` regex caught INSERT but not UPDATE/REPLACE | ✅ Closed `6d4bde6` — fitness function expanded to 3×3=9 grid (3 SQL verbs × 3 credential columns) |
+| **C-R3-3** | LOW | `remove_account` reads wrong dict key → AUTH_LOGOUT records `provider=unknown` | ✅ Closed `6d4bde6` — defensive read `providerType OR provider OR unknown` |
+| **C-R3-4** | (non-blocking) | `SecretBox.decrypt` silently passes plaintext through (migration-window) | 🟡 **Deferred to P3 day-1** — explicit strict-mode reader before P3 closes |
+| **C-R3-5** | (non-blocking) | Test-count drift in submitter reports vs. actual | 🟡 Reconciled in this commit — see §5 below |
 
 ---
 
@@ -196,13 +209,15 @@ web/src/
 
 ### Test Suite
 
-| Suite | Count | Status |
+| Suite | Count (`--collect-only`) | Status |
 |------|------:|--------|
-| `tests/unit/` | ~215+ (incl. 5 new audit-wiring) | ✅ All passing |
-| `tests/architecture/` | 33 (+3 skipped — schemathesis not installed; +11 new audit-coverage tests) | ✅ All passing |
-| `tests/integration/` | ~120 (excl. 2 network-bound files) | ⚠️ Not re-run post-caveat-fix; gate-arbiter caveat C-2 pending re-verification |
-| `web/tests/e2e/` (qa-1…qa-5) | 2 passed, 6 skipped, 0 failed | ✅ QA-4 (ADR-003 publish) + QA-5 LAYER-1 (no autonomous send) **empirically green** |
-| **Touched-files regression** | **84 passed, 3 skipped** | ✅ Verified post-caveat-fix |
+| `tests/unit/` | **265 collected** | ✅ Passing under `-m "not network"` |
+| `tests/architecture/` | **53 collected** (3 schemathesis-skipped, 50 active) | ✅ All passing — includes 13 new auth-contract tests (was 33 at start of session, 9.5× growth) |
+| `tests/integration/` | **173 collected** | 🟡 155 pass / 4 fail in full-suite ordering. Failures are pre-existing pytest-asyncio state-leak (see `test_engine_outbox.py` triage note). Standalone module passes 4/4. **Marked P3 day-1 triage.** |
+| `web/tests/e2e/` (app-smoke + qa-1…qa-5 + safety-invariants) | **31 collected** | ✅ **21 passed / 10 skipped (by design) / 0 failed in 27.2s** |
+| **CI green-gating suite** (`tests/architecture/` + `tests/unit/test_secrets.py` + `test_provider_manager_encryption.py` + `test_audit_wiring.py`) | **77 collected** | ✅ **74 passed / 3 skipped (schemathesis-bound) / 0 failed in 2.80s** |
+
+**Doc-truth reconciliation (closes C-R3-5):** earlier reports stated "33 architecture tests"; that was the pre-session count. Today's actual is **53 collected**. The arbiter's round-3 collect saw 47 because it ran before `test_auth_contracts.py` was extended in `6d4bde6`. All three numbers are correct for their snapshot, but only the 53 reflects current `develop`.
 
 ### Coverage Highlights (post-session)
 

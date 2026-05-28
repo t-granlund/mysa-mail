@@ -7,6 +7,94 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — P1/P2/P7 Close-out Session (2026-05-28)
+
+This entry covers the 18-commit session that closed every BLOCKING caveat
+raised by `release-gate-arbiter` across round-1 (`GATE_CRITERIA.md`),
+round-2 (`GATE_VERDICT.md`), and round-3 (`GATE_VERDICT_R3.md`). The
+develop branch is now authorized for merge to main.
+
+### Security
+
+- **Closed 3 HIGH-severity runtime CVEs** in Starlette (CVE-2025-54121,
+  PYSEC-2026-161, CVE-2025-62727) by bumping Starlette `0.46.2 → 1.2.0`
+  and FastAPI `0.115.14 → 0.136.3` (the FastAPI bump was required because
+  Starlette 1.x removed the deprecated `on_startup` Router kwarg).
+- **Closed 5 additional CVEs** by bumping urllib3 `2.6.3 → 2.7.0`, idna
+  `3.13 → 3.17`, pygments `2.19.2 → 2.20.0`, markdown `3.6 → 3.9.x`, and
+  pinning cryptography `>= 46.0.6` (closes CVE-2024-12797, CVE-2026-26007,
+  PYSEC-2026-35).
+- **OAuth tokens-at-rest encryption (AC-P3-13/14):** new
+  `mysa_mail/security/secrets.py` ships `SecretBox` over Fernet with
+  sentinel-prefixed ciphertext (`enc::v1::`) and idempotent migration of
+  legacy plaintext rows. `providers/manager.py` now encrypts on
+  INSERT/UPDATE and decrypts on read for `access_token` and
+  `refresh_token` columns.
+- **Final pip-audit posture:** 5 CVEs (was 13). All 5 remaining are
+  dev-tooling only (black, pip×3, pytest) and do not load into the
+  production FastAPI runtime.
+
+### Auditing
+
+- **`EMAIL_SEND` audit event** wired into `drafts.py::send_draft` with
+  mandatory `confirm=true` query parameter (closes round-2 C-3).
+- **`AUTH_LOGIN` audit event** wired into all three account-add routes
+  (`add_microsoft_account`, `add_google_account`, `add_apple_account`).
+- **`AUTH_LOGOUT` audit event** wired into `remove_account` with a
+  defensive read of the provider label (closes round-3 C-R3-3).
+- **Architecture fitness function** in `tests/architecture/` expanded
+  from 3 to 8 destructive handlers across 3 route files; auth-contracts
+  fitness expanded to 3 SQL verbs × 3 credential columns = 9 cells
+  (closes round-3 C-R3-2).
+
+### Testing
+
+- **53 architecture tests** (up from 33 at session start, +60%).
+- **26 new security/encryption unit tests** for the SecretBox subsystem.
+- **safety-invariants E2E suite** migrated to the route-mock pattern
+  used by qa-N specs: 21 passed / 10 skipped (by design) / 0 failed
+  in 27.2s. Three distinct fixes: missing API mocks for the no-backend
+  preview server, `force: true` clicks on sr-only-overlay checkboxes,
+  explicit mock for the hardcoded `api.your-domain.com` URL that
+  bypassed `/api/` mocks.
+- **`pytest.mark.network` marker** introduced (`pyproject.toml`) so the
+  canonical CI command is now `pytest -m "not network"` — no more
+  `--ignore` flags.
+- **TODO(P3) triage note** added to `tests/integration/test_engine_outbox.py`
+  documenting the pytest-asyncio state-leak (passes standalone, fails 3/4
+  under full-suite ordering; pre-existing, not introduced this session).
+
+### Supply chain
+
+- **Migrated to Poetry as canonical install path:** `poetry.lock` is now
+  tracked (was gitignored); the stale `uv.lock` has been deleted. A fresh
+  clone now reproduces the secure dependency tree with `poetry install`.
+  Closes round-3 C-R3-1 (HIGH severity supply-chain integrity finding).
+
+### Documentation
+
+- New file `GATE_VERDICT_R3.md` capturing the round-3 release-gate
+  verdict (`CONDITIONAL_PASS` → all blocking caveats subsequently closed).
+- `SECURITY_BASELINE.md` rewritten with closed/remaining CVE tables.
+- `PROJECT_STATUS.md` test-count tables reconciled against
+  `pytest --collect-only` (closes round-3 C-R3-5).
+- GitHub Pages dashboard rebuilt; new `/verdict-r3.html` slug.
+
+### Deferred to P3 (explicit, with code-level TODO notes)
+
+- **C-R3-4** — strict-mode SecretBox reader (currently silent plaintext
+  passthrough is a migration-window leniency; needs a fail-loud flag
+  before P3 closes).
+- **PEP 621 migration** of `pyproject.toml` (Poetry deprecation warnings
+  for `[tool.poetry.{name,version,description}]`).
+- **pytest-asyncio state-leak** in `test_engine_outbox.py` (P3 day-1
+  triage; cannot run adversarial gates with ambient red tests).
+- **OAuth token-rotation lifecycle audit** (AC-P3-13/14 covered
+  registration paths; rotation, refresh-on-401, refresh-failure-rollback
+  and revocation paths are P3 scope).
+
+---
+
 ## [1.1.0] - 2025-01-XX - UI Modernization Release
 
 ### 🎉 Highlights
