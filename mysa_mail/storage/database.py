@@ -375,11 +375,29 @@ async def init_db() -> None:
 
 
 async def close_db() -> None:
-    """Close database connections."""
-    global _engine
-    if _engine:
+    """Close database connections AND clear the module-level globals.
+
+    Previously this only disposed the engine but left the global
+    references intact. That meant ``_engine`` and ``_session_factory``
+    continued to point to disposed objects, so subsequent code paths
+    that read the globals directly (instead of going through
+    ``init_db()``) would operate on dead resources. In a test suite
+    that mixes ``:memory:`` and file-based DB URLs across fixtures,
+    this manifested as pytest-asyncio state-leak: tests that ran
+    standalone passed, but failed under full-suite ordering with
+    ``OperationalError: unable to open database file``.
+
+    Closes the round-3 verdict's deferred-to-P3 ``test_engine_outbox.py``
+    state-leak (and the cascading ``test_api_subscriptions`` failure).
+
+    Idempotent: safe to call when the engine is already None.
+    """
+    global _engine, _session_factory
+    if _engine is not None:
         await _engine.dispose()
         logger.info("Database connections closed")
+    _engine = None
+    _session_factory = None
 
 
 @asynccontextmanager

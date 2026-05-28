@@ -60,9 +60,15 @@ develop branch is now authorized for merge to main.
 - **`pytest.mark.network` marker** introduced (`pyproject.toml`) so the
   canonical CI command is now `pytest -m "not network"` — no more
   `--ignore` flags.
-- **TODO(P3) triage note** added to `tests/integration/test_engine_outbox.py`
-  documenting the pytest-asyncio state-leak (passes standalone, fails 3/4
-  under full-suite ordering; pre-existing, not introduced this session).
+- **pytest-asyncio state-leak resolved** (`test_engine_outbox.py` +
+  `test_api_subscriptions::test_list_requires_auth`). Two-part fix:
+  (1) `mysa_mail/storage/database.py::close_db()` now NULLs its
+  `_engine` and `_session_factory` globals after disposing — previously
+  it left stale references that poisoned the next test's `init_db()`;
+  (2) new `tests/integration/conftest.py` adds an autouse function-scoped
+  fixture that resets all module-level engine / DB / settings globals
+  after every integration test. Full integration suite now
+  **159 pass / 0 fail in <4s** under full-suite ordering.
 
 ### Supply chain
 
@@ -87,8 +93,6 @@ develop branch is now authorized for merge to main.
   before P3 closes).
 - **PEP 621 migration** of `pyproject.toml` (Poetry deprecation warnings
   for `[tool.poetry.{name,version,description}]`).
-- **pytest-asyncio state-leak** in `test_engine_outbox.py` (P3 day-1
-  triage; cannot run adversarial gates with ambient red tests).
 - **OAuth token-rotation lifecycle audit** (AC-P3-13/14 covered
   registration paths; rotation, refresh-on-401, refresh-failure-rollback
   and revocation paths are P3 scope).

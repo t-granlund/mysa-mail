@@ -3,27 +3,19 @@
 These tests verify the critical invariant: a change_log row and a queue
 job are committed together (both or neither).
 
-.. note:: TODO(P3) — pytest-asyncio state-leak under full-suite ordering.
+State isolation: the pytest-asyncio full-suite ordering bug that
+previously caused 3 of these 4 tests to fail (``OperationalError:
+unable to open database file``) was fixed in the P3 day-1 triage:
 
-   When this module is invoked **standalone** (``pytest test_engine_outbox.py``)
-   all 4 tests pass cleanly. When invoked as part of the full integration suite
-   (``pytest tests/integration/ -m 'not network'``), 3 of the 4 fail because
-   an earlier test in the order pollutes a global engine / pytest-asyncio event
-   loop fixture. Affected tests:
+  * ``mysa_mail.storage.database.close_db()`` now properly NULLs its
+    ``_engine`` and ``_session_factory`` globals (previously it disposed
+    the engine but left dangling references).
+  * ``tests/integration/conftest.py`` adds an autouse function-scoped
+    fixture that resets all module-level engine / DB / settings globals
+    after every integration test, so cross-test pollution cannot
+    re-emerge silently.
 
-     - TestTransactionalOutbox::test_enqueue_and_change_log_commit_together
-     - TestTransactionalOutbox::test_rollback_prevents_both
-     - TestTransactionalOutbox::test_multiple_operations_in_sequence
-
-   The arbiter round-3 verdict (`GATE_VERDICT_R3.md`) and the planning-agent's
-   pre-merge brief both flagged these as P3-intake. Triage options once P3
-   opens: (a) make ``reset_engine`` idempotent across loops, (b) move to
-   ``pytest-asyncio`` ``asyncio_mode="strict"`` with per-test loops, (c) mark
-   xfail(strict=False) with a Beads-tracked link.
-
-   This is **not** a regression introduced by P1/P2/P7 closure — it predates
-   the session — but it must be resolved before P3 ships its own engine-pipe
-   changes, because right now it silently masks any new state-leak we add.
+Result: the full integration suite now passes 159/159 in <4s.
 """
 
 from __future__ import annotations

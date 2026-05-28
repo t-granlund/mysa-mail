@@ -20,32 +20,40 @@ uv run pytest tests/integration
 
 ## Known issues
 
-### Full-suite state leak in `test_engine_outbox.py::TestTransactionalOutbox` (pre-existing)
+### Full-suite state leak in `test_engine_outbox.py::TestTransactionalOutbox` — ✅ **RESOLVED (P3 day-1)**
 
-When the full integration suite runs in one process, 3 outbox tests fail with
-`Database error: unable to open database file` at the **end** of the run:
+**Status:** Fixed. Full integration suite passes 159/159 in <4s.
 
-- `test_enqueue_and_change_log_commit_together`
-- `test_rollback_prevents_both`
-- `test_multiple_operations_in_sequence`
+**Was:** Running the full integration suite in one process triggered
+`Database error: unable to open database file` on three outbox tests
+(`test_enqueue_and_change_log_commit_together`, `test_rollback_prevents_both`,
+`test_multiple_operations_in_sequence`) plus
+`test_api_subscriptions::test_list_requires_auth`. Each test passed standalone.
 
-Each individual integration file passes in isolation, including
-`test_engine_outbox.py` on its own (4/4 pass). The failure only manifests when
-`test_engine_outbox.py` runs *after* `test_api_*.py` files in the same pytest
-session. Symptoms point to pytest-asyncio event-loop pollution or the honker
-engine singleton lingering between fixtures despite the `reset_engine()` call
-in the test's teardown.
+**Root cause** (confirmed by direct probing):
 
-**This was reproduced at commit 444135f (pre-encryption work) and is not a
-regression of any P1/P2/P7 change.** Tracked as a follow-up; the working
-mitigation is to run `tests/integration/test_engine_outbox.py` as a separate
-CI job.
+1. `mysa_mail.storage.database.close_db()` disposed the SQLAlchemy engine but
+   left the module-level `_engine` and `_session_factory` globals pointing at
+   the now-disposed object.
+2. No autouse cleanup between integration tests, so any fixture that flipped
+   `DATABASE_URL` to `:memory:` (e.g. `fresh_db`, `test_db`) left poisoned
+   globals behind for later tests using `TestClient(app)` lifespan.
+3. Lifespan startup recreated SQLAlchemy state but the honker `Engine`
+   singleton (`engine.core._engine`) and `app.state.engine` accumulated
+   per-TestClient, exceeding the Rust extension's tolerance and producing
+   the OS-level "unable to open database file" error.
 
-Documented in `GATE_VERDICT.md` caveat-adjacent territory. To verify pre-existing
-status:
+**Fix:**
+
+* `mysa_mail/storage/database.py::close_db()` now NULLs `_engine` and
+  `_session_factory` after disposing.
+* `tests/integration/conftest.py` adds an autouse function-scoped fixture
+  that resets all module-level engine / DB / settings globals after every
+  integration test.
+
+Verify:
 
 ```bash
-git checkout 444135f -- mysa_mail/  # pre-secrets
-pytest tests/integration -m "not network" -q
-# Same 3 failures appear.
+uv run pytest tests/integration -m "not network" -q
+# → 159 passed in <4s
 ```

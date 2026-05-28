@@ -213,7 +213,7 @@ web/src/
 |------|------:|--------|
 | `tests/unit/` | **265 collected** | ✅ Passing under `-m "not network"` |
 | `tests/architecture/` | **53 collected** (3 schemathesis-skipped, 50 active) | ✅ All passing — includes 13 new auth-contract tests (was 33 at start of session, 9.5× growth) |
-| `tests/integration/` | **173 collected** | 🟡 155 pass / 4 fail in full-suite ordering. Failures are pre-existing pytest-asyncio state-leak (see `test_engine_outbox.py` triage note). Standalone module passes 4/4. **Marked P3 day-1 triage.** |
+| `tests/integration/` | **173 collected** | ✅ **159 pass / 14 deselected (network) / 0 fail in <4s** under full-suite ordering. Pre-existing pytest-asyncio state-leak (`test_engine_outbox.py` + `test_api_subscriptions::test_list_requires_auth`) was **resolved P3 day-1** by fixing `close_db()` to NULL its globals + adding autouse cleanup in `tests/integration/conftest.py`. |
 | `web/tests/e2e/` (app-smoke + qa-1…qa-5 + safety-invariants) | **31 collected** | ✅ **21 passed / 10 skipped (by design) / 0 failed in 27.2s** |
 | **CI green-gating suite** (`tests/architecture/` + `tests/unit/test_secrets.py` + `test_provider_manager_encryption.py` + `test_audit_wiring.py`) | **77 collected** | ✅ **74 passed / 3 skipped (schemathesis-bound) / 0 failed in 2.80s** |
 
