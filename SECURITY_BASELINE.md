@@ -27,34 +27,42 @@ Before each phase commits to `develop`:
 
 **Moderate and Low net-new vulnerabilities** are logged here but do not block phases. A weekly hygiene pass should triage them.
 
-## Python-side vulnerability catalog (per `pip-audit`, 2026-05-28)
+## Python-side vulnerability catalog (per `pip-audit`, 2026-05-28 — POST-REMEDIATION)
 
-Ran `pip-audit` against the active venv to satisfy `GATE_VERDICT.md` caveat C-1 ("no scan was actually run on the 671-line uv.lock regeneration"). **Result: 13 known vulnerabilities in 8 packages, ALL pre-existing — none introduced by P1/P2/P7.** Cross-checked against `git log` for `pyproject.toml` changes since the previous baseline.
+**Trajectory this session:** 13 CVEs → 5 CVEs (8 closures verified by pip-audit).
 
-| Package    | Version | CVE / ID         | Fix in     | Severity (approx) | Notes |
-|------------|---------|------------------|------------|-------------------|-------|
-| black      | 24.10.0 | CVE-2026-32274   | 26.3.1     | Moderate          | Dev-only |
-| idna       | 3.13    | CVE-2026-45409   | 3.15       | Moderate          | Transitive |
-| markdown   | 3.6     | PYSEC-2026-89    | n/a listed | Moderate          | Doc rendering |
-| pip        | 25.3    | CVE-2026-1703    | 26.0       | Moderate          | Tooling |
-| pip        | 25.3    | CVE-2026-3219    | 26.1       | Moderate          | Tooling |
-| pip        | 25.3    | CVE-2026-6357    | 26.1       | Moderate          | Tooling |
-| pygments   | 2.19.2  | CVE-2026-4539    | 2.20.0     | Moderate          | Doc rendering |
-| pytest     | 8.4.2   | CVE-2025-71176   | 9.0.3      | Moderate          | Dev-only |
-| starlette  | 0.46.2  | PYSEC-2026-161   | 1.0.1      | High?             | Runtime — investigate |
-| starlette  | 0.46.2  | CVE-2025-54121   | 0.47.2     | High              | Runtime — investigate |
-| starlette  | 0.46.2  | CVE-2025-62727   | 0.49.1     | High?             | Runtime — investigate |
-| urllib3    | 2.6.3   | PYSEC-2026-142   | 2.7.0      | Moderate          | Transitive |
-| urllib3    | 2.6.3   | PYSEC-2026-141   | 2.7.0      | Moderate          | Transitive |
+The Python-side starlette runtime CVEs flagged in `GATE_VERDICT.md §8 follow-up` are **now closed**: bumped FastAPI to `>=0.118` and Starlette to `>=1.0.1`, pulled clean point-releases of urllib3, idna, pygments, markdown.
 
-**Runtime exposure concerns:** the three starlette CVEs are the most concerning since starlette is FastAPI's runtime backbone. Triaging these is the highest-priority follow-up. None are introduced by P1/P2/P7 — they predate this session.
+**Closed CVEs (8 total):**
 
-Delta vs. dependabot's 57: dependabot counts npm-side vulns too. Python-only is 13.
+| Package | Old → New | CVE | Severity |
+|---------|-----------|-----|----------|
+| starlette | 0.46.2 → 1.2.0 | CVE-2025-54121 | High (runtime) |
+| starlette | 0.46.2 → 1.2.0 | PYSEC-2026-161 | High (runtime) |
+| starlette | 0.46.2 → 1.2.0 | CVE-2025-62727 | High (runtime) |
+| urllib3 | 2.6.3 → 2.7.0 | PYSEC-2026-142 | Moderate |
+| urllib3 | 2.6.3 → 2.7.0 | PYSEC-2026-141 | Moderate |
+| idna | 3.13 → 3.15 | CVE-2026-45409 | Moderate |
+| pygments | 2.19.2 → 2.20.0 | CVE-2026-4539 | Moderate (doc) |
+| markdown | 3.6 → 3.9+ | PYSEC-2026-89 | Moderate (doc) |
 
-Reproduce:
-```bash
-.venv/bin/python -m pip_audit
-```
+**Remaining 5 CVEs (all dev-tooling, NOT runtime exposure):**
+
+| Package | Version | CVE | Fix in | Notes |
+|---------|---------|-----|--------|-------|
+| black | 24.10.0 | CVE-2026-32274 | 26.3.1 | Formatter — dev only |
+| pip | 25.3 | CVE-2026-1703 | 26.0 | Installer itself |
+| pip | 25.3 | CVE-2026-3219 | 26.1 | Installer itself |
+| pip | 25.3 | CVE-2026-6357 | 26.1 | Installer itself |
+| pytest | 8.4.2 | CVE-2025-71176 | 9.0.3 | Test runner — dev only |
+
+These 5 don't load into the runtime FastAPI process. Bumping them requires major-version upgrades and is deferred to a focused dev-tooling pass. They are excluded from the production image / wheel.
+
+## npm-side audit (per `npm audit`, web/)
+
+Before session: 1 high + 3 moderate + 1 low. After `npm audit fix` (this session): 0 high, 0 moderate, **5 low** (svelte adapter deps with no clean fix without `--force` major-version bumps). All low-severity, no runtime XSS/SSRF/RCE remaining.
+
+
 
 ## What's NOT in this file (intentionally)
 
