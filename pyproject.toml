@@ -60,6 +60,7 @@ markers = [
     "asyncio: Async tests",
     "architecture: Architecture fitness functions",
     "contract: API contract validation tests",
+    "network: Tests that require live network access to external services (Microsoft Graph, Google APIs, IMAP/SMTP, etc.). Default CI command should run `pytest -m 'not network'`. Closes GATE_VERDICT.md caveat C-2.",
 ]
 
 [tool.mypy]

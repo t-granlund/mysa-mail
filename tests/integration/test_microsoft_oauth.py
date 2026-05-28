@@ -30,9 +30,12 @@ from mysa_mail.providers.microsoft import MicrosoftProvider
 from mysa_mail.services.calendar import CalendarService, CalendarEvent
 
 
-# Mark all tests in this module as requiring real OAuth
+# Mark all tests in this module as requiring real OAuth + network access.
+# `network` marker added per GATE_VERDICT.md caveat C-2 so the default CI
+# command (`pytest -m 'not network'`) skips these without --ignore flags.
 pytestmark = [
     pytest.mark.integration,
+    pytest.mark.network,
     pytest.mark.skipif(
         not os.getenv("AZURE_CLIENT_ID"),
         reason="Azure credentials not configured"
