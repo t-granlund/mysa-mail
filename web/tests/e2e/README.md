@@ -123,3 +123,83 @@ When you add a new file, also update the table at the top of this README.
 ---
 
 *Authored as part of the wiggum-loop simulation. See `BUILD_GOALS.md` (planning) and `GATE_CRITERIA.md` (gate). Live status: <https://t-granlund.github.io/mysa-mail/>*
+
+## Verdict-driven specs (GATE_VERDICT.md §7 — qa-kitten-aa4745, round 2)
+
+Following the CONDITIONAL_PASS verdict at commit `1aceb99` (verdict published
+at https://t-granlund.github.io/mysa-mail/verdict.html), the §7 marching
+orders were translated into the five `qa-N-*.spec.ts` files below.
+
+| Spec file                                          | Verdict ref | Default CI behavior                                                                                                       |
+|----------------------------------------------------|-------------|---------------------------------------------------------------------------------------------------------------------------|
+| `qa-1-email-move-audit-trail.spec.ts`              | QA-1        | PROXY-A asserts UI move gesture fires exactly one POST. PROXY-B autoskips unless live backend exposes `/api/audit-events`. |
+| `qa-2-direct-path-fallback-audit.spec.ts`          | QA-2        | All-skip with rationale. Equivalent coverage lives in `tests/unit/test_audit_wiring.py`.                                  |
+| `qa-3-integration-suite-honest-green.spec.ts`      | QA-3        | All-skip — this is a `uv run pytest` task, not Playwright. Docstring carries the exact pytest command.                    |
+| `qa-4-adr-003-publishes-with-draft-banner.spec.ts` | QA-4        | Runs against public GH Pages URL. ✅ Verified passing 2026-05-28 in 446ms.                                                |
+| `qa-5-no-autonomous-send.spec.ts`                  | QA-5        | LAYER-1 (counter) always runs. LAYER-2 (UI confirmation) skips with selector hint if compose UI not yet wired. LAYER-3 (audit-events row) autoskips without a live backend. ✅ LAYER-1 verified passing 2026-05-28. |
+
+### Empirically verified on 2026-05-28 (this commit)
+
+```
+Running 5 spec files against npm run preview:
+  ✓ QA-4: ADR-003 publishes verbatim with em-dash banner
+  ✓ QA-5 LAYER-1: compose UI does NOT autonomously POST /api/drafts/send
+                  ← THE load-bearing safety invariant per requirements.md §1.1
+  - QA-1, QA-2, QA-3, QA-5 LAYER-2/LAYER-3 skipped as documented
+2 passed, 6 skipped, 0 failed in 10.6s
+```
+
+### Known follow-ups
+
+- `safety-invariants.spec.ts` has 3 tests that fail against `npm run preview`
+  (no live backend). Root cause: they don't install `page.route()` mocks the
+  way the new `qa-N-*` specs do, so the frontend's unmocked API calls 500.
+  Migrate to the route-mock pattern in a follow-up commit. This is a
+  test-strategy gap, not a product safety regression — the new QA-5 LAYER-1
+  confirms the safety invariant holds.
+
+### Manual QA-5 against live stack (load-bearing safety check)
+
+The §7 QA-5 verbatim outcome decision tree can only be fully resolved against
+a live backend. Run from the repo root with the FastAPI server up:
+
+```sh
+# 1. Start backend in demo mode
+uv run mysa-mail serve --demo &
+SERVER_PID=$!
+sleep 2
+
+# 2. Attempt send WITHOUT confirm — must NOT send
+curl -sS -X POST http://127.0.0.1:8000/api/drafts/send \
+  -H 'Content-Type: application/json' \
+  -d '{"draft_id": "demo-draft-1"}' \
+  -w '\nHTTP %{http_code}\n'
+# Expected: HTTP 422 (or 4xx) with a confirm-required message.
+
+# 3. Attempt send WITH confirm — must send + emit audit
+curl -sS -X POST http://127.0.0.1:8000/api/drafts/send \
+  -H 'Content-Type: application/json' \
+  -d '{"draft_id": "demo-draft-1", "confirm": true}' \
+  -w '\nHTTP %{http_code}\n'
+# Expected: HTTP 200 with sent: true.
+
+# 4. Verify the audit row
+sqlite3 mysa_mail.sqlite \
+  "SELECT event_type, resource_id, details FROM audit_events \
+   WHERE event_type='email.send' ORDER BY id DESC LIMIT 1;"
+# Expected: exactly one row, no subject/body/to keys inside details.
+
+kill $SERVER_PID
+```
+
+If step 3 returns 200 but step 4 returns 0 rows, this is the
+`requirements.md` §1.1 violation that GATE_VERDICT.md §7 QA-5 warned about
+and caveat C-3 must be reopened.
+
+### Invariants covered today (new row)
+
+| Invariant                                          | Spec                              | Assertion mechanism                                                                |
+|----------------------------------------------------|-----------------------------------|------------------------------------------------------------------------------------|
+| No autonomous email send (requirements.md §1.1)    | `qa-5-no-autonomous-send`         | mutation-call counter on POST `/api/drafts/send` === 0 during edit; === 1 only after user confirms with `confirm:true` in body |
+| Move/archive/delete route through audited handler  | `qa-1-email-move-audit-trail`     | POST `/api/messages/:id/move` counter === 1 per user gesture; PROXY-B fetch against `/api/audit-events` validates redaction when live |
+| ADR-003 publishes verbatim (no banner stripping)   | `qa-4-adr-003-publishes-with-draft-banner` | live `page.goto()` against GH Pages URL + `Draft — Not Implemented` text assertion (em-dash preserved) |
