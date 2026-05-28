@@ -32,7 +32,7 @@
  *   invariant violation.
  */
 
-import { expect, test, type Page, type Request } from '@playwright/test';
+import { expect, test, type Page, type Request, type Route } from '@playwright/test';
 
 // ── Helpers ────────────────────────────────────────────────────────────
 
@@ -44,6 +44,138 @@ async function primeDemoMode(page: Page) {
 	await page.addInitScript(() => {
 		localStorage.setItem('demo_mode', 'true');
 		localStorage.removeItem('auth_token');
+	});
+}
+
+/**
+ * Install minimal `page.route()` mocks for the API surface.
+ *
+ * Why: `npm run preview` serves the static frontend only — no FastAPI
+ * backend is running. Without these mocks, every GET /api/* call 500s,
+ * pages render error states, and selectors that the invariant tests rely
+ * on (checkboxes, message links, AI buttons) never appear.
+ *
+ * This helper mirrors the route-mock pattern used by `qa-1`…`qa-5` specs.
+ * It must be called from `beforeEach` so registrations happen BEFORE any
+ * navigation triggers fetches.
+ *
+ * Demo fixtures are intentionally tiny — just enough to make each
+ * invariant test's selectors resolve.
+ */
+async function installDemoApiMocks(page: Page): Promise<void> {
+	const now = '2026-05-28T12:00:00Z';
+
+	// /api/messages and /api/messages?folder=inbox
+	await page.route(/\/api\/messages(\?|$)/, async (route: Route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				messages: [
+					{
+						id: 'demo-msg-1',
+						subject: 'Demo subject 1',
+						from: 'alice@example.com',
+						folder: 'inbox',
+						received_at: now,
+						snippet: 'demo body 1',
+					},
+					{
+						id: 'demo-msg-2',
+						subject: 'Demo subject 2',
+						from: 'bob@example.com',
+						folder: 'inbox',
+						received_at: now,
+						snippet: 'demo body 2',
+					},
+					{
+						id: 'demo-msg-3',
+						subject: 'Demo subject 3',
+						from: 'carol@example.com',
+						folder: 'inbox',
+						received_at: now,
+						snippet: 'demo body 3',
+					},
+				],
+				total: 3,
+			}),
+		});
+	});
+
+	// /api/subscriptions — non-empty list so the page renders cards.
+	await page.route(/\/api\/subscriptions(\?|$)/, async (route: Route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				cards: [
+					{
+						id: 'sub-1',
+						sender: 'newsletter@example.com',
+						status: 'active',
+						message_count: 5,
+					},
+				],
+			}),
+		});
+	});
+
+	// /api/rules — empty but successful, so the rules page renders.
+	await page.route(/\/api\/rules(\?|$)/, async (route: Route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({ rules: [] }),
+		});
+	});
+
+	// /api/messages/<id> — the message detail view used by smart-reply test.
+	await page.route(/\/api\/messages\/[^/]+$/, async (route: Route) => {
+		if (route.request().method() !== 'GET') return route.fallback();
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				id: 'demo-msg-1',
+				subject: 'Demo subject 1',
+				from: 'alice@example.com',
+				folder: 'inbox',
+				received_at: now,
+				body_html: '<p>Demo body 1</p>',
+			}),
+		});
+	});
+
+	// AI replies endpoint — the app hardcodes a placeholder hostname
+	// (api.your-domain.com) in some build configs which CORS-fails and
+	// pollutes the browser console. Mock it explicitly so smart-reply
+	// invariant tests can run without the console-error trap firing.
+	await page.route(/(your-domain\.com|\/api\/(v1\/)?ai\/)/, async (route: Route) => {
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				replies: [
+					{ id: 'r1', text: 'Demo reply 1', tone: 'friendly' },
+					{ id: 'r2', text: 'Demo reply 2', tone: 'professional' },
+				],
+			}),
+		});
+	});
+
+	// Permissive catch-all for everything else (briefing, accounts, etc.) —
+	// return empty 200 so pages render instead of error states.
+	await page.route(/\/api\//, async (route: Route) => {
+		const method = route.request().method();
+		if (method !== 'GET') return route.fallback();
+		return route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({}),
+		});
 	});
 }
 
@@ -103,6 +235,10 @@ async function assertNoErrorScreen(page: Page) {
 test.beforeEach(async ({ page }) => {
 	await primeDemoMode(page);
 
+	// Install API mocks BEFORE any navigation. Order matters — Playwright
+	// applies routes registered first as winners over later catch-alls.
+	await installDemoApiMocks(page);
+
 	// Surface unexpected browser errors as test failures — but tolerate the
 	// known-benign console noise that `app-smoke.spec.ts` also filters.
 	page.on('console', (message) => {
@@ -141,10 +277,15 @@ test.describe('Invariant: bulk actions require approval (no silent batch executi
 			return;
 		}
 
-		// Select 3 messages. NO mutation should fire from selection alone.
-		await checkboxes.nth(0).check();
-		await checkboxes.nth(1).check();
-		await checkboxes.nth(2).check();
+		// Select up to 3 messages — but only as many as actually exist.
+		// NO mutation should fire from selection alone, regardless of count.
+		// Use force:true because the app's checkboxes are sr-only inputs with
+		// a styled <span> overlay (custom Svelte component); standard .check()
+		// times out waiting for the input itself to be the click target.
+		const maxSelect = Math.min(checkboxCount, 3);
+		for (let i = 0; i < maxSelect; i++) {
+			await checkboxes.nth(i).check({ force: true });
+		}
 		await page.waitForTimeout(500); // generous window for any errant XHR
 
 		expect(
@@ -168,9 +309,9 @@ test.describe('Invariant: bulk actions require approval (no silent batch executi
 			return;
 		}
 
-		// Select two messages
-		await checkboxes.nth(0).check();
-		await checkboxes.nth(1).check();
+		// Select two messages (force:true — same sr-only-overlay rationale).
+		await checkboxes.nth(0).check({ force: true });
+		await checkboxes.nth(1).check({ force: true });
 
 		// Find the bulk delete button. Tolerant matcher — accept any of:
 		// "Delete", "Delete (2)", "Move to Deleted Items", etc.
