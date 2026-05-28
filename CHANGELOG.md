@@ -30,6 +30,19 @@ develop branch is now authorized for merge to main.
   legacy plaintext rows. `providers/manager.py` now encrypts on
   INSERT/UPDATE and decrypts on read for `access_token` and
   `refresh_token` columns.
+- **SecretBox strict-mode reader (closes C-R3-4 — `Personal-Assistant-gct`):**
+  `SecretBox.decrypt()` is now flag-gated by `Settings.secrets_strict`
+  (env: `MYSA_SECRETS_STRICT`, default `False`). In permissive mode
+  (default, the migration window) legacy plaintext flows through but
+  every read increments the `mysa_secrets_legacy_plaintext_reads_total`
+  counter and — once per process per `secret_key` — emits a `WARN` log
+  + `SECRET_LEGACY_PLAINTEXT_READ` audit event. In strict mode any
+  non-sentinel value raises `SecretBoxStrictViolation` (subclass of
+  `SecretBoxError`). Audit payload schema is pinned to
+  `{caller, secret_key, sentinel_expected}` — no plaintext, no hash,
+  no prefix, no length, enforced by
+  `test_secretbox_audit_payload_excludes_plaintext`. Full rollout plan
+  in `SECURITY_BASELINE.md`.
 - **Final pip-audit posture:** 5 CVEs (was 13). All 5 remaining are
   dev-tooling only (black, pip×3, pytest) and do not load into the
   production FastAPI runtime.
@@ -46,6 +59,10 @@ develop branch is now authorized for merge to main.
   from 3 to 8 destructive handlers across 3 route files; auth-contracts
   fitness expanded to 3 SQL verbs × 3 credential columns = 9 cells
   (closes round-3 C-R3-2).
+- **`SECRET_LEGACY_PLAINTEXT_READ` audit event** added to `AuditEventType`
+  with a pinned `{caller, secret_key, sentinel_expected}` payload schema
+  and a dedicated no-value-leak test. Emitted by `SecretBox.decrypt()`
+  in permissive mode (see Security section).
 
 ### Testing
 
@@ -94,7 +111,7 @@ track). Run `bd ready` to see what's currently unblocked.
 
 | Bead ID | P | Title | Origin |
 |---|---|---|---|
-| `Personal-Assistant-gct` | P1 | C-R3-4: SecretBox strict-mode reader (close silent-plaintext leniency) | Round-3 verdict caveat |
+| ✅ `Personal-Assistant-gct` | P1 | ~~C-R3-4: SecretBox strict-mode reader~~ — **CLOSED this session, see Security above** | Round-3 verdict caveat |
 | `Personal-Assistant-1qr` | P2 | PEP 621 migration (replace `[tool.poetry]` metadata fields with `[project]` table) | Poetry deprecation |
 | `Personal-Assistant-y44` | P2 | OAuth token-rotation lifecycle audit (rotation, refresh-on-401, refresh-failure-rollback, revocation) | AC-P3-13/14 extension |
 | `Personal-Assistant-89p` | P3 | pytest hangs ~minutes post-summary on integration suite (aiosqlite/honker daemon-thread leak) | Discovered during commit 560bb4e |

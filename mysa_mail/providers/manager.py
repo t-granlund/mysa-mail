@@ -76,9 +76,21 @@ class ProviderManager:
         """Encrypt a credential field. Idempotent — already-encrypted passes through."""
         return self._secret_box.encrypt(value)
 
-    def _decrypt(self, value: str | None) -> str | None:
-        """Decrypt a credential field. Plaintext passes through unchanged."""
-        return self._secret_box.decrypt(value)
+    def _decrypt(self, value: str | None, *, column: str) -> str | None:
+        """Decrypt a credential field.
+
+        Per Personal-Assistant-gct AC, every decrypt call passes a
+        ``column``-derived ``secret_key`` so the observability layer
+        (WARN log + ``SECRET_LEGACY_PLAINTEXT_READ`` audit + counter)
+        can identify what's being read. The actual plaintext value is
+        never serialized to the audit payload.
+
+        Behavior depends on ``Settings.secrets_strict``:
+          * False (default): legacy plaintext flows through, WARN+audit fire
+            once per column per process.
+          * True: legacy plaintext raises ``SecretBoxStrictViolation``.
+        """
+        return self._secret_box.decrypt(value, secret_key=f"accounts.{column}")
     
     async def _ensure_initialized(self) -> None:
         """Ensure database is initialized."""
@@ -498,14 +510,14 @@ class ProviderManager:
             account_id=row["id"],
             email_address=row["email"],
             display_name=row["display_name"],
-            access_token=self._decrypt(row["access_token"]),
-            refresh_token=self._decrypt(row["refresh_token"]),
+            access_token=self._decrypt(row["access_token"], column="access_token"),
+            refresh_token=self._decrypt(row["refresh_token"], column="refresh_token"),
             imap_host=row["imap_host"],
             imap_port=row["imap_port"] or 993,
             smtp_host=row["smtp_host"],
             smtp_port=row["smtp_port"] or 587,
             username=row["username"],
-            password=self._decrypt(row["password"]),
+            password=self._decrypt(row["password"], column="password"),
             extra=json.loads(row["extra"]) if row["extra"] else {},
         )
         

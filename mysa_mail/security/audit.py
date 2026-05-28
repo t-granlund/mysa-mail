@@ -66,6 +66,16 @@ class AuditEventType(StrEnum):
     SECURITY_INVALID_INPUT = "security.invalid_input"
     SECURITY_ACCESS_DENIED = "security.access_denied"
     SECURITY_SUSPICIOUS = "security.suspicious"
+    # Emitted by SecretBox.decrypt() in permissive mode whenever a stored
+    # secret is read back without the 'enc::v1::' sentinel. The migration
+    # observability signal — once this stops firing, flip Settings.secrets_strict
+    # to True. Schema (pinned by Personal-Assistant-gct AC, do NOT add value/hash):
+    #   details = {
+    #       "caller": "<module>:<function>",         # call site, no args
+    #       "secret_key": "<lookup-key>",            # e.g. 'oauth.access_token'
+    #       "sentinel_expected": "enc::v1::",        # constant, for grep-ability
+    #   }
+    SECRET_LEGACY_PLAINTEXT_READ = "security.secret_legacy_plaintext_read"
     
     # API events
     API_REQUEST = "api.request"

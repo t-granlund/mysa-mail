@@ -115,6 +115,31 @@ class Settings(BaseSettings):
         description="Enable audit logging for all operations",
     )
 
+    # Security — SecretBox strict-mode reader (closes round-3 caveat C-R3-4,
+    # tracked as Personal-Assistant-gct in beads).
+    #
+    # When False (default, migration window):
+    #   SecretBox.decrypt() returns legacy plaintext unchanged, emits a WARN
+    #   log + SECRET_LEGACY_PLAINTEXT_READ audit event + increments the
+    #   mysa_secrets_legacy_plaintext_reads_total counter. Per-key dedup
+    #   keeps log volume bounded (one emission per secret_key per process).
+    #
+    # When True (post-migration, recommended for prod after counter hits 0
+    # for 24h):
+    #   SecretBox.decrypt() raises SecretBoxStrictViolation on any value
+    #   missing the 'enc::v1::' sentinel.
+    #
+    # Rollout plan: see SECURITY_BASELINE.md.
+    secrets_strict: bool = Field(
+        default=False,
+        validation_alias="MYSA_SECRETS_STRICT",
+        description=(
+            "If True, SecretBox.decrypt() raises on any value lacking the "
+            "'enc::v1::' sentinel. If False (default), legacy plaintext is "
+            "returned with a WARN + audit event + counter increment."
+        ),
+    )
+
     # Processing Configuration
     batch_size: int = Field(
         default=50,

@@ -86,11 +86,71 @@ gh api /repos/t-granlund/mysa-mail/dependabot/alerts --paginate \
 
 Update the snapshot table. We don't celebrate it loudly, but a baseline that monotonically shrinks is the right direction.
 
+## SecretBox strict-mode reader (closes round-3 caveat C-R3-4)
+
+P1/P2/P7 close-out shipped `mysa_mail/security/secrets.py::SecretBox` with
+the sentinel `enc::v1::` marking ciphertext. The original reader silently
+passed non-sentinel values through as plaintext to keep the migration
+window safe. As of `Personal-Assistant-gct` (commit-pending) the reader
+is now flag-gated and observability-instrumented.
+
+### Configuration
+
+| Env var | Settings field | Default | Effect |
+|---|---|---|---|
+| `MYSA_SECRETS_STRICT` | `Settings.secrets_strict` | `False` (permissive) | If True, `SecretBox.decrypt()` raises `SecretBoxStrictViolation` on any value lacking `enc::v1::`. |
+
+### Observability (always-on, regardless of flag)
+
+| Signal | Type | Cardinality | Notes |
+|---|---|---|---|
+| `mysa_secrets_legacy_plaintext_reads_total` | Counter | label: `caller_module` | Increments on EVERY non-sentinel read. The volume signal. Read via `mysa_mail.security.secrets.get_legacy_plaintext_read_count()`. |
+| `WARN` log line (`Legacy plaintext secret read…`) | Log | per-key dedup, once per process | Includes `secret_key`, `caller`, `sentinel_expected`. Plaintext value NEVER serialized. |
+| `SECRET_LEGACY_PLAINTEXT_READ` audit event | Audit DB row | per-key dedup, once per process | Pinned schema: `{caller, secret_key, sentinel_expected}`. No value, no hash, no prefix, no length. Enforced by `test_secretbox_audit_payload_excludes_plaintext`. |
+
+Dedup keeps log/audit volume bounded so a hot read path (e.g. token
+validation on every request) can't blow out storage. The counter, by
+contrast, increments on every read — that's where the volume signal lives.
+
+### Rollout plan
+
+1. **Ship with `secrets_strict=False`** (the default — current state). The
+   reader is now flag-gated but defaults to legacy-safe behavior. Existing
+   deployments don't notice.
+2. **Monitor `mysa_secrets_legacy_plaintext_reads_total`.** Recommended
+   alert: *trigger if rate > 0 for >24h after deploy.* Each WARN line
+   identifies the `secret_key` (e.g. `accounts.access_token`) so operators
+   know which migration tail to chase.
+3. **Re-run the encryption migration** (idempotent — already-encrypted rows
+   pass through unchanged) until the counter is steadily at 0.
+4. **Flip `MYSA_SECRETS_STRICT=1`** in production. From this point on, any
+   accidental plaintext write (or a manual DB poke) is caught immediately
+   with `SecretBoxStrictViolation`.
+
+### Sentinel collision note
+
+The sentinel `enc::v1::` was chosen to be implausible as legitimate
+plaintext. If a legacy plaintext happens to begin with this exact prefix,
+`decrypt()` will route it through Fernet and the call will fail loudly
+with `SecretBoxError`. That's an acceptable failure mode — refusing to
+return what is almost certainly corrupt data is the safe choice.
+
+### Test surface
+
+- `tests/unit/test_secrets.py::TestEncryptAlwaysEmitsSentinel` — invariant
+- `tests/unit/test_secrets.py::TestPermissivePlaintextRead` — warn+audit+counter
+- `tests/unit/test_secrets.py::TestStrictMode` — rejection behavior
+- `tests/unit/test_secrets.py::TestAuditNoLeakGuarantee` — no-value-leak
+- `tests/unit/test_secrets.py::TestPerKeyDedup` — dedup behavior
+- `tests/unit/test_secrets.py::TestCounter` — counter accessor
+- `tests/architecture/test_secretbox_strict.py` — architecture-level invariants
+
 ## Companion documents
 
 - `GATE_CRITERIA.md` §3 cross-cutting concerns — the gate rule
 - `BUILD_GOALS.md` PB-P1-E — the precondition this file satisfies
 - `requirements.md` §1 — the safety invariants vulns might compromise
+- `CHANGELOG.md` — round-3 verdict C-R3-4 closure
 
 ---
 
