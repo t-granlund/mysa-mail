@@ -39,7 +39,7 @@ structlog = "^24.4.0"
 aiofiles = "^24.1.0"
 slowapi = "^0.1.9"  # Rate limiting middleware
 email-validator = "^2.1.0"  # For Pydantic EmailStr
-dbos = "^2.19"  # Durable workflow runtime (Phase 1: integration only, no workflows yet)
+honker = "^0.2.5"
 
 [tool.poetry.scripts]
 mysa-mail = "mysa_mail.cli.commands:app"

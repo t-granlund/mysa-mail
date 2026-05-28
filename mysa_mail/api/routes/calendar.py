@@ -5,15 +5,15 @@ Provides calendar management for:
 - iCloud CalDAV
 """
 
-from datetime import datetime, timedelta, timezone
-from typing import Annotated
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import get_token_from_header
 from mysa_mail.services.calendar import CalendarService
-from mysa_mail.services.caldav_client import CalDAVClient
+from mysa_mail.services.calendar_models import ResponseStatus
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -50,23 +50,23 @@ class CreateEventRequest(BaseModel):
     """Request to create a calendar event."""
     calendar_id: str | None = None
     subject: str
-    body: dict | None = None  # {content: str, contentType: "text" | "html"}
+    body: dict[str, str] | None = None  # {content: str, contentType: "text" | "html"}
     start: EventTimeRequest
     end: EventTimeRequest
-    location: dict | None = None  # {displayName: str}
+    location: dict[str, str] | None = None  # {displayName: str}
     attendees: list[AttendeeRequest] | None = None
     is_all_day: bool = False
-    recurrence: dict | None = None
+    recurrence: dict[str, object] | None = None
     is_online_meeting: bool = False
 
 
 class UpdateEventRequest(BaseModel):
     """Request to update a calendar event."""
     subject: str | None = None
-    body: dict | None = None
+    body: dict[str, str] | None = None
     start: EventTimeRequest | None = None
     end: EventTimeRequest | None = None
-    location: dict | None = None
+    location: dict[str, str] | None = None
     attendees: list[AttendeeRequest] | None = None
     is_all_day: bool | None = None
 
@@ -85,7 +85,7 @@ class EventResponse(BaseModel):
     is_all_day: bool = False
     is_recurring: bool = False
     organizer: str | None = None
-    attendees: list[dict] | None = None
+    attendees: list[dict[str, object]] | None = None
     response_status: str | None = None  # accepted, tentative, declined, none
     web_link: str | None = None
     is_online_meeting: bool = False
@@ -101,22 +101,27 @@ class RespondToEventRequest(BaseModel):
 # --- Dependency ---
 
 async def get_calendar_service(
-    token: str = Depends(get_token_from_header),
+    token: Annotated[str, Depends(get_token_from_header)],
 ) -> CalendarService:
     """Get calendar service using the frontend's Microsoft Graph token."""
-    return CalendarService(access_token=token)
+    return CalendarService.from_access_token(token)
+
+
+CalendarServiceDep = Annotated[CalendarService, Depends(get_calendar_service)]
+StartDateQuery = Annotated[datetime, Query(description="Start of date range (ISO format)")]
+EndDateQuery = Annotated[datetime, Query(description="End of date range (ISO format)")]
+CalendarIdQuery = Annotated[str | None, Query(description="Filter by calendar")]
 
 
 # --- Routes ---
 
 @router.get("/calendars", response_model=list[CalendarResponse])
 async def list_calendars(
-    account_id: str | None = Query(None, description="Filter by account"),
-    service: CalendarService = Depends(get_calendar_service),
-):
+    service: CalendarServiceDep,
+) -> list[CalendarResponse]:
     """
     List all calendars for the authenticated user.
-    
+
     Returns calendars from Microsoft 365 and/or iCloud depending on connected accounts.
     """
     try:
@@ -134,20 +139,19 @@ async def list_calendars(
         ]
     except Exception as e:
         logger.error("Failed to list calendars", error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to list calendars")
+        raise HTTPException(status_code=500, detail="Failed to list calendars") from e
 
 
 @router.get("/events", response_model=list[EventResponse])
 async def list_events(
-    start_date: datetime = Query(..., description="Start of date range (ISO format)"),
-    end_date: datetime = Query(..., description="End of date range (ISO format)"),
-    calendar_id: str | None = Query(None, description="Filter by calendar"),
-    account_id: str | None = Query(None, description="Filter by account"),
-    service: CalendarService = Depends(get_calendar_service),
-):
+    service: CalendarServiceDep,
+    start_date: StartDateQuery,
+    end_date: EndDateQuery,
+    calendar_id: CalendarIdQuery = None,
+) -> list[EventResponse]:
     """
     Get calendar events within a date range.
-    
+
     Returns events from all visible calendars, or a specific calendar if specified.
     """
     try:
@@ -170,7 +174,7 @@ async def list_events(
                 is_recurring=evt.is_recurring,
                 organizer=evt.organizer,
                 attendees=evt.attendees,
-                response_status=evt.response_status,
+                response_status=evt.response_status.value,
                 web_link=evt.web_link,
                 is_online_meeting=evt.is_online_meeting,
                 online_meeting_url=evt.online_meeting_url,
@@ -179,15 +183,15 @@ async def list_events(
         ]
     except Exception as e:
         logger.error("Failed to list events", error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to list events")
+        raise HTTPException(status_code=500, detail="Failed to list events") from e
 
 
 @router.get("/events/{event_id}", response_model=EventResponse)
 async def get_event(
     event_id: str,
+    service: CalendarServiceDep,
     calendar_id: str | None = Query(None),
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> EventResponse:
     """
     Get a specific calendar event.
     """
@@ -195,7 +199,7 @@ async def get_event(
         event = await service.get_event(event_id, calendar_id=calendar_id)
         if not event:
             raise HTTPException(status_code=404, detail="Event not found")
-        
+
         return EventResponse(
             id=event.id,
             calendar_id=event.calendar_id,
@@ -210,7 +214,7 @@ async def get_event(
             is_recurring=event.is_recurring,
             organizer=event.organizer,
             attendees=event.attendees,
-            response_status=event.response_status,
+            response_status=event.response_status.value,
             web_link=event.web_link,
             is_online_meeting=event.is_online_meeting,
             online_meeting_url=event.online_meeting_url,
@@ -219,14 +223,14 @@ async def get_event(
         raise
     except Exception as e:
         logger.error("Failed to get event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to get event")
+        raise HTTPException(status_code=500, detail="Failed to get event") from e
 
 
 @router.post("/events", response_model=EventResponse, status_code=201)
 async def create_event(
     request: CreateEventRequest,
-    service: CalendarService = Depends(get_calendar_service),
-):
+    service: CalendarServiceDep,
+) -> EventResponse:
     """
     Create a new calendar event.
     """
@@ -247,7 +251,7 @@ async def create_event(
             recurrence=request.recurrence,
             is_online_meeting=request.is_online_meeting,
         )
-        
+
         return EventResponse(
             id=event.id,
             calendar_id=event.calendar_id,
@@ -263,16 +267,16 @@ async def create_event(
         )
     except Exception as e:
         logger.error("Failed to create event", error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to create event")
+        raise HTTPException(status_code=500, detail="Failed to create event") from e
 
 
 @router.patch("/events/{event_id}", response_model=EventResponse)
 async def update_event(
     event_id: str,
     request: UpdateEventRequest,
+    service: CalendarServiceDep,
     calendar_id: str | None = Query(None),
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> EventResponse:
     """
     Update an existing calendar event.
     """
@@ -292,10 +296,10 @@ async def update_event(
             ] if request.attendees else None,
             is_all_day=request.is_all_day,
         )
-        
+
         if not event:
             raise HTTPException(status_code=404, detail="Event not found")
-        
+
         return EventResponse(
             id=event.id,
             calendar_id=event.calendar_id,
@@ -311,15 +315,15 @@ async def update_event(
         raise
     except Exception as e:
         logger.error("Failed to update event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to update event")
+        raise HTTPException(status_code=500, detail="Failed to update event") from e
 
 
 @router.delete("/events/{event_id}")
 async def delete_event(
     event_id: str,
+    service: CalendarServiceDep,
     calendar_id: str | None = Query(None),
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> dict[str, bool | str]:
     """
     Delete a calendar event.
     """
@@ -332,88 +336,88 @@ async def delete_event(
         raise
     except Exception as e:
         logger.error("Failed to delete event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to delete event")
+        raise HTTPException(status_code=500, detail="Failed to delete event") from e
 
 
 @router.post("/events/{event_id}/accept")
 async def accept_event(
     event_id: str,
+    service: CalendarServiceDep,
     request: RespondToEventRequest | None = None,
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> dict[str, bool | str]:
     """
     Accept a meeting invitation.
     """
     try:
-        success = await service.respond_to_event(
+        await service.respond_to_event(
             event_id=event_id,
-            response="accepted",
+            response=ResponseStatus.ACCEPTED,
             comment=request.comment if request else None,
             send_response=request.send_response if request else True,
         )
-        return {"success": success, "response": "accepted"}
+        return {"success": True, "response": "accepted"}
     except Exception as e:
         logger.error("Failed to accept event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to accept event")
+        raise HTTPException(status_code=500, detail="Failed to accept event") from e
 
 
 @router.post("/events/{event_id}/decline")
 async def decline_event(
     event_id: str,
+    service: CalendarServiceDep,
     request: RespondToEventRequest | None = None,
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> dict[str, bool | str]:
     """
     Decline a meeting invitation.
     """
     try:
-        success = await service.respond_to_event(
+        await service.respond_to_event(
             event_id=event_id,
-            response="declined",
+            response=ResponseStatus.DECLINED,
             comment=request.comment if request else None,
             send_response=request.send_response if request else True,
         )
-        return {"success": success, "response": "declined"}
+        return {"success": True, "response": "declined"}
     except Exception as e:
         logger.error("Failed to decline event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to decline event")
+        raise HTTPException(status_code=500, detail="Failed to decline event") from e
 
 
 @router.post("/events/{event_id}/tentative")
 async def tentative_event(
     event_id: str,
+    service: CalendarServiceDep,
     request: RespondToEventRequest | None = None,
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> dict[str, bool | str]:
     """
     Tentatively accept a meeting invitation.
     """
     try:
-        success = await service.respond_to_event(
+        await service.respond_to_event(
             event_id=event_id,
-            response="tentativelyAccepted",
+            response=ResponseStatus.TENTATIVE,
             comment=request.comment if request else None,
             send_response=request.send_response if request else True,
         )
-        return {"success": success, "response": "tentative"}
+        return {"success": True, "response": "tentative"}
     except Exception as e:
         logger.error("Failed to tentatively accept event", event_id=event_id, error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to respond to event")
+        raise HTTPException(status_code=500, detail="Failed to respond to event") from e
 
 
 @router.get("/today")
 async def get_today_events(
-    service: CalendarService = Depends(get_calendar_service),
-):
+    service: CalendarServiceDep,
+) -> dict[str, Any]:
     """
     Get all events for today.
-    
+
     Convenience endpoint for dashboard/overview.
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
     end_of_day = start_of_day + timedelta(days=1)
-    
+
     try:
         events = await service.get_events(
             start_date=start_of_day,
@@ -436,23 +440,23 @@ async def get_today_events(
         }
     except Exception as e:
         logger.error("Failed to get today's events", error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to get events")
+        raise HTTPException(status_code=500, detail="Failed to get events") from e
 
 
 @router.get("/upcoming")
 async def get_upcoming_events(
+    service: CalendarServiceDep,
     hours: int = Query(24, description="Number of hours to look ahead"),
     limit: int = Query(10, description="Maximum number of events"),
-    service: CalendarService = Depends(get_calendar_service),
-):
+) -> dict[str, Any]:
     """
     Get upcoming events.
-    
+
     Convenience endpoint for notifications/reminders.
     """
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     end = now + timedelta(hours=hours)
-    
+
     try:
         events = await service.get_events(
             start_date=now,
@@ -460,7 +464,7 @@ async def get_upcoming_events(
         )
         # Sort by start time and limit
         events = sorted(events, key=lambda e: e.start)[:limit]
-        
+
         return {
             "until": end.isoformat(),
             "count": len(events),
@@ -478,4 +482,4 @@ async def get_upcoming_events(
         }
     except Exception as e:
         logger.error("Failed to get upcoming events", error=str(e))
-        raise HTTPException(status_code=500, detail="Failed to get events")
+        raise HTTPException(status_code=500, detail="Failed to get events") from e

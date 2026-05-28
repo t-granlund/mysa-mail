@@ -4,22 +4,21 @@ Provides functions for:
 - Single email summarization
 - Thread summarization
 - Action item extraction
-- Key information extraction
+
+All AI calls route through the provider abstraction
+(mysa_mail.ai.provider), which dispatches to Ollama (local),
+Anthropic, or OpenAI based on ``settings.ai_provider``.
 """
 
-import os
 import json
 from dataclasses import dataclass
 from typing import Any, Literal
 
-import httpx
-
+from mysa_mail.ai.provider import get_ai_provider, AIResponse
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
-
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 
 
 @dataclass
@@ -80,23 +79,21 @@ class ThreadSummary:
 
 async def summarize_email(
     email: EmailMessage,
-    api_key: str | None = None,
 ) -> EmailSummary:
     """
     Generate a summary of a single email.
 
+    Routes through the configured AI provider (Ollama by default,
+    Anthropic/OpenAI if opted in). Falls back to basic summary if
+    AI is unavailable.
+
     Args:
         email: The email to summarize
-        api_key: Anthropic API key (defaults to env var)
 
     Returns:
         EmailSummary with key information
     """
-    api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-
-    if not api_key:
-        logger.warning("No API key for summarization, returning basic summary")
-        return _basic_summary(email)
+    provider = get_ai_provider()
 
     prompt = f"""Analyze this email and provide a structured summary.
 
@@ -117,58 +114,48 @@ Provide a JSON response with:
 
 Respond ONLY with JSON."""
 
+    result = await provider.complete(
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=512,
+        response_format="json",
+    )
+
+    if not result.text:
+        logger.warning("AI returned empty text, falling back to basic summary")
+        return _basic_summary(email)
+
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                ANTHROPIC_API_URL,
-                headers={
-                    "x-api-key": api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": "claude-sonnet-4-20250514",
-                    "max_tokens": 512,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-            )
-            response.raise_for_status()
-            result = response.json()
-
-            content = result.get("content", [{}])[0].get("text", "")
-            data = json.loads(content)
-
-            return EmailSummary(
-                summary=data.get("summary", ""),
-                key_points=data.get("key_points", []),
-                action_items=data.get("action_items", []),
-                sentiment=data.get("sentiment", "neutral"),
-                urgency=data.get("urgency", "medium"),
-                topics=data.get("topics", []),
-            )
-
-    except Exception as e:
-        logger.error("Email summarization failed", error=str(e))
+        data = json.loads(result.text)
+        return EmailSummary(
+            summary=data.get("summary", ""),
+            key_points=data.get("key_points", []),
+            action_items=data.get("action_items", []),
+            sentiment=data.get("sentiment", "neutral"),
+            urgency=data.get("urgency", "medium"),
+            topics=data.get("topics", []),
+        )
+    except (json.JSONDecodeError, KeyError) as e:
+        logger.error("Failed to parse AI summary response", error=str(e))
         return _basic_summary(email)
 
 
 async def summarize_thread(
     messages: list[EmailMessage],
-    api_key: str | None = None,
 ) -> ThreadSummary:
     """
     Generate a summary of an email thread.
 
+    Routes through the configured AI provider.
+
     Args:
         messages: List of messages in the thread (chronological order)
-        api_key: Anthropic API key
 
     Returns:
         ThreadSummary with key information
     """
-    api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+    provider = get_ai_provider()
 
-    if not api_key or not messages:
+    if not messages:
         return _basic_thread_summary(messages)
 
     # Build thread representation
@@ -199,60 +186,47 @@ Provide a JSON response with:
 
 Respond ONLY with JSON."""
 
+    result = await provider.complete(
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=1024,
+        response_format="json",
+    )
+
+    if not result.text:
+        logger.warning("AI returned empty text, falling back to basic thread summary")
+        return _basic_thread_summary(messages)
+
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                ANTHROPIC_API_URL,
-                headers={
-                    "x-api-key": api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": "claude-sonnet-4-20250514",
-                    "max_tokens": 1024,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-            )
-            response.raise_for_status()
-            result = response.json()
-
-            content = result.get("content", [{}])[0].get("text", "")
-            data = json.loads(content)
-
-            return ThreadSummary(
-                summary=data.get("summary", ""),
-                participants=data.get("participants", []),
-                key_decisions=data.get("key_decisions", []),
-                open_questions=data.get("open_questions", []),
-                action_items=data.get("action_items", []),
-                timeline=data.get("timeline", []),
-                status=data.get("status", "pending"),
-            )
-
-    except Exception as e:
-        logger.error("Thread summarization failed", error=str(e))
+        data = json.loads(result.text)
+        return ThreadSummary(
+            summary=data.get("summary", ""),
+            participants=data.get("participants", []),
+            key_decisions=data.get("key_decisions", []),
+            open_questions=data.get("open_questions", []),
+            action_items=data.get("action_items", []),
+            timeline=data.get("timeline", []),
+            status=data.get("status", "pending"),
+        )
+    except (json.JSONDecodeError, KeyError) as e:
+        logger.error("Failed to parse AI thread summary", error=str(e))
         return _basic_thread_summary(messages)
 
 
 async def extract_action_items(
     email: EmailMessage,
-    api_key: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Extract action items from an email.
 
+    Routes through the configured AI provider.
+
     Args:
         email: The email to analyze
-        api_key: Anthropic API key
 
     Returns:
         List of action items with owner, due date, description
     """
-    api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-
-    if not api_key:
-        return []
+    provider = get_ai_provider()
 
     prompt = f"""Extract action items from this email.
 
@@ -276,36 +250,27 @@ Provide a JSON response with:
 If no action items are found, return {{"action_items": []}}.
 Respond ONLY with JSON."""
 
+    result = await provider.complete(
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=512,
+        response_format="json",
+    )
+
+    if not result.text:
+        return []
+
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.post(
-                ANTHROPIC_API_URL,
-                headers={
-                    "x-api-key": api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": "claude-sonnet-4-20250514",
-                    "max_tokens": 512,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-            )
-            response.raise_for_status()
-            result = response.json()
+        data = json.loads(result.text)
+        if not isinstance(data, dict):
+            return []
 
-            content = result.get("content", [{}])[0].get("text", "")
-            data = json.loads(content)
-            if not isinstance(data, dict):
-                return []
+        action_items = data.get("action_items", [])
+        if not isinstance(action_items, list):
+            return []
 
-            action_items = data.get("action_items", [])
-            if not isinstance(action_items, list):
-                return []
-
-            return [item for item in action_items if isinstance(item, dict)]
-    except Exception as e:
-        logger.error("Action item extraction failed", error=str(e))
+        return [item for item in action_items if isinstance(item, dict)]
+    except (json.JSONDecodeError, KeyError) as e:
+        logger.error("Failed to parse action items response", error=str(e))
         return []
 
 

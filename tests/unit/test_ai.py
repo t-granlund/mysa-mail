@@ -60,7 +60,7 @@ class TestReplyService:
     @pytest.fixture
     def service(self):
         """Create a test reply service (no API key → demo mode)."""
-        return AIReplyService(api_key=None)
+        return AIReplyService()
 
     @pytest.fixture
     def sample_context(self):
@@ -196,8 +196,8 @@ class TestSummarization:
         """summarize_email should return an EmailSummary."""
         email = _make_email(body="Please review the attached proposal by Friday.")
 
-        # With no API key, it falls back to _basic_summary
-        result = await summarize_email(email, api_key=None)
+        # With no AI provider configured, it falls back to _basic_summary
+        result = await summarize_email(email)
         assert isinstance(result, EmailSummary)
         assert result.summary  # Should have a non-empty summary
 
@@ -206,8 +206,8 @@ class TestSummarization:
         """extract_action_items should return a list of ActionItem."""
         email = _make_email(body="Please complete: 1. Review the contract 2. Send the invoice")
 
-        # With no API key, extract_action_items returns basic items
-        result = await extract_action_items(email, api_key=None)
+        # With no AI provider configured, extract_action_items returns []
+        result = await extract_action_items(email)
         assert isinstance(result, list)
 
 
@@ -220,7 +220,7 @@ class TestAIErrorHandling:
 
     @pytest.fixture
     def service(self):
-        return AIReplyService(api_key=None)
+        return AIReplyService()
 
     @pytest.mark.asyncio
     async def test_handles_ai_timeout(self, service: AIReplyService):

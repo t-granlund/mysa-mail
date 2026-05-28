@@ -123,24 +123,23 @@ class Settings(BaseSettings):
         le=500,
     )
 
-    # DBOS (Durable Workflows) Configuration
-    # Separate Postgres URL for DBOS's system database (workflow state store).
-    # In production (DBOS Cloud), this is injected automatically.
-    # For local dev, run `dbos postgres start` and set this in .env.
-    # Stored as SecretStr so the password is never leaked via repr/model_dump/logs
-    # (call .get_secret_value() at the single DBOS construction site).
-    dbos_system_database_url: SecretStr | None = Field(
-        default=None,
-        description="Postgres URL for DBOS workflow state (separate from app DB). Required in prod.",
+    # ── Honker Engine ─────────────────────────────────────────────────
+    # See HONKER_ARCHITECTURE_ADR.md for decision rationale.
+
+    # AI provider policy — local-first by default.
+    # "local" = Ollama/MLX on this machine (no data leaves the device).
+    # "openai" | "anthropic" = cloud API, subject to consent receipt.
+    # "disabled" = no AI summarization at all.
+    ai_provider: Literal["local", "openai", "anthropic", "disabled"] = Field(
+        default="local",
+        description="AI provider: local (Ollama), openai, anthropic, or disabled",
     )
 
-    # When True, a failed DBOS.launch() aborts startup instead of logging and
-    # continuing. Keep False in Phase 1 (no workflows yet); Phase 2's PR should
-    # flip this to True in production environments so workflow durability is
-    # never silently unavailable.
-    dbos_required: bool = Field(
+    # When True, cloud AI inference (OpenAI/Anthropic) is allowed.
+    # Must be explicitly opted-in — default is False (local-only).
+    ai_allow_cloud_inference: bool = Field(
         default=False,
-        description="If True, DBOS.launch() failure is fatal (use in prod from Phase 2 on)",
+        description="Allow cloud AI calls (OpenAI/Anthropic). Default: local-only.",
     )
 
     @field_validator("azure_client_secret", mode="before")
@@ -150,22 +149,6 @@ class Settings(BaseSettings):
         if v == "" or v is None:
             return None
         return v
-
-    @model_validator(mode="after")
-    def require_dbos_url_when_not_local(self) -> "Settings":
-        """Fail fast if DBOS is required but no system DB URL is configured.
-
-        In production (api_host != 127.0.0.1) with dbos_required=True, a
-        missing DBOS_SYSTEM_DATABASE_URL is a configuration error, not a
-        silent fallback.
-        """
-        if self.dbos_required and self.dbos_system_database_url is None:
-            msg = (
-                "dbos_required=True but DBOS_SYSTEM_DATABASE_URL is not set. "
-                "Either provide a Postgres URL or set dbos_required=False."
-            )
-            raise ValueError(msg)
-        return self
 
     @property
     def graph_scope_list(self) -> list[str]:

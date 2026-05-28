@@ -19,7 +19,6 @@ import re
 from dataclasses import dataclass
 from typing import ClassVar
 
-from dbos import DBOS
 
 from mysa_mail.models.bucket import StorageBucket
 from mysa_mail.models.classification import SignalMatch
@@ -270,7 +269,6 @@ class DomainSignal:
         # Exact match (case-insensitive)
         return domain == pattern.pattern.lower()
 
-    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect domain-based routing signals.
 

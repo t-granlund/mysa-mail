@@ -1,7 +1,7 @@
 """AI Reply Service for Mysa Mail.
 
-Generates smart reply suggestions using Claude AI.
-Supports multiple tones and context-aware responses.
+Generates smart reply suggestions using the configured AI provider
+(Ollama by default, Anthropic/OpenAI if opted in).
 
 Features:
 - 3 reply suggestions per email (short, medium, detailed)
@@ -11,23 +11,17 @@ Features:
 - Meeting-aware responses
 """
 
-import os
 import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from functools import lru_cache
 from typing import Any
 
-import httpx
-
+from mysa_mail.ai.provider import get_ai_provider, AIResponse
 from mysa_mail.models.email import EmailMessage
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
-
-# Anthropic API endpoint
-ANTHROPIC_API_URL = "https://api.anthropic.com/v1/messages"
 
 
 class ReplyTone(StrEnum):
@@ -114,39 +108,27 @@ class ReplyContext:
 class AIReplyService:
     """
     AI-powered reply suggestion service.
-    
-    Uses Claude to generate contextual, tone-appropriate reply suggestions.
+
+    Routes through the configured AI provider (Ollama by default,
+    Anthropic/OpenAI if opted in). Falls back to demo suggestions
+    when AI is unavailable.
     """
+
+    def __init__(self) -> None:
+        """Initialize the AI reply service."""
+        self._provider = None
     
-    def __init__(
-        self,
-        api_key: str | None = None,
-        model: str = "claude-sonnet-4-20250514",
-        max_tokens: int = 1024,
-    ):
-        """
-        Initialize the AI reply service.
-        
-        Args:
-            api_key: Anthropic API key (defaults to ANTHROPIC_API_KEY env var)
-            model: Claude model to use
-            max_tokens: Maximum tokens in response
-        """
-        self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
-        self.model = model
-        self.max_tokens = max_tokens
-        self._client: httpx.AsyncClient | None = None
-    
-    async def _get_client(self) -> httpx.AsyncClient:
-        """Get or create HTTP client."""
-        if self._client is None or self._client.is_closed:
-            self._client = httpx.AsyncClient(timeout=30.0)
-        return self._client
-    
+    @property
+    def provider(self):
+        """Lazy-load the AI provider."""
+        if self._provider is None:
+            self._provider = get_ai_provider()
+        return self._provider
+
     async def close(self) -> None:
-        """Close the HTTP client."""
-        if self._client and not self._client.is_closed:
-            await self._client.aclose()
+        """Close the AI provider client."""
+        if self._provider and hasattr(self._provider, "close"):
+            await self._provider.close()
     
     async def generate_replies(
         self,
@@ -156,57 +138,41 @@ class AIReplyService:
     ) -> list[ReplySuggestion]:
         """
         Generate reply suggestions for an email.
-        
+
+        Routes through the configured AI provider. Falls back to
+        demo suggestions when AI is unavailable.
+
         Args:
             context: Reply context including email and history
             num_suggestions: Number of suggestions to generate
             tones: Specific tones to generate (defaults to varied tones)
-        
+
         Returns:
             List of ReplySuggestion objects
         """
-        if not self.api_key:
-            logger.warning("No Anthropic API key configured, returning demo suggestions")
-            return self._demo_suggestions(context)
-        
-        # Build the prompt
         prompt = self._build_prompt(context, num_suggestions, tones)
-        
+
+        result = await self.provider.complete(
+            messages=[{"role": "user", "content": prompt}],
+            max_tokens=1024,
+            response_format="json",
+        )
+
+        if not result.text:
+            logger.warning("AI provider returned empty, using demo suggestions")
+            return self._demo_suggestions(context)
+
         try:
-            client = await self._get_client()
-            response = await client.post(
-                ANTHROPIC_API_URL,
-                headers={
-                    "x-api-key": self.api_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": self.model,
-                    "max_tokens": self.max_tokens,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-            )
-            response.raise_for_status()
-            result = response.json()
-            
-            # Parse the response
-            content = result.get("content", [{}])[0].get("text", "")
-            suggestions = self._parse_suggestions(content, context)
-            
+            suggestions = self._parse_suggestions(result.text, context)
             logger.info(
                 "Generated AI replies",
                 count=len(suggestions),
+                model=result.model,
                 email_subject=context.email.subject[:50] if context.email.subject else None,
             )
-            
             return suggestions
-            
-        except httpx.HTTPStatusError as e:
-            logger.error("Anthropic API error", status=e.response.status_code, error=e.response.text)
-            return self._demo_suggestions(context)
         except Exception as e:
-            logger.error("AI reply generation failed", error=str(e))
+            logger.error("AI reply parsing failed", error=str(e))
             return self._demo_suggestions(context)
     
     def _build_prompt(
@@ -216,7 +182,7 @@ class AIReplyService:
         tones: list[ReplyTone] | None,
     ) -> str:
         """
-        Build the prompt for Claude.
+        Build the prompt for the AI provider.
         """
         email = context.email
         
@@ -263,7 +229,7 @@ Analyze the following email and generate {num_suggestions} different reply optio
 USER CONTEXT:
 - User Name: {context.user_name}
 - User Title: {context.user_title or 'Not specified'}
-- Preferred Tone: {context.preferred_tone.value}
+- Preferred Tone: {ReplyTone(context.preferred_tone).value}
 
 GENERATE {num_suggestions} REPLY SUGGESTIONS with these tones:
 {tone_instructions}

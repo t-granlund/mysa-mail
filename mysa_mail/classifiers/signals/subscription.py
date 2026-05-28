@@ -13,7 +13,6 @@ Example:
 import re
 from dataclasses import dataclass
 
-from dbos import DBOS
 
 from mysa_mail.models.classification import SignalMatch
 from mysa_mail.models.email import EmailMessage
@@ -309,7 +308,6 @@ class SubscriptionSignal:
 
         return None
 
-    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect subscription/newsletter signals in an email.
 

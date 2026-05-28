@@ -1,7 +1,7 @@
 """Briefing CLI commands.
 
 Local-first control surface for the News-Household absorption. These commands
-work without the web app or DBOS running, which is the whole point of keeping a
+work without the web app or honker engine running, which is the whole point of keeping a
 local escape hatch instead of building a cloud-shaped dependency pretzel.
 """
 
@@ -229,7 +229,7 @@ def status() -> None:
         "Implemented sources",
         "Open-Meteo weather, RSS/Atom news, Graph email intel seam",
     )
-    table.add_row("Pending sources", "Live Calendar, live Reminders, DBOS schedule, PWA /today")
+    table.add_row("Pending sources", "Live Calendar, live Reminders, honker schedule, PWA /today")
     console.print(table)
 
 

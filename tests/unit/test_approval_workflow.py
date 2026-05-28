@@ -1,18 +1,15 @@
-"""Tests for the DB-backed durable ApprovalWorkflow (Phase 2).
+"""Tests for the DB-backed durable ApprovalWorkflow.
 
 These tests verify that approvals survive across ``ApprovalWorkflow``
-instances, which is the key durability property delivered by Phase 2:
-in the previous in-memory implementation, every new instance had an
-empty ``self._pending`` dict and approvals silently disappeared on
-restart.
+instances, which is the key durability property: in the previous
+in-memory implementation, every new instance had an empty
+``self._pending`` dict and approvals silently disappeared on restart.
 
-We don't run a real DBOS Postgres instance here. The expiry watcher's
-durable timer is exercised in DBOS's own test suite; here we only verify
-that:
+Expiry is now handled by honker's periodic sweep. We verify that:
 
 1. State persists across class instances (DB-backed storage).
-2. Lazy expiration on read is correct (the safety net for envs without
-   the DBOS expiry watcher).
+2. Lazy expiration on read is correct (the safety net for the gap
+   between honker sweeps).
 3. The approve / reject / cancel state machine is enforced.
 """
 
@@ -144,8 +141,8 @@ async def test_get_unknown_returns_none(fresh_db: None) -> None:
 async def test_lazy_expiry_on_read(fresh_db: None) -> None:
     """A pending approval past its ``expires_at`` is reported as EXPIRED.
 
-    This is the safety net that runs even if the DBOS expiry watcher is
-    not active (e.g. dev SQLite + no Postgres).
+    This is the safety net that runs even if the honker sweep
+    hasn't fired yet (e.g. dev SQLite + no engine).
     """
     wf = ApprovalWorkflow()
     pending = await wf.create_approval(

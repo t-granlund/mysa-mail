@@ -3,18 +3,19 @@
 This module provides the approval workflow system for actions that
 require human confirmation before execution. State is persisted to
 the ``pending_approvals`` table so that approvals survive process
-restarts. Expiration is handled by a DBOS workflow that durably
-sleeps until the expiration timestamp and then atomically marks the
-approval as expired (only if it is still pending).
+restarts.
 
-When DBOS is unavailable (e.g. local dev without Postgres, or in unit
-tests), the expiry workflow is silently skipped and expiration is
-detected lazily at read time. This keeps test suites that do not
-launch DBOS working unchanged.
+Expiration is handled by two mechanisms:
+1. A honker periodic sweep job (``sweep_approval_expirations`` in
+   ``engine/scheduled.py``) that runs every hour and bulk-marks
+   past-due approvals as expired.
+2. A lazy expiry check at read time in ``get_approval()`` and
+   ``get_pending_approvals()`` — the safety net for the gap
+   between sweeps.
 
-Phase 2 of ``DBOS_MIGRATION_PLAN.md``: replaces the previous
-in-memory ``self._pending: dict[UUID, PendingApproval]`` storage,
-which silently dropped every pending approval on restart.
+This replaces the previous durable-sleep expiry watcher.
+The periodic sweep is simpler and more robust (no single point
+of failure at the exact expiry moment).
 
 Example:
     >>> workflow = ApprovalWorkflow()
@@ -30,7 +31,6 @@ from enum import StrEnum, auto
 from typing import Any
 from uuid import UUID, uuid4
 
-from dbos import DBOS
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 
@@ -153,26 +153,11 @@ def _record_to_model(rec: PendingApprovalDB) -> PendingApproval:
 
 
 # =============================================================================
-# Durable expiry workflow (module-level so DBOS registers it cleanly)
+# Durable expiry — now handled by honker periodic sweep
+# (engine/scheduled.py: sweep_approval_expirations)
+# The _mark_expired_if_pending helper is still used by both the sweep
+# and the lazy read-time check.
 # =============================================================================
-
-
-@DBOS.workflow()
-async def _approval_expiry_watcher(approval_id: str, expires_at_iso: str) -> None:
-    """Durably sleep until ``expires_at_iso``, then mark expired if pending.
-
-    Survives process restarts: DBOS resumes paused sleep workflows on
-    relaunch, so the eventual expiration always fires even if the server
-    has been bounced multiple times in between.
-
-    The mark-expired step is a no-op if the approval has already been
-    approved/rejected/cancelled by a human in the meantime.
-    """
-    expires_at = _ensure_utc(datetime.fromisoformat(expires_at_iso))
-    seconds_remaining = (expires_at - datetime.now(UTC)).total_seconds()
-    if seconds_remaining > 0:
-        DBOS.sleep(seconds_remaining)
-    await _mark_expired_if_pending(approval_id)
 
 
 async def _mark_expired_if_pending(approval_id: str) -> None:
@@ -191,27 +176,24 @@ async def _mark_expired_if_pending(approval_id: str) -> None:
 
 
 def _maybe_start_expiry_watcher(approval: PendingApproval) -> None:
-    """Best-effort start of the durable expiry workflow.
+    """Best-effort start of the expiry watcher.
 
-    Falls back to lazy expiry checks on read if DBOS isn't running
-    (e.g. local SQLite dev, unit tests). We never let a missing DBOS
-    runtime break creation of approvals — durability degrades gracefully.
+    Historically this started a durable-sleep workflow. As of the
+    honker migration, expiry is handled by the periodic sweep.
+    job registered in ``mysa_mail/engine/scheduled.py`` that runs every
+    hour and bulk-marks past-due approvals as expired.
+
+    This function is now a no-op. It is preserved for API compatibility
+    with ``ApprovalWorkflow.create_approval()``. The lazy expiry check
+    in ``get_approval()`` / ``get_pending_approvals()`` still works as
+    a safety net for the gap between sweeps.
     """
-    try:
-        DBOS.start_workflow(
-            _approval_expiry_watcher,
-            str(approval.id),
-            approval.expires_at.isoformat(),
-        )
-    except Exception as exc:
-        # Common case: DBOS.launch() never ran (dev/test). Log at debug
-        # so production misconfigurations still surface via the
-        # expiry-watcher-not-firing symptom rather than spamming logs.
-        logger.debug(
-            "Skipping DBOS expiry watcher; lazy expiry will handle it",
-            approval_id=str(approval.id),
-            error=type(exc).__name__,
-        )
+    # No-op: honker's sweep_approval_expirations handles this now.
+    logger.debug(
+        "Expiry watcher delegated to honker periodic sweep",
+        approval_id=str(approval.id),
+        expires_at=approval.expires_at.isoformat(),
+    )
 
 
 # =============================================================================
@@ -246,8 +228,9 @@ class ApprovalWorkflow:
     ) -> PendingApproval:
         """Create a new pending approval request.
 
-        Persists to the database and (best-effort) starts a durable DBOS
-        workflow that will mark the approval expired at ``expires_at``.
+        Persists to the database. Expiry is handled by the honker
+        periodic sweep (``sweep_approval_expirations``) plus lazy
+        read-time checks.
         """
         approval = PendingApproval(
             action=action,
@@ -289,8 +272,8 @@ class ApprovalWorkflow:
 
         Performs a lazy expiry check: if the row is still ``PENDING`` but
         past its ``expires_at``, the row is updated to ``EXPIRED`` before
-        being returned. This is the safety net for environments where the
-        DBOS expiry watcher did not run.
+        being returned. This is the safety net for the gap between
+        honker's hourly expiry sweeps.
         """
         async with get_session() as session:
             rec = await session.get(PendingApprovalDB, str(approval_id))

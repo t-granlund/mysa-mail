@@ -1,9 +1,9 @@
-"""Tests for the Phase 5 scheduled workflows.
+"""Tests for the scheduled workflows.
 
-We don't run the actual cron — DBOS owns that. Instead we exercise the
-pure-function scoring (``compute_engagement_score``) and the worker
-that walks the DB (``_rescore_all_cards``) directly. The cron decorator
-is a no-op for unit tests because DBOS isn't launched.
+We don't run the actual cron — honker's scheduler owns that. Instead we
+exercise the pure-function scoring (``compute_engagement_score``) and the
+worker that walks the DB (``_rescore_all_cards``) directly. The scheduler
+is a no-op for unit tests because the honker engine isn't initialized.
 """
 
 from datetime import UTC, datetime, timedelta

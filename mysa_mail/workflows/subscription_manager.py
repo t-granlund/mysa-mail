@@ -6,9 +6,9 @@ emails, automated notifications). State is persisted to the
 the previous in-memory ``self._cards`` dict silently dropped every
 card whenever the server bounced.
 
-Phase 3 of ``DBOS_MIGRATION_PLAN.md``. The ``unsubscribe`` action,
-which has external-side-effect potential (clicking a List-Unsubscribe
-URL), is structured as a DBOS workflow so that retries are safe and
+The ``unsubscribe`` action, which has external-side-effect potential
+(clicking a List-Unsubscribe URL), will be routed through the honker
+engine's transactional outbox pattern so that retries are safe and
 restarts mid-flight resume cleanly.
 
 Example:

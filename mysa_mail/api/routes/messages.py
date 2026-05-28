@@ -327,27 +327,74 @@ async def move_message(
 ) -> dict[str, str]:
     """Move a message to another folder.
 
+    Uses the transactional outbox pattern: the change is written to
+    ``change_log`` and a job is enqueued in the same SQLite transaction.
+    A worker will call the Graph API to execute the move. The API
+    returns immediately with a "queued" status.
+
+    If the engine is not available (Phase 4 migration), falls back
+    to the direct Graph API call.
+
     Args:
         message_id: Message ID to move.
         request: Destination folder.
         graph: Graph client.
 
     Returns:
-        New message ID in destination.
+        Queued confirmation with change_log_id.
     """
-    new_id = await graph.move_message(message_id, request.destination_folder)
-    logger.info(
-        "Moved message",
-        message_id=message_id,
-        destination=request.destination_folder,
-        new_id=new_id,
-    )
-    return {
-        "status": "success",
-        "old_id": message_id,
-        "new_id": new_id,
-        "destination": request.destination_folder,
-    }
+    try:
+        from mysa_mail.engine.core import get_engine
+        from mysa_mail.engine.outbox import transactional_change
+        from mysa_mail.engine.jobs.graph_ops import _move_key
+
+        engine = get_engine()
+        idempotency_key = _move_key(message_id, request.destination_folder)
+
+        with transactional_change(
+            action="graph.move",
+            target_id=message_id,
+            actor="api:move",
+        ) as (tx, cl_id):
+            engine.graph_ops.enqueue(
+                {
+                    "op": "move",
+                    "message_id": message_id,
+                    "destination_folder_id": request.destination_folder,
+                    "idempotency_key": idempotency_key,
+                    "change_log_id": cl_id,
+                },
+                tx=tx,
+            )
+
+        logger.info(
+            "Queued move via outbox",
+            message_id=message_id,
+            destination=request.destination_folder,
+            change_log_id=cl_id,
+        )
+        return {
+            "status": "queued",
+            "message_id": message_id,
+            "destination": request.destination_folder,
+            "change_log_id": str(cl_id),
+        }
+    except Exception:
+        # Fallback: direct Graph API call if engine not available
+        logger.debug("Engine unavailable, falling back to direct Graph call")
+        new_id = await graph.move_message(message_id, request.destination_folder)
+        logger.info(
+            "Moved message (direct)",
+            message_id=message_id,
+            destination=request.destination_folder,
+            new_id=new_id,
+        )
+        return {
+            "status": "success",
+            "old_id": message_id,
+            "new_id": new_id,
+            "destination": request.destination_folder,
+        }
 
 
 @router.post("/{message_id}/archive")
@@ -357,6 +404,9 @@ async def archive_message(
 ) -> dict[str, str]:
     """Archive a message (move to Archive folder).
 
+    Uses the transactional outbox pattern. Falls back to direct
+    Graph API call if the engine is unavailable.
+
     Args:
         message_id: Message ID to archive.
         graph: Graph client.
@@ -364,13 +414,50 @@ async def archive_message(
     Returns:
         Success confirmation with new ID.
     """
-    new_id = await graph.move_message(message_id, "archive")
-    logger.info("Archived message", message_id=message_id, new_id=new_id)
-    return {
-        "status": "success",
-        "old_id": message_id,
-        "new_id": new_id,
-    }
+    try:
+        from mysa_mail.engine.core import get_engine
+        from mysa_mail.engine.outbox import transactional_change
+        from mysa_mail.engine.jobs.graph_ops import _move_key
+
+        engine = get_engine()
+        idempotency_key = _move_key(message_id, "archive")
+
+        with transactional_change(
+            action="graph.archive",
+            target_id=message_id,
+            actor="api:archive",
+        ) as (tx, cl_id):
+            engine.graph_ops.enqueue(
+                {
+                    "op": "move",
+                    "message_id": message_id,
+                    "destination_folder_id": "archive",
+                    "idempotency_key": idempotency_key,
+                    "change_log_id": cl_id,
+                },
+                tx=tx,
+            )
+
+        logger.info(
+            "Queued archive via outbox",
+            message_id=message_id,
+            change_log_id=cl_id,
+        )
+        return {
+            "status": "queued",
+            "message_id": message_id,
+            "change_log_id": str(cl_id),
+        }
+    except Exception:
+        # Fallback: direct Graph API call if engine not available
+        logger.debug("Engine unavailable, falling back to direct Graph call")
+        new_id = await graph.move_message(message_id, "archive")
+        logger.info("Archived message (direct)", message_id=message_id, new_id=new_id)
+        return {
+            "status": "success",
+            "old_id": message_id,
+            "new_id": new_id,
+        }
 
 
 @router.delete("/{message_id}")
@@ -383,6 +470,10 @@ async def delete_message(
     This is a soft delete - the message moves to the Deleted Items folder
     and can be recovered from there. This is NOT a permanent delete.
 
+    Uses the transactional outbox pattern: the change is written to
+    ``change_log`` and a job is enqueued in the same SQLite transaction.
+    Falls back to direct Graph API call if the engine is unavailable.
+
     Args:
         message_id: Message ID to delete.
         graph: Graph client.
@@ -391,21 +482,56 @@ async def delete_message(
         Success confirmation.
     """
     try:
-        await graph.delete_message(message_id)
-        logger.info("Deleted message (moved to trash)", message_id=message_id)
+        from mysa_mail.engine.core import get_engine
+        from mysa_mail.engine.outbox import transactional_change
+        from mysa_mail.engine.jobs.graph_ops import _delete_key
+
+        engine = get_engine()
+        idempotency_key = _delete_key(message_id)
+
+        with transactional_change(
+            action="graph.delete",
+            target_id=message_id,
+            actor="api:delete",
+        ) as (tx, cl_id):
+            engine.graph_ops.enqueue(
+                {
+                    "op": "delete",
+                    "message_id": message_id,
+                    "idempotency_key": idempotency_key,
+                    "change_log_id": cl_id,
+                },
+                tx=tx,
+            )
+
+        logger.info(
+            "Queued delete via outbox",
+            message_id=message_id,
+            change_log_id=cl_id,
+        )
         return {
-            "status": "success",
+            "status": "queued",
             "message_id": message_id,
             "action": "moved_to_deleted_items",
+            "change_log_id": str(cl_id),
         }
-    except Exception as e:
-        # Log full error details server-side only
-        logger.warning("Failed to delete message", message_id=message_id, error=str(e))
-        # Return generic message to client - don't expose exception details
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to delete message. Please try again later.",
-        ) from e
+    except Exception:
+        # Fallback: direct Graph API call if engine not available
+        logger.debug("Engine unavailable, falling back to direct Graph call")
+        try:
+            await graph.delete_message(message_id)
+            logger.info("Deleted message (direct)", message_id=message_id)
+            return {
+                "status": "success",
+                "message_id": message_id,
+                "action": "moved_to_deleted_items",
+            }
+        except Exception as e:
+            logger.warning("Failed to delete message", message_id=message_id, error=str(e))
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to delete message. Please try again later.",
+            ) from e
 
 
 @router.post("/{message_id}/categorize")
@@ -416,6 +542,10 @@ async def categorize_message(
 ) -> dict[str, Any]:
     """Set categories on a message.
 
+    Uses the transactional outbox pattern: the change is written to
+    ``change_log`` and a job is enqueued. Falls back to direct
+    Graph API call if the engine is unavailable.
+
     Args:
         message_id: Message ID.
         categories: List of category names.
@@ -424,13 +554,52 @@ async def categorize_message(
     Returns:
         Success confirmation.
     """
-    await graph.set_categories(message_id, categories)
-    logger.info("Set categories", message_id=message_id, categories=categories)
-    return {
-        "status": "success",
-        "message_id": message_id,
-        "categories": categories,
-    }
+    try:
+        from mysa_mail.engine.core import get_engine
+        from mysa_mail.engine.outbox import transactional_change
+        from mysa_mail.engine.jobs.graph_ops import _categorize_key
+
+        engine = get_engine()
+        idempotency_key = _categorize_key(message_id, tuple(categories))
+
+        with transactional_change(
+            action="graph.categorize",
+            target_id=message_id,
+            actor="api:categorize",
+        ) as (tx, cl_id):
+            engine.graph_ops.enqueue(
+                {
+                    "op": "categorize",
+                    "message_id": message_id,
+                    "categories": categories,
+                    "idempotency_key": idempotency_key,
+                    "change_log_id": cl_id,
+                },
+                tx=tx,
+            )
+
+        logger.info(
+            "Queued categorize via outbox",
+            message_id=message_id,
+            categories=categories,
+            change_log_id=cl_id,
+        )
+        return {
+            "status": "queued",
+            "message_id": message_id,
+            "categories": categories,
+            "change_log_id": str(cl_id),
+        }
+    except Exception:
+        # Fallback: direct Graph API call if engine not available
+        logger.debug("Engine unavailable, falling back to direct Graph call")
+        await graph.set_categories(message_id, categories)
+        logger.info("Set categories (direct)", message_id=message_id, categories=categories)
+        return {
+            "status": "success",
+            "message_id": message_id,
+            "categories": categories,
+        }
 
 
 @router.post("/batch", response_model=BatchActionResponse)

@@ -1,32 +1,21 @@
-"""Scheduled durable workflows (Phase 5).
+"""Scheduled durable workflows.
 
-This module hosts the cron-driven workflows that run on a schedule
-inside the DBOS runtime. They are pure background jobs: nothing
-imports or invokes them from the HTTP request path.
+This module contains the **business logic** for cron-driven background jobs.
+ As of the honker migration (Phase 2), the scheduling decorators live in
+``mysa_mail/engine/scheduled.py`` which registers honker ``periodic_task``
+entries. This module provides the pure-logic functions that those tasks call.
 
-Currently scheduled:
+The old scheduling decorators have been removed; scheduling
+now lives in ``mysa_mail/engine/scheduled.py``.
 
-* ``rescore_subscription_engagement`` — nightly at 03:00 local. Walks
-  every subscription card and recomputes ``engagement_score`` based on
-  read-rate and recency, so the "low engagement" UI stays accurate
-  without us having to update scores eagerly on every email arrival.
-
-* ``generate_daily_briefs`` — daily at 07:00 local. **Stub for now**
-  because the brief generator needs Microsoft Graph credentials and
-  we don't yet have service-principal auth wired up for unattended
-  runs. The cron tick fires and logs; activation is a one-line edit
-  once the auth refactor lands.
-
-When DBOS is not launched (local dev with SQLite + no Postgres, unit
-tests), these decorators do nothing — the scheduler is part of the
-DBOS runtime, so it simply isn't running. Importing this module is
-always safe.
+When the honker engine is not running (local dev, unit tests),
+these functions are simply not called — honker's scheduler
+doesn't tick unless the engine is initialized.
 """
 
 from datetime import date, datetime
 from pathlib import Path
 
-from dbos import DBOS
 from sqlalchemy import select
 
 from mysa_mail.briefing.defaults import build_default_briefing_service
@@ -144,69 +133,45 @@ async def _generate_and_persist_briefing(
 # =============================================================================
 
 
-@DBOS.scheduled("0 3 * * *")
-@DBOS.workflow()
-async def rescore_subscription_engagement(
-    scheduled_time: datetime,
-    actual_time: datetime,
-) -> None:
+# Migrated to honker scheduler (engine/scheduled.py).
+async def rescore_subscription_engagement() -> None:
     """Nightly recompute of every subscription card's engagement score.
 
     Cron: 03:00 every day. Idempotent — re-running skips cards whose
-    score hasn't changed, so a manual replay (via Conductor) is safe.
+    score hasn't changed, so a manual replay is safe.
     """
-    logger.info(
-        "Starting scheduled engagement rescore",
-        scheduled_at=scheduled_time.isoformat(),
-        actual_at=actual_time.isoformat(),
-    )
+    logger.info("Starting scheduled engagement rescore")
     updated = await _rescore_all_cards()
     logger.info("Engagement rescore complete", cards_updated=updated)
 
 
-@DBOS.scheduled("0 7 * * *")
-@DBOS.workflow()
-async def generate_morning_briefing(
-    scheduled_time: datetime,
-    actual_time: datetime,
-) -> None:
+# Migrated to honker scheduler (engine/scheduled.py).
+async def generate_morning_briefing() -> None:
     """Generate and persist the morning briefing at 07:00."""
-    await _scheduled_briefing_tick(BriefingSlot.MORNING, scheduled_time, actual_time)
+    await _scheduled_briefing_tick(BriefingSlot.MORNING)
 
 
-@DBOS.scheduled("0 13 * * *")
-@DBOS.workflow()
-async def generate_afternoon_briefing(
-    scheduled_time: datetime,
-    actual_time: datetime,
-) -> None:
+# Migrated to honker scheduler (engine/scheduled.py).
+async def generate_afternoon_briefing() -> None:
     """Generate and persist the afternoon briefing at 13:00."""
-    await _scheduled_briefing_tick(BriefingSlot.AFTERNOON, scheduled_time, actual_time)
+    await _scheduled_briefing_tick(BriefingSlot.AFTERNOON)
 
 
-@DBOS.scheduled("0 20 * * *")
-@DBOS.workflow()
-async def generate_evening_briefing(
-    scheduled_time: datetime,
-    actual_time: datetime,
-) -> None:
+# Migrated to honker scheduler (engine/scheduled.py).
+async def generate_evening_briefing() -> None:
     """Generate and persist the evening briefing at 20:00."""
-    await _scheduled_briefing_tick(BriefingSlot.EVENING, scheduled_time, actual_time)
+    await _scheduled_briefing_tick(BriefingSlot.EVENING)
 
 
 async def _scheduled_briefing_tick(
     slot: BriefingSlot,
-    scheduled_time: datetime,
-    actual_time: datetime,
 ) -> None:
     """Shared scheduled briefing body."""
     logger.info(
         "Scheduled briefing tick fired",
         slot=slot.value,
-        scheduled_at=scheduled_time.isoformat(),
-        actual_at=actual_time.isoformat(),
     )
     await _generate_and_persist_briefing(
         slot=slot,
-        briefing_date=scheduled_time.date(),
+        briefing_date=date.today(),
     )

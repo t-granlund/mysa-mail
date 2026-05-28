@@ -13,7 +13,6 @@ Example:
 import re
 from dataclasses import dataclass
 
-from dbos import DBOS
 
 from mysa_mail.models.classification import SignalMatch
 from mysa_mail.models.email import EmailMessage
@@ -265,7 +264,6 @@ class AutomationSignal:
             return message.body_preview
         return ""
 
-    @DBOS.step()
     async def detect(self, message: EmailMessage) -> list[SignalMatch]:
         """Detect automation signals in an email.
 

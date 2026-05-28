@@ -16,7 +16,6 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
-from dbos import DBOS, DBOSConfig
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -25,17 +24,29 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from mysa_mail.api.routes import accounts, ai, brief, briefing, calendar, drafts, groups, messages, rules, search, subscriptions, triage, websocket
+from mysa_mail.api.routes import (
+    accounts,
+    ai,
+    brief,
+    briefing,
+    calendar,
+    drafts,
+    engine,
+    groups,
+    messages,
+    rules,
+    search,
+    subscriptions,
+    triage,
+    websocket,
+)
 from mysa_mail.config import get_settings
 from mysa_mail.security.headers import SecurityHeadersMiddleware
 from mysa_mail.storage.database import init_db
 from mysa_mail.utils.logging import configure_logging, get_logger
 
-# Side-effect import: registering @DBOS.scheduled / @DBOS.workflow handlers
-# with the DBOS runtime happens at module import time. Keeping this here
-# (instead of inside ``create_app``) ensures the registrations exist before
-# the FastAPI ``DBOS(fastapi=app)`` call below sees the registry.
-from mysa_mail.workflows import scheduled as _scheduled  # noqa: F401
+# The honker engine imports its own scheduled tasks at init time.
+# No side-effect import of workflows/scheduled.py is needed anymore.
 
 # Initialize rate limiter
 limiter = Limiter(key_func=get_remote_address)
@@ -48,9 +59,6 @@ APP_VERSION = "0.1.0"
 APP_DESCRIPTION = (
     "Microsoft 365 Email Operations Agent - Intelligent email triage and classification"
 )
-# DBOS Cloud app slug — must match `name:` in dbos-config.yaml and be URL-safe.
-# Single source of truth so the two configs cannot drift.
-DBOS_APP_NAME = "mysa-mail"
 
 
 class HealthResponse(BaseModel):
@@ -100,36 +108,49 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.error("Database initialization failed", error=str(e))
         # Continue anyway - some endpoints don't need DB
 
-    # Launch DBOS runtime (Phase 1: no workflows registered yet, but the
-    # runtime is ready for Phase 2 when we start decorating workflows).
-    # See DBOS_MIGRATION_PLAN.md for the 5-phase rollout.
-    #
-    # Tracking launch success on app.state so shutdown can skip DBOS.destroy()
-    # when launch never happened (avoids cascade failures on already-raised
-    # startup errors).
-    app.state.dbos_launched = False
+    # ── Honker Engine ──────────────────────────────────────────────────
+    # The engine opens the same .db file as SQLAlchemy and registers
+    # typed queues (graph-ops, gmail-ops, apple-ops, unsubscribes).
+    # Migrations create the change_log table (transactional outbox).
+    # Scheduled jobs are registered via honker's periodic_task.
+    # Task handlers are registered for the graph-ops queue.
+    # Workers are started as a background asyncio task.
+    app.state.engine_launched = False
     try:
-        DBOS.launch()
-        app.state.dbos_launched = True
-        logger.info("DBOS runtime launched")
+        from mysa_mail.engine.core import Engine
+        from mysa_mail.engine.migrations import run_migrations
+        from mysa_mail.engine.scheduled import register_schedules
+        from mysa_mail.engine.jobs.graph_ops import register_graph_tasks
+
+        engine = Engine(settings.database_url)
+        app.state.engine = engine
+        run_migrations(engine)
+        register_schedules(engine)
+        register_graph_tasks(engine)
+        engine.start_workers(concurrency=4)
+        app.state.engine_launched = True
+        logger.info("Honker engine initialized + workers started")
     except Exception:
-        # logger.exception() captures full traceback; str(e) alone loses it.
-        logger.exception("DBOS launch failed")
-        if settings.dbos_required:
-            # Phase 2+: durability is load-bearing. Fail fast rather than
-            # silently running workflows without persistence guarantees.
-            raise
-        # Phase 1 dev-mode: continue without DBOS (no workflows registered).
+        logger.exception("Honker engine initialization failed")
+        # If the engine fails, scheduled jobs won't fire and queued
+        # operations won't execute. Log loudly but don't crash —
+        # the lazy expiry sweep in approval.py is the safety net.
 
     yield
 
-    # Shutdown — only destroy if launch actually succeeded.
-    if getattr(app.state, "dbos_launched", False):
+    # Shutdown honker engine if it was initialized.
+    if getattr(app.state, "engine_launched", False):
         try:
-            DBOS.destroy()
-            logger.info("DBOS runtime destroyed")
+            app.state.engine.stop_workers()
+            logger.info("Honker workers stopped")
         except Exception:
-            logger.exception("DBOS destroy failed")
+            logger.exception("Honker workers stop failed")
+        try:
+            app.state.engine.close()
+            logger.info("Honker engine closed")
+        except Exception:
+            logger.exception("Honker engine close failed")
+
     logger.info("Shutting down Mysa Mail")
 
 
@@ -154,31 +175,6 @@ def create_app() -> FastAPI:
         openapi_url="/openapi.json",
         lifespan=lifespan,
     )
-
-    # Initialize DBOS (Durable Workflows) and wire it into FastAPI.
-    # This installs a lifespan + tracing middleware and exception handler on
-    # the FastAPI app, and enables @DBOS.workflow / @DBOS.step / @DBOS.transaction
-    # decorators. It does NOT add any FastAPI routes.
-    #
-    # SECURITY: by default DBOS also starts a separate unauthenticated admin
-    # HTTP server on 0.0.0.0:3001 (workflow list/cancel/resume/dump-inputs).
-    # We explicitly disable it with run_admin_server=False. If we ever need
-    # it (e.g. for a self-hosted Conductor), bind it to 127.0.0.1 and put
-    # auth in front. DBOS Cloud's Conductor uses an outbound websocket from
-    # the app, not inbound HTTP on 3001, so we don't need it for Phase 5.
-    #
-    # Phase 1: no workflows are decorated yet; this is pure scaffolding.
-    dbos_sys_db_url = (
-        settings.dbos_system_database_url.get_secret_value()
-        if settings.dbos_system_database_url is not None
-        else None
-    )
-    dbos_config: DBOSConfig = {
-        "name": DBOS_APP_NAME,
-        "system_database_url": dbos_sys_db_url,
-        "run_admin_server": False,
-    }
-    DBOS(fastapi=app, config=dbos_config)
 
     # Configure rate limiting
     app.state.limiter = limiter
@@ -225,6 +221,7 @@ def create_app() -> FastAPI:
     app.include_router(accounts.router, prefix=api_prefix, tags=["Accounts"])
     app.include_router(websocket.router, prefix=api_prefix, tags=["WebSocket"])
     app.include_router(calendar.router, prefix=api_prefix, tags=["Calendar"])
+    app.include_router(engine.router, prefix=api_prefix, tags=["Engine"])
 
     # =========================================================================
     # Health & Status Endpoints
