@@ -430,10 +430,20 @@ async def remove_account(account_id: str) -> AccountResponse:
         await manager.remove_account(account_id)
         
         logger.info("Removed account", account_id=account_id, email=account["email"])
+        # NOTE: manager.list_accounts ships the provider under key "providerType"
+        # (matching the API response schema), NOT "provider". Reading the wrong
+        # key was the round-3 C-R3-3 finding — silently emitted provider="unknown"
+        # for every logout. We check both keys defensively so a future schema
+        # change can't re-introduce the bug.
+        provider_label = (
+            account.get("providerType")
+            or account.get("provider")
+            or "unknown"
+        )
         await _emit_auth_audit_safe(
             AuditEventType.AUTH_LOGOUT,
             account_id=account_id,
-            provider=str(account.get("provider", "unknown")),
+            provider=str(provider_label),
             user_email=account.get("email"),
             endpoint="/accounts/{account_id}",
             method="DELETE",

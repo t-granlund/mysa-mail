@@ -87,7 +87,6 @@ venv.bak/
 pythonenv*/
 
 # Poetry
-poetry.lock
 
 # -----------------------------------------------------------------------------
 # TESTING & COVERAGE

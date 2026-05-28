@@ -36,14 +36,24 @@ def _read(path: Path) -> str:
 
 
 @pytest.mark.parametrize("column", ["access_token", "refresh_token", "password"])
-def test_no_plaintext_insert_outside_manager(column: str) -> None:
-    """No file under mysa_mail/ except manager.py may write credentials to SQL.
+@pytest.mark.parametrize("verb", ["INSERT", "UPDATE", "REPLACE"])
+def test_no_plaintext_credential_write_outside_manager(
+    verb: str, column: str
+) -> None:
+    """No file under mysa_mail/ except manager.py may WRITE credentials to SQL.
 
-    This catches the regression where a new provider gets added and its
-    author copy-pastes an INSERT statement into a different file.
+    Catches the regression where a new provider gets added and its author
+    copy-pastes a credential-writing SQL statement into a different file.
+
+    The grid covers all three write verbs SQLite supports plus all three
+    credential columns — 9 cells in total. Closes round-3 verdict caveat
+    C-R3-2 ("regex caught INSERT but not UPDATE / REPLACE"). Without this,
+    a line like `UPDATE accounts SET access_token = ?` outside manager.py
+    would slip past the architecture fitness function.
     """
     pattern = re.compile(
-        rf"INSERT\s+INTO\s+accounts.*\b{column}\b", re.IGNORECASE | re.DOTALL
+        rf"{verb}\s+(?:INTO\s+)?accounts.*\b{column}\b",
+        re.IGNORECASE | re.DOTALL,
     )
     offending: list[Path] = []
     for path in (REPO_ROOT / "mysa_mail").rglob("*.py"):
@@ -55,7 +65,7 @@ def test_no_plaintext_insert_outside_manager(column: str) -> None:
         if pattern.search(text):
             offending.append(path.relative_to(REPO_ROOT))
     assert not offending, (
-        f"Plaintext SQL INSERT touching `{column}` found outside manager.py: "
+        f"Plaintext SQL {verb} touching `{column}` found outside manager.py: "
         f"{offending}. All credential writes must go through "
         f"ProviderManager.register_account / update_tokens, which encrypt via "
         f"SecretBox before the SQL runs."
