@@ -24,6 +24,7 @@ on:
     paths:
       - 'PROJECT_STATUS.md'
       - 'BUILD_GOALS.md'
+      - 'GATE_CRITERIA.md'
       - 'HONKER_ARCHITECTURE_*.md'
       - 'MYSA_*.md'
       - 'UNCOMMITTED_WORK_TRIAGE.md'

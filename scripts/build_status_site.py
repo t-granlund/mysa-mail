@@ -43,6 +43,7 @@ PAGES: tuple[tuple[str, str, str], ...] = (
     # (slug, source file, nav label)
     ("index",           "PROJECT_STATUS.md",              "Project Status"),
     ("goals",           "BUILD_GOALS.md",                 "Build Goals (Wiggum Loop)"),
+    ("gate",            "GATE_CRITERIA.md",               "Gate Criteria (Adversarial)"),
     ("phases",          "HONKER_ARCHITECTURE_IMPL.md",    "Phase Tracker (IMPL)"),
     ("adr",             "HONKER_ARCHITECTURE_ADR.md",     "Architecture ADR"),
     ("multi-mailbox",   "MYSA_MULTI_MAILBOX_UX_ADR.md",   "Multi-Mailbox UX ADR"),

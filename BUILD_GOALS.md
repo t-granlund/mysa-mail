@@ -7,6 +7,21 @@
 
 ---
 
+## ⚖️ AMENDMENT NOTICE — Read `GATE_CRITERIA.md` first
+
+> **`release-gate-arbiter` reviewed this doc on 2026-05-28 and produced amendments.** The canonical source for what "done" means per phase is the union of THIS document AND `GATE_CRITERIA.md`. When the two conflict, `GATE_CRITERIA.md` wins.
+>
+> **Three BLOCKING findings before P1 can start:**
+> 1. `AC-P1-2` references engine modules that don't exist (`workers.py`, `streams.py`, `jobs/gmail_ops.py`, `jobs/apple_ops.py`, `jobs/unsubscribe.py`). Group B's actual scope is smaller — and Gmail/Apple destructive mutations have NO outbox path today, which affects P3's assumptions.
+> 2. `providers/manager.py` already stores `access_token` + `refresh_token` as PLAINTEXT SQLite columns. P3 adds a secure path but does not remove the insecure one. Two new ACs (P3-13 + P3-14) require an explicit purge migration.
+> 3. `MYSA_MULTI_MAILBOX_UX_ADR.md` says `Status: Proposed`, not `Draft`. The 🎲 Call 5 default contradicts the file. Pick one.
+>
+> **Plus one critical new AC the planning doc missed:** `AC-P4-9` — a network-isolation test that proves a denied cloud AI call NEVER opens a socket to `api.openai.com` / `api.anthropic.com`. Without this, "cloud opt-out" is a vibe, not an invariant. **Blocking for P4.**
+>
+> See `GATE_CRITERIA.md` (also published at https://t-granlund.github.io/mysa-mail/gate.html) for the full adversarial review, per-phase pillar analysis, rollback drafts, and the 57-dependabot-vuln baseline requirement (`PB-P1-E`).
+
+---
+
 ## How to read this doc
 
 Each phase has six fixed sections:
