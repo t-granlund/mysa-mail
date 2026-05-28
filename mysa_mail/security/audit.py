@@ -71,6 +71,10 @@ class AuditEventType(StrEnum):
     API_REQUEST = "api.request"
     API_ERROR = "api.error"
 
+    # AI events (per HONKER_ARCHITECTURE_ADR.md §7.1)
+    AI_INFERENCE = "ai.inference"
+    AI_INFERENCE_DENIED = "ai.inference_denied"  # cloud requested but consent off
+
 
 class AuditEvent(BaseModel):
     """An auditable event."""
