@@ -26,9 +26,15 @@ from mysa_mail.providers.base import (
 from mysa_mail.providers.microsoft import MicrosoftProvider
 from mysa_mail.providers.google import GoogleProvider
 from mysa_mail.providers.apple import AppleProvider
+from mysa_mail.security.secrets import SecretBox, get_default_box
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+# Credential columns that must be encrypted at rest.
+# Centralized so the migration, write path, and read path all agree.
+# See AC-P3-13/14 in GATE_CRITERIA.md.
+_ENCRYPTED_COLUMNS: tuple[str, ...] = ("access_token", "refresh_token", "password")
 
 
 class ProviderManager:
@@ -42,12 +48,15 @@ class ProviderManager:
     - Handle authentication refresh
     """
     
-    def __init__(self, db_path: Path | None = None):
+    def __init__(self, db_path: Path | None = None, secret_box: SecretBox | None = None):
         """
         Initialize provider manager.
         
         Args:
             db_path: Path to accounts database
+            secret_box: Optional SecretBox for encrypting tokens at rest.
+                If None, uses the process-wide default (lazy-resolved on
+                first call into encrypt/decrypt). Tests inject a fixture.
         """
         if db_path is None:
             db_path = Path.home() / ".mysa_mail" / "accounts.db"
@@ -56,6 +65,20 @@ class ProviderManager:
         self._providers: dict[str, BaseProvider] = {}  # account_id -> provider
         self._default_account: str | None = None
         self._initialized = False
+        self._secret_box_override = secret_box
+
+    @property
+    def _secret_box(self) -> SecretBox:
+        """Lazy SecretBox accessor — won't touch disk until first call."""
+        return self._secret_box_override or get_default_box()
+
+    def _encrypt(self, value: str | None) -> str | None:
+        """Encrypt a credential field. Idempotent — already-encrypted passes through."""
+        return self._secret_box.encrypt(value)
+
+    def _decrypt(self, value: str | None) -> str | None:
+        """Decrypt a credential field. Plaintext passes through unchanged."""
+        return self._secret_box.decrypt(value)
     
     async def _ensure_initialized(self) -> None:
         """Ensure database is initialized."""
@@ -91,9 +114,58 @@ class ProviderManager:
         
         loop = asyncio.get_event_loop()
         await loop.run_in_executor(None, init_db)
-        
+
+        # AC-P3-13: in-place encrypt any plaintext rows that pre-date the
+        # migration. Idempotent — re-running on an already-encrypted DB is a
+        # no-op because SecretBox.encrypt detects the sentinel prefix.
+        await loop.run_in_executor(None, self._migrate_plaintext_tokens)
+
         self._initialized = True
         logger.info("Provider manager initialized")
+
+    def _migrate_plaintext_tokens(self) -> None:
+        """Encrypt any plaintext credential rows in `accounts`.
+
+        Idempotent migration. Runs on every `_ensure_initialized` because it
+        is cheap (one SELECT + zero-or-N UPDATEs) and guards against the
+        case where a user manually pasted plaintext into the DB.
+
+        Closes GATE_CRITERIA AC-P3-13. See SECURITY_BASELINE.md for the
+        accompanying audit trail entry.
+        """
+        rewritten = 0
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.execute(
+                f"SELECT id, {', '.join(_ENCRYPTED_COLUMNS)} FROM accounts"
+            )
+            updates: list[tuple[str, dict[str, str | None]]] = []
+            for row in cursor:
+                changed: dict[str, str | None] = {}
+                for col in _ENCRYPTED_COLUMNS:
+                    raw = row[col]
+                    if raw is None or SecretBox.is_encrypted(raw):
+                        continue
+                    changed[col] = self._encrypt(raw)
+                if changed:
+                    updates.append((row["id"], changed))
+
+            for account_id, changed in updates:
+                set_clause = ", ".join(f"{col} = ?" for col in changed)
+                params = list(changed.values()) + [account_id]
+                conn.execute(
+                    f"UPDATE accounts SET {set_clause} WHERE id = ?",
+                    params,
+                )
+                rewritten += 1
+            conn.commit()
+
+        if rewritten:
+            logger.info(
+                "Encrypted plaintext credential rows in-place",
+                rows=rewritten,
+                columns=list(_ENCRYPTED_COLUMNS),
+            )
     
     def _create_provider(self, config: ProviderConfig) -> BaseProvider:
         """Create provider instance from config."""
@@ -173,15 +245,16 @@ class ProviderManager:
                         display_name,
                         provider_type.value,
                         1 if is_first else 0,
-                        access_token,
-                        refresh_token,
+                        # AC-P3-13: encrypt credentials before INSERT.
+                        self._encrypt(access_token),
+                        self._encrypt(refresh_token),
                         None,
                         imap_host,
                         imap_port,
                         smtp_host,
                         smtp_port,
                         username,
-                        password,
+                        self._encrypt(password),
                         json.dumps(extra) if extra else None,
                         now,
                         now,
@@ -317,6 +390,7 @@ class ProviderManager:
         
         def update_db() -> None:
             with sqlite3.connect(self.db_path) as conn:
+                # AC-P3-13: encrypt before UPDATE.
                 if refresh_token:
                     conn.execute(
                         """
@@ -326,8 +400,8 @@ class ProviderManager:
                         WHERE id = ?
                         """,
                         (
-                            access_token,
-                            refresh_token,
+                            self._encrypt(access_token),
+                            self._encrypt(refresh_token),
                             expires_at.isoformat() if expires_at else None,
                             now,
                             account_id,
@@ -341,7 +415,7 @@ class ProviderManager:
                         WHERE id = ?
                         """,
                         (
-                            access_token,
+                            self._encrypt(access_token),
                             expires_at.isoformat() if expires_at else None,
                             now,
                             account_id,
@@ -416,19 +490,22 @@ class ProviderManager:
         if not row:
             raise ValueError(f"Account not found: {account_id}")
         
+        # AC-P3-13: decrypt credentials on the way out. Idempotent — plaintext
+        # rows (pre-migration) flow through unchanged so the system stays usable
+        # even if a user copies a legacy DB into place.
         config = ProviderConfig(
             provider_type=ProviderType(row["provider_type"]),
             account_id=row["id"],
             email_address=row["email"],
             display_name=row["display_name"],
-            access_token=row["access_token"],
-            refresh_token=row["refresh_token"],
+            access_token=self._decrypt(row["access_token"]),
+            refresh_token=self._decrypt(row["refresh_token"]),
             imap_host=row["imap_host"],
             imap_port=row["imap_port"] or 993,
             smtp_host=row["smtp_host"],
             smtp_port=row["smtp_port"] or 587,
             username=row["username"],
-            password=row["password"],
+            password=self._decrypt(row["password"]),
             extra=json.loads(row["extra"]) if row["extra"] else {},
         )
         
