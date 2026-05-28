@@ -13,10 +13,62 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from mysa_mail.api.deps import GraphDep, OrchestratorDep
+from mysa_mail.security.audit import AuditEventType, get_audit_logger
 from mysa_mail.utils.logging import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/messages")
+
+
+# =============================================================================
+# Audit emission helper (P2 — non-blocking by design, per AC-P2-4)
+# =============================================================================
+
+
+async def _emit_audit_safe(
+    event_type: AuditEventType,
+    *,
+    message_id: str,
+    action: str,
+    details: dict[str, Any] | None = None,
+    endpoint: str,
+) -> None:
+    """Emit an audit event for a destructive mutation, non-blocking.
+
+    SAFETY INVARIANTS (do not change without re-reading requirements.md §1):
+    - Failures here MUST NOT block the mutation. We catch every exception
+      and log a warning. The mutation already succeeded before we got here.
+    - Payload MUST NOT contain message subject, body, or sender. Audit log
+      stores resource_ids and target locations only — content stays in the
+      mail store. This is enforced by what we pass, not by a filter.
+
+    Args:
+        event_type: e.g. EMAIL_DELETE, EMAIL_MOVE
+        message_id: the resource being mutated
+        action: human-readable verb (e.g. "moved", "deleted")
+        details: structured non-content payload (target_folder, change_log_id,
+            transport path: 'outbox' or 'direct'). Subject/body/sender FORBIDDEN.
+        endpoint: route template for the request context.
+    """
+    try:
+        audit = get_audit_logger()
+        await audit.log_event(
+            event_type,
+            resource_type="message",
+            resource_id=message_id,
+            action=action,
+            details=details or {},
+            endpoint=endpoint,
+            method="POST" if event_type != AuditEventType.EMAIL_DELETE else "DELETE",
+        )
+    except Exception as e:  # pragma: no cover — exercised by test_audit_wiring
+        # Non-blocking by design — the mutation already succeeded.
+        logger.warning(
+            "Audit emission failed (non-blocking, mutation already complete)",
+            event_type=str(event_type),
+            message_id=message_id,
+            error=str(e),
+        )
 
 
 # =============================================================================
@@ -373,6 +425,17 @@ async def move_message(
             destination=request.destination_folder,
             change_log_id=cl_id,
         )
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_MOVE,
+            message_id=message_id,
+            action="moved",
+            details={
+                "target_folder": request.destination_folder,
+                "change_log_id": str(cl_id),
+                "path": "outbox",
+            },
+            endpoint="/messages/{message_id}/move",
+        )
         return {
             "status": "queued",
             "message_id": message_id,
@@ -388,6 +451,17 @@ async def move_message(
             message_id=message_id,
             destination=request.destination_folder,
             new_id=new_id,
+        )
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_MOVE,
+            message_id=message_id,
+            action="moved",
+            details={
+                "target_folder": request.destination_folder,
+                "new_id": new_id,
+                "path": "direct",
+            },
+            endpoint="/messages/{message_id}/move",
         )
         return {
             "status": "success",
@@ -443,6 +517,17 @@ async def archive_message(
             message_id=message_id,
             change_log_id=cl_id,
         )
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_MOVE,
+            message_id=message_id,
+            action="archived",
+            details={
+                "target_folder": "archive",
+                "change_log_id": str(cl_id),
+                "path": "outbox",
+            },
+            endpoint="/messages/{message_id}/archive",
+        )
         return {
             "status": "queued",
             "message_id": message_id,
@@ -453,6 +538,17 @@ async def archive_message(
         logger.debug("Engine unavailable, falling back to direct Graph call")
         new_id = await graph.move_message(message_id, "archive")
         logger.info("Archived message (direct)", message_id=message_id, new_id=new_id)
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_MOVE,
+            message_id=message_id,
+            action="archived",
+            details={
+                "target_folder": "archive",
+                "new_id": new_id,
+                "path": "direct",
+            },
+            endpoint="/messages/{message_id}/archive",
+        )
         return {
             "status": "success",
             "old_id": message_id,
@@ -509,6 +605,17 @@ async def delete_message(
             message_id=message_id,
             change_log_id=cl_id,
         )
+        await _emit_audit_safe(
+            AuditEventType.EMAIL_DELETE,
+            message_id=message_id,
+            action="deleted",
+            details={
+                "target_folder": "deleted_items",
+                "change_log_id": str(cl_id),
+                "path": "outbox",
+            },
+            endpoint="/messages/{message_id}",
+        )
         return {
             "status": "queued",
             "message_id": message_id,
@@ -521,6 +628,16 @@ async def delete_message(
         try:
             await graph.delete_message(message_id)
             logger.info("Deleted message (direct)", message_id=message_id)
+            await _emit_audit_safe(
+                AuditEventType.EMAIL_DELETE,
+                message_id=message_id,
+                action="deleted",
+                details={
+                    "target_folder": "deleted_items",
+                    "path": "direct",
+                },
+                endpoint="/messages/{message_id}",
+            )
             return {
                 "status": "success",
                 "message_id": message_id,
