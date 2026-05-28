@@ -378,16 +378,27 @@ npm run lint
 - [x] **Caveats C-1, C-2, C-3 closed** — pip-audit run, pragma removed, EMAIL_SEND + AUTH_LOGIN/LOGOUT wired (commit `4faebe4`)
 - [x] **qa-kitten round-2 E2E specs** — `qa-1`…`qa-5` landed + executed (commit `0f694f0`)
 
-### Next Session (priority order, post-Tyler-action)
-1. **🔴 Tyler-action: register Azure AD + GCP OAuth clients** (unblocks P3)
-2. **🔴 Security follow-up: triage 3 starlette runtime CVEs**
-3. **P3 — Multi-provider auth/** (`mysa_mail/auth/` with MSAL refresh, Google OAuth, Apple app-password) — depends on (1)
-4. **P3-prereq: encrypt OAuth tokens at rest in `providers/manager.py`** (gate caveat AC-P3-13/14)
-5. **P4 — Persisted per-account routing + state** (depends on P3)
-6. **P5 — Compose UI + Send confirmation gate (frontend)** — backend confirm gate already done
-7. **P6 — Web/* lint+a11y polish pass** — 29 svelte files unstaged
-8. **Migrate `safety-invariants.spec.ts` to route-mock pattern** (follow-up from this session)
-9. **Re-run pytest integration suite + add `@pytest.mark.network` marker** (closes gate caveat C-2)
+### Next Session (priority order — now tracked in beads, run `bd ready` for live status)
+
+**Round-3 follow-ups (P3 board):**
+1. **`Personal-Assistant-gct` (P1)** — C-R3-4 SecretBox strict-mode reader. Small surface, security-positive, recommended **first** by planning-agent. *Currently unblocked per `bd ready`.*
+2. **`Personal-Assistant-1qr` (P2)** — PEP 621 migration. Mechanical, blocked by `gct` for sequencing.
+3. **`Personal-Assistant-y44` (P2)** — OAuth token-rotation lifecycle audit (rotation, refresh-on-401, refresh-failure-rollback, revocation). Largest surface, blocked by `1qr`.
+4. **`Personal-Assistant-89p` (P3)** — pytest process-exit hang (aiosqlite/honker daemon-thread leak). Independent low-priority track. *Currently unblocked per `bd ready`.*
+
+**Pre-existing roadmap (still relevant, not yet bead-ified):**
+- 🔴 Tyler-action: register Azure AD + GCP OAuth clients (unblocks P3 multi-provider auth)
+- P3 — Multi-provider auth/ (`mysa_mail/auth/` with MSAL refresh, Google OAuth, Apple app-password) — depends on Tyler-action above
+- P4 — Persisted per-account routing + state (depends on P3)
+- P5 — Compose UI + Send confirmation gate (frontend) — backend confirm gate already done
+- P6 — Web/* lint+a11y polish pass — 29 svelte files unstaged
+
+**Closed during this session (P3 day-1):**
+- ✅ Integration suite stabilization (commit `560bb4e`)
+- ✅ Round-2 caveats C-1, C-2, C-3 closed (commit `4faebe4`)
+- ✅ qa-kitten round-2 E2E specs `qa-1`…`qa-5` landed (commit `0f694f0`)
+- ✅ `@pytest.mark.network` marker introduced (closes gate caveat C-2)
+- ✅ Beads tracker reinitialized + P3 follow-ups filed with planning-blessed sequencing (this commit)
 
 ### Medium Term
 - [ ] Apple Mail live-data smoke test on Mac with Mail.app

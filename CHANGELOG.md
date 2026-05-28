@@ -86,16 +86,29 @@ develop branch is now authorized for merge to main.
   `pytest --collect-only` (closes round-3 C-R3-5).
 - GitHub Pages dashboard rebuilt; new `/verdict-r3.html` slug.
 
-### Deferred to P3 (explicit, with code-level TODO notes)
+### Deferred to P3 (tracked in beads — `bd list` to see live status)
 
-- **C-R3-4** — strict-mode SecretBox reader (currently silent plaintext
-  passthrough is a migration-window leniency; needs a fail-loud flag
-  before P3 closes).
-- **PEP 621 migration** of `pyproject.toml` (Poetry deprecation warnings
-  for `[tool.poetry.{name,version,description}]`).
-- **OAuth token-rotation lifecycle audit** (AC-P3-13/14 covered
-  registration paths; rotation, refresh-on-401, refresh-failure-rollback
-  and revocation paths are P3 scope).
+All P3 follow-ups are now first-class beads tickets with planning-agent-blessed
+sequencing (`gct` → `1qr` → `y44`, plus `89p` as an independent low-priority
+track). Run `bd ready` to see what's currently unblocked.
+
+| Bead ID | P | Title | Origin |
+|---|---|---|---|
+| `Personal-Assistant-gct` | P1 | C-R3-4: SecretBox strict-mode reader (close silent-plaintext leniency) | Round-3 verdict caveat |
+| `Personal-Assistant-1qr` | P2 | PEP 621 migration (replace `[tool.poetry]` metadata fields with `[project]` table) | Poetry deprecation |
+| `Personal-Assistant-y44` | P2 | OAuth token-rotation lifecycle audit (rotation, refresh-on-401, refresh-failure-rollback, revocation) | AC-P3-13/14 extension |
+| `Personal-Assistant-89p` | P3 | pytest hangs ~minutes post-summary on integration suite (aiosqlite/honker daemon-thread leak) | Discovered during commit 560bb4e |
+
+### Tooling — beads tracker reinitialized
+
+- **`bd init`** on `develop` re-established the local issues database after it
+  had drifted into an unconfigured state (issue_prefix missing). Historical
+  13 issues restored from `.beads/beads.left.jsonl`. The four P3 follow-up
+  tickets above were filed cleanly, with `blocks` dependencies wired per the
+  planning-agent's 2026-05-28 sequencing.
+- Side-effect of `bd init`: added `.beads/hooks/`, `.beads/config.yaml`,
+  `.beads/README.md`, `.claude/settings.json`, and refreshed `CLAUDE.md` with
+  beads integration. All auto-committed in `911944b`.
 
 ---
 
