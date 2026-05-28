@@ -1,10 +1,11 @@
 # 📊 Mysa Mail — Project Status Dashboard
 
-> **Last Updated:** 2026-05-28
+> **Last Updated:** 2026-05-28 (P1+P2+P7 wiggum-loop session)
 > **Current Architecture:** **Honker** (post-DBOS) — see `HONKER_ARCHITECTURE_ADR.md`
-> **Active Branch:** `develop` (5 commits ahead of `origin/main`; phase work landed in this session)
+> **Active Branch:** `develop` (multiple wiggum-loop phases landed this session)
 > **Phase Tracker:** `HONKER_ARCHITECTURE_IMPL.md` §8 is the canonical phase status table
-> **Status:** 🟢 **Phase 5g + 6 + 7a complete** · 🟡 **Phase 5d (multi-account auth) pending** · ⏳ **Phase 5f, 7b deferred**
+> **Build Roadmap:** `BUILD_GOALS.md` (7-phase) + `GATE_CRITERIA.md` (adversarial gate)
+> **Status:** 🟢 **P1, P2, P7 complete** · 🟢 **Phase 5g + 6 + 7a complete** · 🟡 **P3 (Phase 5d auth) pending** · ⏳ **P4/P5/P6, Phase 5f deferred**
 
 ---
 
