@@ -217,8 +217,57 @@ class TestAppleNativeReader:
                 pass
         assert "mailbox" in str(exc_info.value)  # one of the missing columns
 
+    async def test_schema_mismatch_closes_aiosqlite_connection(
+        self, tmp_path: Path
+    ) -> None:
+        """Regression test for Personal-Assistant-89p.
 
-# ── Helpers ─────────────────────────────────────────────────────────────
+        When ``__aenter__`` raises after the aiosqlite connection was opened
+        (e.g. ``_verify_schema()`` raises ``EnvelopeIndexSchemaMismatch``),
+        the reader MUST close the connection itself. Python only calls
+        ``__aexit__`` when ``__aenter__`` returns successfully — so the
+        cleanup has to live inside ``__aenter__`` itself.
+
+        Without the fix, the aiosqlite worker thread leaks and the python
+        process won't exit cleanly post-test (pytest hangs for minutes).
+
+        We verify by:
+          1. Triggering a schema mismatch (so ``__aenter__`` raises).
+          2. Asserting ``reader._conn`` is None (was set to None in cleanup).
+          3. Confirming subsequent ``async with`` cycles still work — i.e.
+             we didn't break the happy path.
+        """
+        # Build a bad index (schema mismatch).
+        bad_path = tmp_path / "bad-Envelope Index"
+        bad_conn = sqlite3.connect(bad_path)
+        bad_conn.executescript(
+            "CREATE TABLE messages (ROWID INTEGER PRIMARY KEY, message_id TEXT);"
+        )
+        bad_conn.commit()
+        bad_conn.close()
+
+        reader = AppleNativeReader(bad_path)
+        with pytest.raises(EnvelopeIndexSchemaMismatch):
+            async with reader:
+                pass  # __aenter__ raises before we get here
+
+        # The fix: __aenter__ cleans up its own connection on failure.
+        # If this assertion fails, the aiosqlite thread is leaked and
+        # the 89p hang is back.
+        assert reader._conn is None, (
+            "AppleNativeReader.__aenter__ leaked its aiosqlite connection "
+            "after schema verification failed (Personal-Assistant-89p regression)"
+        )
+
+        # Sanity: the happy path still works after a failed enter.
+        good_path = tmp_path / "good-Envelope Index"
+        _build_synthetic_envelope_index(good_path)
+        async with AppleNativeReader(good_path) as good_reader:
+            mailboxes = await good_reader.list_mailboxes()
+        assert len(mailboxes) == 2
+
+
+# ── Helpers ──────────────────────────────────────────────────────────────
 
 
 class TestEpochToDatetime:

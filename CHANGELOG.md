@@ -87,6 +87,21 @@ develop branch is now authorized for merge to main.
   after every integration test. Full integration suite now
   **159 pass / 0 fail in <4s** under full-suite ordering.
 
+### Testing
+
+- **Pytest no longer hangs post-summary (`Personal-Assistant-89p`):** root
+  cause was `AppleNativeReader.__aenter__` opening an aiosqlite connection
+  before `_verify_schema()` could raise `EnvelopeIndexSchemaMismatch`. When
+  `__aenter__` raises, Python does NOT call `__aexit__` — so the connection
+  was leaked, leaving the aiosqlite worker thread alive and preventing the
+  process from exiting. Fix: wrap the post-connect logic in `try/except
+  BaseException` inside `__aenter__` to close on any failure path before
+  re-raising. Added regression test
+  `test_schema_mismatch_closes_aiosqlite_connection` that asserts
+  `reader._conn is None` after a failed enter. Full test suite (`pytest
+  tests/ -m 'not network'`) now exits cleanly in ~6s real wall time
+  (was: prints summary then hangs for minutes).
+
 ### Supply chain
 
 - **Migrated to Poetry as canonical install path:** `poetry.lock` is now
@@ -124,7 +139,7 @@ track). Run `bd ready` to see what's currently unblocked.
 | ✅ `Personal-Assistant-gct` | P1 | ~~C-R3-4: SecretBox strict-mode reader~~ — **CLOSED this session, see Security above** | Round-3 verdict caveat |
 | ✅ `Personal-Assistant-1qr` | P2 | ~~PEP 621 migration~~ — **CLOSED this session, see Supply chain above** | Poetry deprecation |
 | `Personal-Assistant-y44` | P2 | OAuth token-rotation lifecycle audit (rotation, refresh-on-401, refresh-failure-rollback, revocation) | AC-P3-13/14 extension |
-| `Personal-Assistant-89p` | P3 | pytest hangs ~minutes post-summary on integration suite (aiosqlite/honker daemon-thread leak) | Discovered during commit 560bb4e |
+| ✅ `Personal-Assistant-89p` | P3 | ~~pytest hangs ~minutes post-summary~~ — **CLOSED this session, see Testing below** | Discovered during commit 560bb4e |
 
 ### Tooling — beads tracker reinitialized
 

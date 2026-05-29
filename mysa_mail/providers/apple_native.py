@@ -183,10 +183,24 @@ class AppleNativeReader:
         self._conn: aiosqlite.Connection | None = None
 
     async def __aenter__(self) -> "AppleNativeReader":
+        # CRITICAL: if anything after the connect() raises, we MUST close the
+        # connection here. Python's ``async with`` semantics guarantee that
+        # ``__aexit__`` is only called when ``__aenter__`` returns successfully.
+        # If we let an exception propagate from here without closing, the
+        # aiosqlite background thread leaks and prevents the process from
+        # exiting cleanly post-test (closes Personal-Assistant-89p).
         uri = f"file:{self._index_path}?mode=ro&immutable=1"
-        self._conn = await aiosqlite.connect(uri, uri=True)
-        self._conn.row_factory = aiosqlite.Row
-        await self._verify_schema()
+        conn = await aiosqlite.connect(uri, uri=True)
+        try:
+            conn.row_factory = aiosqlite.Row
+            self._conn = conn
+            await self._verify_schema()
+        except BaseException:
+            # Close on ANY failure path — including KeyboardInterrupt /
+            # CancelledError — so we never strand the aiosqlite worker thread.
+            self._conn = None
+            await conn.close()
+            raise
         return self
 
     async def __aexit__(self, exc_type, exc, tb) -> None:
