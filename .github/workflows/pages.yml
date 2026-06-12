@@ -1,0 +1,87 @@
+# =============================================================================
+# Mysa Mail - GitHub Pages Status Site
+# =============================================================================
+# Renders an allow-listed subset of project docs (PROJECT_STATUS.md, the ADR,
+# phase tracker, etc.) into a small static HTML site and deploys to:
+#
+#     https://t-granlund.github.io/mysa-mail/
+#
+# IMPORTANT: This site is PUBLIC. The source repo is private, but GitHub Pro
+# does not support private Pages. The build script in scripts/build_status_site.py
+# uses an explicit allow-list of public-safe files — it cannot publish any doc
+# that isn't in that list. Do NOT add files with secrets to that allow-list.
+#
+# Trigger:
+# - On push to main (or PR for preview-style runs)
+# - Manually via workflow_dispatch
+# =============================================================================
+
+name: 📊 Status Pages
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'PROJECT_STATUS.md'
+      - 'BUILD_GOALS.md'
+      - 'GATE_CRITERIA.md'
+      - 'GATE_VERDICT.md'
+      - 'HONKER_ARCHITECTURE_*.md'
+      - 'SECURITY_BASELINE.md'
+      - 'MYSA_*.md'
+      - 'UNCOMMITTED_WORK_TRIAGE.md'
+      - 'requirements.md'
+      - 'README.md'
+      - 'CHANGELOG.md'
+      - 'scripts/build_status_site.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+# Grant the workflow what it needs to deploy Pages and nothing more.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one concurrent Pages deploy. New runs cancel pending older ones.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 🏗️ Build status site
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🌿 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐍 Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 📥 Install markdown renderer
+        run: pip install markdown==3.6
+
+      - name: 🏗️ Render markdown → HTML
+        run: python scripts/build_status_site.py
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+
+      - name: 📤 Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: 🚀 Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🚀 Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
