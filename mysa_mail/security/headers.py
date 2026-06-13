@@ -48,8 +48,8 @@ def get_csp_policy(nonce: str | None = None, report_only: bool = False) -> str:
         "img-src 'self' data: https: blob:",
         # Fonts: self + common CDNs
         "font-src 'self' https://fonts.gstatic.com",
-        # Connect: self + Microsoft Graph API + Azure AD
-        "connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com wss:",
+        # Connect: self + Google APIs + Apple services
+        "connect-src 'self' https://www.googleapis.com https://accounts.google.com wss:",
         # Frames: deny all framing (clickjacking protection)
         "frame-ancestors 'none'",
         # Forms: self only

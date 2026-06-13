@@ -11,18 +11,11 @@ Usage:
     >>> from mysa_mail.main import app
     >>> # Run with uvicorn
     >>> uvicorn.run(app, host="0.0.0.0", port=8000)
-
-Or use dependency injection:
-    >>> from mysa_mail.api.deps import GraphDep, OrchestratorDep
-
 """
 
 from fastapi import FastAPI
 
 from mysa_mail.api.deps import (
-    AuthDep,
-    BriefServiceDep,
-    EmailServiceDep,
     GraphDep,
     OrchestratorDep,
     RuleEngineDep,
@@ -37,11 +30,8 @@ __all__ = [
     "OrchestratorDep",
     "SessionDep",
     "SettingsDep",
-    "AuthDep",
     "RuleEngineDep",
     "SubscriptionManagerDep",
-    "EmailServiceDep",
-    "BriefServiceDep",
 ]
 
 

@@ -1,14 +1,12 @@
 """Service layer for Mysa Mail.
 
 This package provides external service integrations:
-- Microsoft Graph API client
-- MSAL authentication
 - Email operations
 - Brief generation
 - Output formatting
 
-Note: Some services require optional dependencies (msal, httpx).
-Use lazy imports when accessing auth/graph services.
+Note: Some services require optional dependencies (httpx).
+Use lazy imports when accessing services.
 """
 
 from typing import Any
@@ -38,25 +36,13 @@ __all__ = [
 ]
 
 
-# Lazy imports for services requiring msal
+# Lazy imports for services requiring optional deps
 def __getattr__(name: str) -> Any:
     """Lazy import for services requiring external dependencies."""
-    if name == "AuthService":
-        from mysa_mail.services.auth import AuthService
-
-        return AuthService
-    elif name == "get_auth_service":
-        from mysa_mail.services.auth import get_auth_service
-
-        return get_auth_service
-    elif name == "GraphClient":
+    if name == "GraphClient":
         from mysa_mail.services.graph_client import GraphClient
 
         return GraphClient
-    elif name == "EmailService":
-        from mysa_mail.services.email_service import EmailService
-
-        return EmailService
     elif name == "BriefService":
         from mysa_mail.services.brief_service import BriefService
 

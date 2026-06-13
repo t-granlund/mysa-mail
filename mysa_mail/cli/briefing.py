@@ -21,12 +21,7 @@ from mysa_mail.briefing.defaults import (
     sample_briefing,
 )
 from mysa_mail.briefing.export import StaticBriefingExporter
-from mysa_mail.briefing.loaders import GraphEmailIntelLoader
 from mysa_mail.briefing.models import Briefing, BriefingSlot
-from mysa_mail.briefing.sources.email_intel import EmailIntelBriefingSource
-from mysa_mail.classifiers.orchestrator import ClassificationOrchestrator
-from mysa_mail.services.auth import get_auth_service
-from mysa_mail.services.graph_client import GraphClient
 
 briefing_app = typer.Typer(
     help="Personal intelligence briefing commands",
@@ -67,36 +62,15 @@ async def _build_briefing(
     email_limit: int,
     email_unread_only: bool,
 ) -> Briefing:
+    _ = email_limit, email_unread_only
     if sample:
         return sample_briefing(slot=slot, briefing_date=briefing_date)
 
-    graph: GraphClient | None = None
-    try:
-        extra_sources = []
-        if include_email:
-            auth = get_auth_service()
-            if not auth.is_authenticated():
-                raise typer.BadParameter(
-                    "--email requires CLI auth; run `mysa-mail auth login` first"
-                )
-            graph = GraphClient(auth)
-            loader = GraphEmailIntelLoader(
-                graph=graph,
-                orchestrator=ClassificationOrchestrator(),
-                limit=email_limit,
-                unread_only=email_unread_only,
-            )
-            extra_sources.append(EmailIntelBriefingSource(loader))
-
-        service = build_default_briefing_service(
-            include_weather=include_weather,
-            include_news=include_news,
-            extra_sources=extra_sources,
-        )
-        return await service.generate(slot=slot, briefing_date=briefing_date)
-    finally:
-        if graph is not None:
-            await graph.close()
+    service = build_default_briefing_service(
+        include_weather=include_weather,
+        include_news=include_news,
+    )
+    return await service.generate(slot=slot, briefing_date=briefing_date)
 
 
 @briefing_app.command("generate")

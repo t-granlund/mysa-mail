@@ -40,7 +40,6 @@ DESTRUCTIVE_HANDLERS_BY_FILE: dict[Path, set[str]] = {
         "send_draft",  # EMAIL_SEND - the single most safety-critical route
     },
     REPO_ROOT / "mysa_mail" / "api" / "routes" / "accounts.py": {
-        "add_microsoft_account",   # AUTH_LOGIN
         "add_google_account",      # AUTH_LOGIN
         "add_apple_account",       # AUTH_LOGIN
         "remove_account",          # AUTH_LOGOUT

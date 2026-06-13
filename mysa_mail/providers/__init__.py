@@ -1,8 +1,7 @@
 """Email Provider Abstraction Layer.
 
-Provides a unified interface for multiple email providers:
-- Microsoft 365 (via Graph API)
-- Google Gmail (consumer, via Gmail API)
+Provides a unified interface for email providers:
+- Google Gmail (via Gmail API)
 - Apple iCloud (via IMAP)
 
 The abstraction allows Mysa Mail to work with any email provider
@@ -15,7 +14,6 @@ from mysa_mail.providers.base import (
     ProviderConfig,
     ProviderCapabilities,
 )
-from mysa_mail.providers.microsoft import MicrosoftProvider
 from mysa_mail.providers.google import GoogleProvider
 from mysa_mail.providers.apple import AppleProvider
 from mysa_mail.providers.manager import (
@@ -30,7 +28,6 @@ __all__ = [
     "ProviderConfig",
     "ProviderCapabilities",
     # Providers
-    "MicrosoftProvider",
     "GoogleProvider",
     "AppleProvider",
     # Manager

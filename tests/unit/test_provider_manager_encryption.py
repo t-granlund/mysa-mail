@@ -56,7 +56,7 @@ async def test_oauth_tokens_are_encrypted_on_register(
 ) -> None:
     """AC-P3-13: access_token + refresh_token must be ciphertext in the DB."""
     account_id = await manager.register_account(
-        provider_type=ProviderType.MICROSOFT,
+        provider_type=ProviderType.GOOGLE,
         email="alice@example.com",
         access_token="ya29.PLAINTEXT-access-token",
         refresh_token="1//refresh-PLAINTEXT",
@@ -194,7 +194,7 @@ async def test_migration_is_idempotent(
 ) -> None:
     """Running the migration twice must not double-encrypt."""
     await manager.register_account(
-        provider_type=ProviderType.MICROSOFT,
+        provider_type=ProviderType.GOOGLE,
         email="dee@example.com",
         access_token="initial-token",
     )
@@ -232,7 +232,7 @@ async def test_list_accounts_does_not_expose_tokens(
     adds `access_token` to the SELECT.
     """
     await manager.register_account(
-        provider_type=ProviderType.MICROSOFT,
+        provider_type=ProviderType.GOOGLE,
         email="eve@example.com",
         access_token="leaked?",
     )

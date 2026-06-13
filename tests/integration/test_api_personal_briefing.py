@@ -78,15 +78,14 @@ def test_get_today_briefing_rejects_bad_slot() -> None:
     assert response.status_code == 422
 
 
-def test_live_email_requires_bearer_token() -> None:
-    """Live email intelligence requires explicit Graph auth."""
+def test_live_email_no_longer_requires_bearer_token() -> None:
+    """Email intelligence is temporarily disabled; no auth required."""
     response = _client().get(
         "/api/v1/briefing/today",
         params={"sample": "false", "weather": "false", "news": "false", "email": "true"},
     )
 
-    assert response.status_code == 401
-    assert "email=true" in response.json()["detail"]
+    assert response.status_code == 200
 
 
 @pytest.mark.usefixtures("fresh_db")

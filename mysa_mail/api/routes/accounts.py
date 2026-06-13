@@ -2,7 +2,7 @@
 
 Provides endpoints for managing multiple email accounts:
 - List connected accounts
-- Add new accounts (Microsoft, Google, Apple)
+- Add new accounts (Google, Apple)
 - Remove accounts
 - Set default account
 - Get OAuth URLs for account linking
@@ -10,7 +10,6 @@ Provides endpoints for managing multiple email accounts:
 
 import os
 from typing import Any
-from urllib.parse import urlencode
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
@@ -87,14 +86,6 @@ class ListAccountsResponse(BaseModel):
     default_account_id: str | None = None
 
 
-class AddMicrosoftAccountRequest(BaseModel):
-    """Request to add Microsoft account with tokens."""
-    
-    access_token: str
-    refresh_token: str | None = None
-    email: str | None = None  # Optional, will be fetched if not provided
-
-
 class AddGoogleAccountRequest(BaseModel):
     """Request to add Google account with tokens."""
     
@@ -130,20 +121,6 @@ class AccountResponse(BaseModel):
 # =============================================================================
 # OAuth Configuration
 # =============================================================================
-
-# Microsoft OAuth
-MS_CLIENT_ID = os.environ.get("MS_CLIENT_ID", "")
-MS_REDIRECT_URI = os.environ.get("MS_REDIRECT_URI", "http://localhost:5173/auth/callback")
-MS_AUTH_URL = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize"
-MS_SCOPES = [
-    "offline_access",
-    "User.Read",
-    "Mail.Read",
-    "Mail.Send",
-    "Mail.ReadWrite",
-    "Calendars.Read",
-    "Calendars.ReadWrite",
-]
 
 # Google OAuth
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
@@ -192,40 +169,6 @@ async def list_accounts() -> ListAccountsResponse:
     )
 
 
-@router.get("/oauth/microsoft")
-async def get_microsoft_oauth_url(
-    state: str = Query(default="", description="State for CSRF protection"),
-) -> OAuthUrlResponse:
-    """
-    Get Microsoft OAuth URL for account linking.
-    """
-    if not MS_CLIENT_ID:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Microsoft OAuth not configured. Set MS_CLIENT_ID environment variable.",
-        )
-    
-    import uuid
-    state = state or str(uuid.uuid4())
-    
-    params = {
-        "client_id": MS_CLIENT_ID,
-        "response_type": "code",
-        "redirect_uri": MS_REDIRECT_URI,
-        "scope": " ".join(MS_SCOPES),
-        "state": state,
-        "response_mode": "query",
-    }
-    
-    auth_url = f"{MS_AUTH_URL}?{urlencode(params)}"
-    
-    return OAuthUrlResponse(
-        auth_url=auth_url,
-        state=state,
-        provider="microsoft",
-    )
-
-
 @router.get("/oauth/google")
 async def get_google_oauth_url(
     state: str = Query(default="", description="State for CSRF protection"),
@@ -259,55 +202,6 @@ async def get_google_oauth_url(
         state=state,
         provider="google",
     )
-
-
-@router.post("/microsoft", response_model=AccountResponse)
-async def add_microsoft_account(
-    request: AddMicrosoftAccountRequest,
-) -> AccountResponse:
-    """
-    Add a Microsoft 365 account using OAuth tokens.
-    
-    The access token should be obtained through the OAuth flow.
-    """
-    manager = get_provider_manager()
-    
-    try:
-        # If email not provided, we'll get it during authentication
-        email = request.email or "pending@microsoft.com"
-        
-        account_id = await manager.register_account(
-            provider_type=ProviderType.MICROSOFT,
-            email=email,
-            access_token=request.access_token,
-            refresh_token=request.refresh_token,
-        )
-        
-        # Verify the account works by getting the provider
-        provider = await manager.get_provider(account_id)
-        actual_email = provider.config.email_address
-        
-        logger.info("Added Microsoft account", email=actual_email)
-        await _emit_auth_audit_safe(
-            AuditEventType.AUTH_LOGIN,
-            account_id=account_id,
-            provider="microsoft",
-            user_email=actual_email,
-            endpoint="/accounts/microsoft",
-        )
-        
-        return AccountResponse(
-            success=True,
-            account_id=account_id,
-            message=f"Successfully added Microsoft account: {actual_email}",
-        )
-        
-    except Exception as e:
-        logger.error("Failed to add Microsoft account", error=str(e))
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Failed to add account: {e}",
-        )
 
 
 @router.post("/google", response_model=AccountResponse)

@@ -17,13 +17,20 @@ token_cache.json
 .email_brain/
 ~/.email_brain/
 
-# Azure credentials
+# Azure credentials (legacy — Microsoft provider removed)
 azure.json
 credentials.json
 service_account.json
 *.pem
 *.key
 *.crt
+
+# uv lockfile
+uv.lock
+
+# Playwright test artifacts
+web/playwright-report/
+web/test-results/
 
 # -----------------------------------------------------------------------------
 # DATABASE FILES

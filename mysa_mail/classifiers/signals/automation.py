@@ -54,13 +54,6 @@ AUTOMATION_INDICATORS: list[AutomationIndicator] = [
         0.9,
         "support-ticket",
     ),
-    # Microsoft system notifications
-    AutomationIndicator(
-        r"@messaging\.microsoft\.com$",
-        "from",
-        0.9,
-        "system",
-    ),
     AutomationIndicator(
         r"quarantine@",
         "from",

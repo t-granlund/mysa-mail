@@ -23,7 +23,6 @@ from mysa_mail.providers.base import (
     UnifiedMessage,
     UnifiedFolder,
 )
-from mysa_mail.providers.microsoft import MicrosoftProvider
 from mysa_mail.providers.google import GoogleProvider
 from mysa_mail.providers.apple import AppleProvider
 from mysa_mail.security.secrets import SecretBox, get_default_box
@@ -181,9 +180,7 @@ class ProviderManager:
     
     def _create_provider(self, config: ProviderConfig) -> BaseProvider:
         """Create provider instance from config."""
-        if config.provider_type == ProviderType.MICROSOFT:
-            return MicrosoftProvider(config)
-        elif config.provider_type == ProviderType.GOOGLE:
+        if config.provider_type == ProviderType.GOOGLE:
             return GoogleProvider(config)
         elif config.provider_type == ProviderType.APPLE:
             return AppleProvider(config)

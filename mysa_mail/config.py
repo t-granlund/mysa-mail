@@ -47,28 +47,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Azure AD Configuration
-    azure_client_id: str = Field(
-        ...,
-        description="Azure AD Application (client) ID",
-        min_length=36,
-        max_length=36,
-    )
-    azure_tenant_id: str = Field(
-        ...,
-        description="Azure AD Directory (tenant) ID",
-        min_length=36,
-        max_length=36,
-    )
-    azure_client_secret: SecretStr | None = Field(
+    # Google OAuth Configuration
+    google_client_id: str | None = Field(
         default=None,
-        description="Client secret for app-only authentication (optional)",
+        description="Google OAuth client ID",
     )
-
-    # Microsoft Graph Configuration
-    graph_scopes: str = Field(
-        default="Mail.Read,Mail.ReadWrite,Mail.Send,User.Read,Group.Read.All",
-        description="Comma-separated Microsoft Graph API scopes",
+    google_client_secret: SecretStr | None = Field(
+        default=None,
+        description="Google OAuth client secret",
     )
 
     # Database Configuration
@@ -167,22 +153,13 @@ class Settings(BaseSettings):
         description="Allow cloud AI calls (OpenAI/Anthropic). Default: local-only.",
     )
 
-    @field_validator("azure_client_secret", mode="before")
+    @field_validator("google_client_secret", mode="before")
     @classmethod
     def empty_string_to_none(cls, v: str | None) -> str | None:
         """Convert empty strings to None for optional secret fields."""
         if v == "" or v is None:
             return None
         return v
-
-    @property
-    def graph_scope_list(self) -> list[str]:
-        """Get Microsoft Graph scopes as a list.
-
-        Returns:
-            List of scope strings for MSAL authentication.
-        """
-        return [scope.strip() for scope in self.graph_scopes.split(",") if scope.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -194,17 +171,8 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
     @property
-    def is_app_only_auth(self) -> bool:
-        """Check if app-only (confidential client) authentication is configured.
-
-        Returns:
-            True if client secret is configured, False for delegated auth.
-        """
-        return self.azure_client_secret is not None
-
-    @property
     def token_cache_path(self) -> Path:
-        """Get the path for MSAL token cache file.
+        """Get the path for the token cache file.
 
         Returns:
             Path to the token cache file in the user's home directory.

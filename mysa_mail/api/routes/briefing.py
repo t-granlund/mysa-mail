@@ -16,12 +16,8 @@ from mysa_mail.briefing.defaults import (
     current_slot,
     sample_briefing,
 )
-from mysa_mail.briefing.loaders import GraphEmailIntelLoader
 from mysa_mail.briefing.models import Briefing, BriefingSlot
 from mysa_mail.briefing.renderer import render_briefing_html
-from mysa_mail.briefing.sources.email_intel import EmailIntelBriefingSource
-from mysa_mail.classifiers.orchestrator import ClassificationOrchestrator
-from mysa_mail.services.graph_client import GraphClient
 from mysa_mail.storage.briefing_runs import get_latest_briefing_run
 
 router = APIRouter(prefix="/briefing")
@@ -43,7 +39,7 @@ async def get_today_personal_briefing(
     briefing_date: date | None = Query(default=None, alias="date"),
     weather: bool = Query(default=True, description="Include Open-Meteo weather in live mode"),
     news: bool = Query(default=True, description="Include RSS/Atom news in live mode"),
-    email: bool = Query(default=False, description="Include live Graph-backed email intelligence"),
+    email: bool = Query(default=False, description="Email intelligence (temporarily disabled — Microsoft provider removed)"),
     email_limit: int = Query(default=25, ge=1, le=100, description="Inbox messages to classify"),
     email_unread_only: bool = Query(default=True, description="Only scan unread inbox messages"),
     authorization: str | None = Header(default=None, alias="Authorization"),
@@ -53,29 +49,11 @@ async def get_today_personal_briefing(
     if sample:
         return sample_briefing(slot=selected_slot, briefing_date=briefing_date)
 
-    graph: GraphClient | None = None
-    try:
-        extra_sources = []
-        if email:
-            token = _bearer_token(authorization)
-            graph = GraphClient.from_access_token(token)
-            loader = GraphEmailIntelLoader(
-                graph=graph,
-                orchestrator=ClassificationOrchestrator(),
-                limit=email_limit,
-                unread_only=email_unread_only,
-            )
-            extra_sources.append(EmailIntelBriefingSource(loader))
-
-        service = build_default_briefing_service(
-            include_weather=weather,
-            include_news=news,
-            extra_sources=extra_sources,
-        )
-        return await service.generate(slot=selected_slot, briefing_date=briefing_date)
-    finally:
-        if graph is not None:
-            await graph.close()
+    service = build_default_briefing_service(
+        include_weather=weather,
+        include_news=news,
+    )
+    return await service.generate(slot=selected_slot, briefing_date=briefing_date)
 
 
 @router.get("/latest", response_model=Briefing)

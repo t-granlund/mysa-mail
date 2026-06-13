@@ -15,7 +15,6 @@ from pydantic import BaseModel
 
 class ProviderType(StrEnum):
     """Supported email provider types."""
-    MICROSOFT = "microsoft"
     GOOGLE = "google"
     APPLE = "apple"
 

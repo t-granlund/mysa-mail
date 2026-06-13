@@ -57,7 +57,7 @@ logger = get_logger(__name__)
 APP_NAME = "Mysa Mail"
 APP_VERSION = "0.1.0"
 APP_DESCRIPTION = (
-    "Microsoft 365 Email Operations Agent - Intelligent email triage and classification"
+    "Personal Email Operations Agent - Intelligent email triage and classification"
 )
 
 
@@ -120,13 +120,11 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         from mysa_mail.engine.core import Engine
         from mysa_mail.engine.migrations import run_migrations
         from mysa_mail.engine.scheduled import register_schedules
-        from mysa_mail.engine.jobs.graph_ops import register_graph_tasks
 
         engine = Engine(settings.database_url)
         app.state.engine = engine
         run_migrations(engine)
         register_schedules(engine)
-        register_graph_tasks(engine)
         engine.start_workers(concurrency=4)
         app.state.engine_launched = True
         logger.info("Honker engine initialized + workers started")
@@ -256,15 +254,10 @@ def create_app() -> FastAPI:
         Checks all dependencies are available and the service is ready
         to handle requests.
         """
-        from mysa_mail.services.auth import get_auth_service
         from mysa_mail.storage.database import _engine
 
         # Check database
         db_status = "connected" if _engine is not None else "not_initialized"
-
-        # Check auth
-        auth = get_auth_service()
-        auth_status = "authenticated" if auth.is_authenticated() else "not_authenticated"
 
         # Service is ready if DB is available (auth is optional for some endpoints)
         is_ready = db_status == "connected"
@@ -272,7 +265,7 @@ def create_app() -> FastAPI:
         return ReadyResponse(
             ready=is_ready,
             database=db_status,
-            auth=auth_status,
+            auth="not_authenticated",
         )
 
     @app.get("/version", tags=["Health"])
